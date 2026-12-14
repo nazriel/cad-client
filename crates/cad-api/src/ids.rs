@@ -120,3 +120,8 @@ identifier!(ImportValueMappingId, "An import value-mapping identifier.");
 
 identifier!(ProductId, "A product identifier.");
 identifier!(AllocationKeyId, "An allocation-key identifier.");
+
+identifier!(RiskUnitId, "A risk-unit identifier.");
+identifier!(RiskResultId, "A risk-result identifier.");
+identifier!(SystemThemeId, "A system-theme identifier.");
+identifier!(ImageId, "An image identifier.");

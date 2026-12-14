@@ -1665,3 +1665,18 @@ fn location_and_product_footprint_schemas_work_offline() {
         assert_eq!(schema["resource"], resource);
     }
 }
+
+#[test]
+fn risk_and_theme_schemas_work_offline() {
+    for resource in ["risk-unit", "risk-result", "system-theme", "theme"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
+}

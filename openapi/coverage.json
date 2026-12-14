@@ -696,6 +696,69 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "2d44cff5d540ceaa8864f14a24cfacda871748fd2d020aa2fac0a0887f7b1a0f"
     },
+    "GET /api/risks/v1/risk-results": {
+      "status": "supported",
+      "sdk": "Risks::results",
+      "cli": "risk-result list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "08f1ae6b4984ab2f541bf182310fa34cb166e5a52d45d398ac219e75c1dc62b4"
+    },
+    "GET /api/risks/v1/risk-units": {
+      "status": "supported",
+      "sdk": "Risks::list",
+      "cli": "risk-unit list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "8dda499cd0b68b5b1b86462471309af5585799a3887e01a9a709de4c3b9b778f"
+    },
+    "POST /api/risks/v1/risk-units": {
+      "status": "supported",
+      "sdk": "Risks::create",
+      "cli": "risk-unit create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "752550a404a5275d098fbe20e68e78077edf9443e4bb28c62b10653f45ca3ac9"
+    },
+    "GET /api/risks/v1/risk-units/stats": {
+      "status": "supported",
+      "sdk": "Risks::stats",
+      "cli": "risk-unit stats",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "51b8c28dad7391239c367c7c9c6681c035df4d351bfe0ac52fe45670dd75df28"
+    },
+    "PUT /api/risks/v1/risk-units/{risk_unit_id}": {
+      "status": "supported",
+      "sdk": "Risks::update",
+      "cli": "risk-unit update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "dee6ae753ae04f97474dd8272045a9eb41c16d413362c7f1d6d736120468ab81"
+    },
+    "POST /api/risks/v1/risk-units/{risk_unit_id}/duplicate": {
+      "status": "supported",
+      "sdk": "Risks::duplicate",
+      "cli": "risk-unit duplicate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "9535a3ff61a84ca2a07a1893c4792877bde8d8ed3106471f10985eb27c8f9fdf"
+    },
+    "GET /api/settings/v1/system-themes": {
+      "status": "supported",
+      "sdk": "Settings::list_system_themes",
+      "cli": "system-theme list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "4238a86be2d1a83851af788ef353ee67807a2e3cb61604bc4eac17d3ea60153e"
+    },
+    "PUT /api/settings/v1/system-themes/{system_theme_id}": {
+      "status": "supported",
+      "sdk": "Settings::update_system_theme",
+      "cli": "system-theme update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "1c261314cf7034e27723960fe608fa00efe8cc106aa30a6f2ec2c2ffbf8fae80"
+    },
+    "GET /api/settings/v1/theme": {
+      "status": "supported",
+      "sdk": "Settings::read_theme",
+      "cli": "theme read",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "94ad5bae6cf43c9720a7e2377ea75fc6cd386e0103e636f82c8dbd58f828ed7e"
+    },
     "GET /api/simulations/v1/actions": {
       "status": "supported",
       "sdk": "SimulationActions::list",

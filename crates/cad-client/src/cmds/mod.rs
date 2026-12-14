@@ -15,6 +15,11 @@ pub mod disclosure_response;
 pub mod document;
 pub mod generate;
 pub mod import;
+pub mod risk_result;
+pub mod risk_unit;
+pub mod system_theme;
+pub mod theme;
+
 pub mod product;
 pub mod product_allocation;
 
@@ -124,6 +129,14 @@ pub enum Command {
     InventoryExport(inventory_export::Group),
     /// Manage import records and processing status.
     Import(import::Group),
+    /// Manage risk-unit.
+    RiskUnit(risk_unit::Group),
+    /// Manage risk-result.
+    RiskResult(risk_result::Group),
+    /// Manage system-theme.
+    SystemTheme(system_theme::Group),
+    /// Manage theme.
+    Theme(theme::Group),
     /// Manage product.
     Product(product::Group),
     /// Manage allocation-key.
@@ -245,6 +258,10 @@ impl Command {
                 Invocation::Online(OnlineCommand::InventoryExport(group))
             }
             Self::Import(group) => Invocation::Online(OnlineCommand::Import(group)),
+            Self::RiskUnit(group) => Invocation::Online(OnlineCommand::RiskUnit(group)),
+            Self::RiskResult(group) => Invocation::Online(OnlineCommand::RiskResult(group)),
+            Self::SystemTheme(group) => Invocation::Online(OnlineCommand::SystemTheme(group)),
+            Self::Theme(group) => Invocation::Online(OnlineCommand::Theme(group)),
             Self::Product(group) => Invocation::Online(OnlineCommand::Product(group)),
             Self::AllocationKey(group) => Invocation::Online(OnlineCommand::AllocationKey(group)),
             Self::ProductAllocation(group) => {
@@ -374,6 +391,10 @@ pub(crate) enum OnlineCommand {
     InventoryLine(inventory_line::Group),
     InventoryExport(inventory_export::Group),
     Import(import::Group),
+    RiskUnit(risk_unit::Group),
+    RiskResult(risk_result::Group),
+    SystemTheme(system_theme::Group),
+    Theme(theme::Group),
     Product(product::Group),
     AllocationKey(allocation_key::Group),
     ProductAllocation(product_allocation::Group),
@@ -444,6 +465,10 @@ impl OnlineCommand {
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
             Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Import(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::RiskUnit(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::RiskResult(group) => group.run(platform.scoped()?.client()).await,
+            Self::SystemTheme(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Theme(group) => group.run(platform.scoped()?.client()).await,
             Self::Product(group) => group.run(context, platform.scoped()?.client()).await,
             Self::AllocationKey(group) => group.run(context, platform.scoped()?.client()).await,
             Self::ProductAllocation(group) => group.run(context, platform.scoped()?.client()).await,

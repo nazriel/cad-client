@@ -182,6 +182,22 @@ const PRODUCTALLOCATION_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema product-allocation",
     "Print the product-allocation schema",
 )];
+const RISKUNIT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema risk-unit",
+    "Print the risk-unit schema",
+)];
+const RISKRESULT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema risk-result",
+    "Print the risk-result schema",
+)];
+const SYSTEMTHEME_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema system-theme",
+    "Print the system-theme schema",
+)];
+const THEME_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema theme",
+    "Print the theme schema",
+)];
 const LOCATION_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema location",
     "Print the location lookup contract",
@@ -287,6 +303,18 @@ enum Command {
     /// Print the CLI schema for product-allocation.
     #[command(after_help = help::examples(PRODUCTALLOCATION_EXAMPLES))]
     ProductAllocation,
+    /// Print the CLI schema for risk-unit.
+    #[command(after_help = help::examples(RISKUNIT_EXAMPLES))]
+    RiskUnit,
+    /// Print the CLI schema for risk-result.
+    #[command(after_help = help::examples(RISKRESULT_EXAMPLES))]
+    RiskResult,
+    /// Print the CLI schema for system-theme.
+    #[command(after_help = help::examples(SYSTEMTHEME_EXAMPLES))]
+    SystemTheme,
+    /// Print the CLI schema for theme.
+    #[command(after_help = help::examples(THEME_EXAMPLES))]
+    Theme,
     /// Print the CLI schema for location lookup.
     #[command(after_help = help::examples(LOCATION_EXAMPLES))]
     Location,
@@ -331,6 +359,10 @@ impl Group {
             Command::Unit => super::unit::schema(),
             Command::UnitClass => super::unit_class::schema(),
             Command::Location => super::location::schema(),
+            Command::RiskUnit => super::risk_unit::schema(),
+            Command::RiskResult => super::risk_result::schema(),
+            Command::SystemTheme => super::system_theme::schema(),
+            Command::Theme => super::theme::schema(),
             Command::Product => super::product::schema(),
             Command::AllocationKey => super::allocation_key::schema(),
             Command::ProductAllocation => super::product_allocation::schema(),
@@ -467,6 +499,22 @@ fn list_schema() -> Value {
             "name": "product-allocation",
             "cardinality": "collection",
             "commands": ["list", "patch", "replace"]
+        }, {
+            "name": "risk-unit",
+            "cardinality": "collection",
+            "commands": ["list", "stats", "create", "update", "duplicate"]
+        }, {
+            "name": "risk-result",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
+            "name": "system-theme",
+            "cardinality": "collection",
+            "commands": ["list", "update"]
+        }, {
+            "name": "theme",
+            "cardinality": "singleton",
+            "commands": ["read"]
         }, {
             "name": "location",
             "cardinality": "lookup",
