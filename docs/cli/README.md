@@ -62,6 +62,9 @@ cad-cli [OPTIONS] <COMMAND>
 | [`location`](location.md) | Resolve a geographic location |
 | [`emission-keyword`](emission-keyword.md) | List emission factor keywords |
 | [`emission-factor`](emission-factor.md) | List emission factor summaries |
+| [`matching-request`](matching-request.md) | Manage bulk-matching requests |
+| [`matching-result`](matching-result.md) | Manage bulk-matching results |
+| [`matching-document`](matching-document.md) | Preview bulk-matching documents |
 | [`emission-attribute`](emission-attribute.md) | List emission factor attributes |
 | [`uncertainty`](uncertainty.md) | List uncertainty classifications |
 | [`schema`](schema.md) | Print a machine-readable schema for a CLI resource |

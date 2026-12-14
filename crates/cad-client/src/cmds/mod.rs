@@ -36,6 +36,9 @@ pub mod import_value_mapping;
 pub mod inventory_export;
 pub mod inventory_line;
 pub mod location;
+pub mod matching_document;
+pub mod matching_request;
+pub mod matching_result;
 pub mod organizational_unit;
 pub mod report;
 pub mod report_file;
@@ -210,6 +213,12 @@ pub enum Command {
     EmissionKeyword(emission_keyword::Group),
     /// List emission factor summaries.
     EmissionFactor(emission_factor::Group),
+    /// Manage bulk-matching requests.
+    MatchingRequest(matching_request::Group),
+    /// Manage bulk-matching results.
+    MatchingResult(matching_result::Group),
+    /// Preview bulk-matching documents.
+    MatchingDocument(matching_document::Group),
     /// List emission factor attributes.
     EmissionAttribute(emission_attribute::Group),
     /// List uncertainty classifications.
@@ -331,6 +340,13 @@ impl Command {
                 Invocation::Online(OnlineCommand::EmissionKeyword(group))
             }
             Self::EmissionFactor(group) => Invocation::Online(OnlineCommand::EmissionFactor(group)),
+            Self::MatchingRequest(group) => {
+                Invocation::Online(OnlineCommand::MatchingRequest(group))
+            }
+            Self::MatchingResult(group) => Invocation::Online(OnlineCommand::MatchingResult(group)),
+            Self::MatchingDocument(group) => {
+                Invocation::Online(OnlineCommand::MatchingDocument(group))
+            }
             Self::EmissionAttribute(group) => {
                 Invocation::Online(OnlineCommand::EmissionAttribute(group))
             }
@@ -453,6 +469,9 @@ pub(crate) enum OnlineCommand {
     Location(location::Group),
     EmissionKeyword(emission_keyword::Group),
     EmissionFactor(emission_factor::Group),
+    MatchingRequest(matching_request::Group),
+    MatchingResult(matching_result::Group),
+    MatchingDocument(matching_document::Group),
     EmissionAttribute(emission_attribute::Group),
     Uncertainty(uncertainty::Group),
 }
@@ -548,6 +567,9 @@ impl OnlineCommand {
             Self::Location(group) => group.run(platform.scoped()?.client()).await,
             Self::EmissionKeyword(group) => group.run(platform.scoped()?.client()).await,
             Self::EmissionFactor(group) => group.run(platform.scoped()?.client()).await,
+            Self::MatchingRequest(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::MatchingResult(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::MatchingDocument(group) => group.run(platform.scoped()?.client()).await,
             Self::EmissionAttribute(group) => group.run(platform.scoped()?.client()).await,
             Self::Uncertainty(group) => group.run(platform.scoped()?.client()).await,
         }
