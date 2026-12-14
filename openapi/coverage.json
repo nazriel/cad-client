@@ -105,17 +105,61 @@
       "status": "review",
       "note": "Existing coverage document: Create inventory line; verify SDK and CLI mapping against the pinned contract."
     },
+    "GET /api/reporting-periods/v1/duplication-status/{duplication_status_id}": {
+      "status": "supported",
+      "sdk": "ReportingPeriods::duplication_status",
+      "cli": "reporting-period duplication-status, reporting-period duplicate --wait",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "5ea9f0c6538c5683550d967c7febf07ae391ed19d52d4ccd10eb20b3ca4efc7d"
+    },
     "GET /api/reporting-periods/v1/reporting-periods": {
-      "status": "review",
-      "note": "Existing coverage document: List reporting periods; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "ReportingPeriods::list",
+      "cli": "reporting-period list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "460e7d1767d3e529852b3833cc2f9b417f9b7eb80eeff2b43dc792eeafed6e6d"
     },
     "POST /api/reporting-periods/v1/reporting-periods": {
-      "status": "review",
-      "note": "Existing coverage document: Create reporting period; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "ReportingPeriods::create",
+      "cli": "reporting-period create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "e2d73bdbbd3669073ba8ef45b738f086f3fbcdedf93ca309fe7dee85543237d8"
     },
     "POST /api/reporting-periods/v1/reporting-periods/duplicate": {
-      "status": "review",
-      "note": "Existing coverage document: Duplicate reporting period; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "ReportingPeriods::duplicate",
+      "cli": "reporting-period duplicate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "f312ecf416375b635129ae78ef2971170406bb1dd824b1128b63484d81d0b98a"
+    },
+    "DELETE /api/reporting-periods/v1/reporting-periods/{reporting_period_id}": {
+      "status": "supported",
+      "sdk": "ReportingPeriods::delete",
+      "cli": "reporting-period delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "22c429e3251fbed65a8e2d6923ebd716aae87f41075f1dc6998ee71968e5e663"
+    },
+    "GET /api/reporting-periods/v1/reporting-periods/{reporting_period_id}": {
+      "status": "supported",
+      "sdk": "ReportingPeriods::get",
+      "cli": "reporting-period get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "1996ad170192554a98a468322bd99612d5cfa97607ce021fcf70808ddd9ff2e7"
+    },
+    "PUT /api/reporting-periods/v1/reporting-periods/{reporting_period_id}": {
+      "status": "supported",
+      "sdk": "ReportingPeriods::replace",
+      "cli": "reporting-period update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "599ff5b5b8b50cce1f5d809cc50a2de81ef7d1dd3916bf6cb1c28a398a2f2444"
+    },
+    "GET /api/reporting-periods/v1/reporting-periods/{reporting_period_id}/details": {
+      "status": "supported",
+      "sdk": "ReportingPeriods::details",
+      "cli": "reporting-period details",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "c4ff2a04fa0c626042dfa931f8e01e98987389fceaed49cfae1cc4d510eac1f7"
     },
     "GET /api/reports/v1/reports": {
       "status": "review",

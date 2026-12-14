@@ -164,6 +164,9 @@ pub(crate) fn schema() -> Value {
     for (_, schema) in &mut schemas {
         merge_definitions(&mut definitions, take_definitions(schema));
     }
+    // The flattened period input has additionalProperties=false. Keeping it as
+    // a $ref would reject the duplication-specific fields at validation time.
+    expand_duplicate_input(&mut schemas[6].1, &definitions);
     let create_input = &schemas[0].1;
     let update_input = &schemas[1].1;
     let period = &schemas[2].1;
@@ -219,6 +222,28 @@ pub(crate) fn schema() -> Value {
             "isLocked": false
         }
     })
+}
+
+fn expand_duplicate_input(schema: &mut Value, definitions: &Map<String, Value>) {
+    let period = &definitions["ReportingPeriodInput"];
+    let period_properties = period["properties"].as_object().expect("period properties");
+    let period_required = period["required"]
+        .as_array()
+        .expect("period required fields");
+    let object = schema
+        .as_object_mut()
+        .expect("duplicate schema is an object");
+    object.remove("$ref");
+    object.remove("unevaluatedProperties");
+    object.insert("additionalProperties".into(), json!(false));
+    let properties = object["properties"]
+        .as_object_mut()
+        .expect("duplicate properties");
+    properties.extend(period_properties.clone());
+    let required = object["required"]
+        .as_array_mut()
+        .expect("duplicate required fields");
+    required.extend(period_required.iter().cloned());
 }
 
 fn id_read_command_schema(output: &Value) -> Value {
@@ -329,6 +354,18 @@ mod tests {
         let create_definition = &schema["$defs"]["ReportingPeriodInput"];
         assert!(create_definition["properties"].get("id").is_none());
         assert_eq!(create_definition["additionalProperties"], false);
+        assert_eq!(create_definition["properties"]["shortName"]["maxLength"], 6);
+        let duplicate = &schema["commands"]["duplicate"]["input"];
+        assert!(duplicate.get("$ref").is_none());
+        assert_eq!(duplicate["additionalProperties"], false);
+        assert_eq!(duplicate["properties"]["shortName"]["maxLength"], 6);
+        assert!(duplicate["properties"]["duplicateEntries"].is_object());
+        assert!(
+            duplicate["required"]
+                .as_array()
+                .unwrap()
+                .contains(&serde_json::json!("description"))
+        );
         assert_eq!(
             schema["commands"]["update"]["inputTransport"]["argument"],
             "--input"

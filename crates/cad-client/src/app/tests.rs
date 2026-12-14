@@ -3254,3 +3254,128 @@ async fn unit_and_uncertainty_commands_follow_the_wire_contract() {
         );
     }
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the complete reporting-period HTTP contract.
+async fn reporting_period_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(81);
+    let id_text = id.to_string();
+    let period = serde_json::json!({"id":id,"description":"Fiscal year","shortName":"FY26","startDate":"2026-01-01","endDate":"2026-12-31","isLocked":false});
+    let input = serde_json::json!({"description":"Fiscal year","shortName":"FY26","startDate":"2026-01-01","endDate":"2026-12-31","isLocked":false});
+    let duplicate = serde_json::json!({"description":"Fiscal year","shortName":"FY26","startDate":"2026-01-01","endDate":"2026-12-31","isLocked":false,"duplicatedReportingPeriodId":id,"duplicateEntries":true,"duplicateNotes":false,"duplicateAttachments":true});
+    let status = serde_json::json!({"id":id,"origReportingPeriodId":id,"newReportingPeriodId":null,"countMeasurementsTotal":5,"countMeasurementsDone":2,"progress":0.4,"sharedTaskStatus":"ONGOING","sharedTaskStatusUpdatedOn":"2026-01-01T00:00:00Z"});
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            REPORTING_PERIODS_PATH.to_owned(),
+            None,
+            serde_json::json!([period.clone()]),
+        ),
+        (
+            "get",
+            "GET",
+            format!("{REPORTING_PERIODS_PATH}/{id}"),
+            None,
+            period.clone(),
+        ),
+        (
+            "details",
+            "GET",
+            format!("{REPORTING_PERIODS_PATH}/{id}/details"),
+            None,
+            serde_json::json!({"countMeasurements":3,"totalEmissionsInKg":null}),
+        ),
+        (
+            "create",
+            "POST",
+            REPORTING_PERIODS_PATH.to_owned(),
+            Some(input.clone()),
+            period.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{REPORTING_PERIODS_PATH}/{id}"),
+            Some(period.clone()),
+            period.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{REPORTING_PERIODS_PATH}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "duplicate",
+            "POST",
+            format!("{REPORTING_PERIODS_PATH}/duplicate"),
+            Some(duplicate.clone()),
+            status.clone(),
+        ),
+        (
+            "duplication-status",
+            "GET",
+            format!("/api/reporting-periods/v1/duplication-status/{id}"),
+            None,
+            status.clone(),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("period.json");
+        let input_value = if command == "duplicate" {
+            &duplicate
+        } else {
+            &input
+        };
+        std::fs::write(&file, serde_json::to_vec(input_value).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "reporting-period",
+            command,
+        ];
+        if ["get", "details", "update", "delete", "duplication-status"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}

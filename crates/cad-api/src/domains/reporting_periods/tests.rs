@@ -181,3 +181,20 @@ fn reporting_period_inputs_and_duplication_status_keep_temporal_formats() {
         "date-time"
     );
 }
+
+#[test]
+fn duplicate_input_round_trips_the_published_flattened_contract() {
+    let value = json!({
+        "description":"FY 2026", "shortName":"FY26", "startDate":"2026-01-01",
+        "endDate":"2026-12-31", "isLocked":false, "duplicatedReportingPeriodId":Uuid::nil(),
+        "duplicateEntries":true, "duplicateNotes":false, "duplicateAttachments":true
+    });
+    let input: ReportingPeriodDuplicate = serde_json::from_value(value.clone()).unwrap();
+    assert_eq!(serde_json::to_value(input).unwrap(), value);
+    let mut invalid = value.clone();
+    invalid["shortName"] = json!("too-long");
+    assert!(serde_json::from_value::<ReportingPeriodDuplicate>(invalid).is_err());
+    let mut unknown = value;
+    unknown["unexpected"] = json!(true);
+    assert!(serde_json::from_value::<ReportingPeriodDuplicate>(unknown).is_err());
+}
