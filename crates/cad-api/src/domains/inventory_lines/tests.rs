@@ -13,7 +13,7 @@ use crate::ids::InventoryLineId;
 fn patch_rejects_non_object_json() {
     let error = serde_json::from_value::<InventoryLinePatch>(json!([1, 2, 3]))
         .expect_err("array is not a patch object");
-    assert!(error.to_string().contains("JSON object"));
+    assert!(error.to_string().contains("invalid type"));
 }
 
 #[test]
@@ -136,14 +136,17 @@ fn request_recipes_define_the_inventory_http_contract_once() {
     assert!(get.query.is_none());
     assert!(get.body.is_none());
 
-    let create_input = InventoryLineCreate::try_from(json!({"value": 1})).expect("object input");
+    let create_input: InventoryLineCreate = serde_json::from_value(json!({
+        "reportingPeriodId":"00000000-0000-0000-0000-000000000001", "organizationalUnitId":"00000000-0000-0000-0000-000000000002", "dateGranularity":"YEAR", "showAsRange":false, "startDate":"2025-01-01", "endDate":"2025-12-31"
+    })).expect("typed input");
     let create = requests::create(&create_input);
     assert_eq!(create.method, Method::POST);
     assert_eq!(create.path, requests::INVENTORY_LINES_PATH);
     assert!(create.query.is_none());
     assert_eq!(create.body, Some(&create_input));
 
-    let patch_input = InventoryLinePatch::try_from(json!({"value": null})).expect("object input");
+    let patch_input: InventoryLinePatch =
+        serde_json::from_value(json!({"customFields": null})).expect("typed input");
     let patch = requests::patch(id, &patch_input);
     assert_eq!(patch.method, Method::PATCH);
     assert_eq!(
@@ -151,7 +154,10 @@ fn request_recipes_define_the_inventory_http_contract_once() {
         format!("{}/{id}", requests::INVENTORY_LINES_PATH)
     );
     assert!(patch.query.is_none());
-    assert_eq!(patch.body, Some(&patch_input));
+    assert_eq!(
+        serde_json::to_value(patch.body).unwrap(),
+        json!({"customFields":null})
+    );
 
     let delete = requests::delete(id);
     assert_eq!(delete.method, Method::DELETE);
@@ -161,4 +167,72 @@ fn request_recipes_define_the_inventory_http_contract_once() {
     );
     assert!(delete.query.is_none());
     assert!(delete.body.is_none());
+}
+
+#[test]
+fn added_request_recipes_match_the_contract() {
+    let id = InventoryLineId::from(Uuid::from_u128(10));
+    assert_eq!(requests::reactivate(id).method, Method::PATCH);
+    assert_eq!(
+        requests::reactivate(id).path,
+        format!("/api/measurements/v1/inventory-lines/{id}/reactivate")
+    );
+    assert_eq!(requests::duplicate(id).method, Method::POST);
+    let remove = requests::remove_status(id);
+    assert_eq!(remove.method, Method::PUT);
+    assert_eq!(
+        serde_json::to_value(remove.body).unwrap(),
+        json!({"entity":2})
+    );
+    assert_eq!(
+        requests::emission_details(id).path,
+        format!("/api/measurements/v1/inventory-lines/{id}/emission-details")
+    );
+    assert_eq!(
+        requests::lifecycle_cache(id).path,
+        format!("/api/measurements/v1/inventory-lines/{id}/lifecycle-cache")
+    );
+    let ids = super::InventoryLineIds {
+        measurement_ids: vec![id],
+    };
+    assert_eq!(
+        requests::counts(&ids).path,
+        "/api/measurements/v1/inventory-lines/count-attachments-comments"
+    );
+    assert_eq!(requests::formulas().path, "/api/measurements/v1/formulas");
+    let status: super::InventoryStatusUpdate =
+        serde_json::from_value(json!({"source":"ids","status":"ACTIVE","ids":[id]})).unwrap();
+    let req = requests::update_status(&status);
+    assert_eq!(
+        req.path,
+        "/api/measurements/v2/inventory-lines/update-status"
+    );
+    assert_eq!(req.method, Method::POST);
+    let batch: super::InventoryBulkPatch =
+        serde_json::from_value(json!({"measurementIds":[id],"inventoryLinePatches":[]})).unwrap();
+    assert_eq!(requests::patch_batch(&batch).method, Method::PATCH);
+}
+
+#[test]
+fn single_patch_injects_path_id_and_preserves_null() {
+    let id = InventoryLineId::from(Uuid::from_u128(9));
+    let patch:InventoryLinePatch=serde_json::from_value(json!({"measurement":{"reportingPeriodId":"00000000-0000-0000-0000-000000000001","organizationalUnitId":"00000000-0000-0000-0000-000000000002","dateGranularity":"YEAR","showAsRange":false,"startDate":"2025-01-01","endDate":"2025-12-31"},"customFields":null})).unwrap();
+    let value = serde_json::to_value(requests::patch(id, &patch).body).unwrap();
+    assert_eq!(value["measurement"]["id"], id.to_string());
+    assert!(value["customFields"].is_null());
+    assert!(value.get("formulaTermValues").is_none());
+}
+
+#[test]
+fn lifecycle_cache_and_status_codes_follow_the_contract() {
+    let gas = json!({"included":true,"directSplit":false});
+    let stage = json!({"COMBUSTION":gas,"ENERGY_AND_FUEL_GENERATION":gas,"ENERGY_AND_FUEL_TRANSMISSION_DISTRIBUTION":gas});
+    let cache = json!({"FOSSIL":stage,"LAND_MANAGEMENT":stage,"LAND_USE_CHANGE":stage,"LAND_UNDEFINED":stage,"REMOVAL_LAND_MANAGEMENT":stage,"REMOVAL_LAND_USE_CHANGE":stage,"REMOVAL_LAND_UNDEFINED":stage,"GROSS_BIOGENIC":stage,"REMOVAL_GROSS_BIOGENIC":stage,"emissionFactorSourceInfo":null});
+    let decoded: super::LifecycleCache = serde_json::from_value(cache).unwrap();
+    assert!(decoded.fossil.combustion.included);
+    assert!(serde_json::from_value::<super::StatusCode>(json!(3)).is_err());
+    assert_eq!(
+        serde_json::to_value(schemars::schema_for!(super::StatusCode)).unwrap()["enum"],
+        json!([2])
+    );
 }

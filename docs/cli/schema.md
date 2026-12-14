@@ -46,6 +46,8 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`theme`](#cad-cli-schema-theme) | Print the CLI schema for theme |
 | [`comment`](#cad-cli-schema-comment) | Print the CLI schema for comments |
 | [`document`](#cad-cli-schema-document) | Print the CLI schema for documents |
+| [`formula`](#cad-cli-schema-formula) | Print the CLI schema for formulas |
+| [`inventory-line`](#cad-cli-schema-inventory-line) | Print the CLI schema for inventory lines |
 | [`location`](#cad-cli-schema-location) | Print the CLI schema for location lookup |
 | [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
 | [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
@@ -634,6 +636,38 @@ Print the document schema:
 
 ```console
 cad-cli schema document
+```
+
+## cad-cli schema formula
+
+Print the CLI schema for formulas.
+
+```console
+cad-cli schema formula [OPTIONS]
+```
+
+### Examples
+
+Print the formula schema:
+
+```console
+cad-cli schema formula
+```
+
+## cad-cli schema inventory-line
+
+Print the CLI schema for inventory lines.
+
+```console
+cad-cli schema inventory-line [OPTIONS]
+```
+
+### Examples
+
+Print the inventory-line schema:
+
+```console
+cad-cli schema inventory-line
 ```
 
 ## cad-cli schema location

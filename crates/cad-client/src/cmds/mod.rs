@@ -14,6 +14,7 @@ pub mod custom_option;
 pub mod disclosure;
 pub mod disclosure_response;
 pub mod document;
+pub mod formula;
 pub mod generate;
 pub mod import;
 pub mod risk_result;
@@ -130,6 +131,8 @@ pub enum Command {
     InventoryExport(inventory_export::Group),
     /// Manage import records and processing status.
     Import(import::Group),
+    /// List inventory measurement formulas.
+    Formula(formula::Group),
     /// Manage record comments.
     Comment(comment::Group),
     /// Manage risk-unit.
@@ -261,6 +264,7 @@ impl Command {
                 Invocation::Online(OnlineCommand::InventoryExport(group))
             }
             Self::Import(group) => Invocation::Online(OnlineCommand::Import(group)),
+            Self::Formula(group) => Invocation::Online(OnlineCommand::Formula(group)),
             Self::Comment(group) => Invocation::Online(OnlineCommand::Comment(group)),
             Self::RiskUnit(group) => Invocation::Online(OnlineCommand::RiskUnit(group)),
             Self::RiskResult(group) => Invocation::Online(OnlineCommand::RiskResult(group)),
@@ -395,6 +399,7 @@ pub(crate) enum OnlineCommand {
     InventoryLine(inventory_line::Group),
     InventoryExport(inventory_export::Group),
     Import(import::Group),
+    Formula(formula::Group),
     Comment(comment::Group),
     RiskUnit(risk_unit::Group),
     RiskResult(risk_result::Group),
@@ -470,6 +475,7 @@ impl OnlineCommand {
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
             Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Import(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Formula(group) => group.run(platform.scoped()?.client()).await,
             Self::Comment(group) => group.run(context, platform.scoped()?.client()).await,
             Self::RiskUnit(group) => group.run(context, platform.scoped()?.client()).await,
             Self::RiskResult(group) => group.run(platform.scoped()?.client()).await,

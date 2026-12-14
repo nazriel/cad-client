@@ -206,6 +206,14 @@ const DOCUMENT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema document",
     "Print the document schema",
 )];
+const FORMULA_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema formula",
+    "Print the formula schema",
+)];
+const INVENTORY_LINE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema inventory-line",
+    "Print the inventory-line schema",
+)];
 const LOCATION_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema location",
     "Print the location lookup contract",
@@ -329,6 +337,12 @@ enum Command {
     /// Print the CLI schema for documents.
     #[command(after_help = help::examples(DOCUMENT_EXAMPLES))]
     Document,
+    /// Print the CLI schema for formulas.
+    #[command(after_help = help::examples(FORMULA_EXAMPLES))]
+    Formula,
+    /// Print the CLI schema for inventory lines.
+    #[command(after_help = help::examples(INVENTORY_LINE_EXAMPLES))]
+    InventoryLine,
     /// Print the CLI schema for location lookup.
     #[command(after_help = help::examples(LOCATION_EXAMPLES))]
     Location,
@@ -373,6 +387,8 @@ impl Group {
             Command::Unit => super::unit::schema(),
             Command::UnitClass => super::unit_class::schema(),
             Command::Location => super::location::schema(),
+            Command::Formula => super::formula::schema(),
+            Command::InventoryLine => super::inventory_line::schema(),
             Command::Comment => super::comment::schema(),
             Command::Document => super::document::schema(),
             Command::RiskUnit => super::risk_unit::schema(),
@@ -539,6 +555,14 @@ fn list_schema() -> Value {
             "name": "document",
             "cardinality": "collection",
             "commands": ["get", "list", "link", "unlink", "upload", "download"]
+        }, {
+            "name": "formula",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
+            "name": "inventory-line",
+            "cardinality": "collection",
+            "commands": ["list", "get", "create", "patch", "delete", "reactivate", "duplicate", "remove-status", "patch-batch", "set-status", "emission-details", "lifecycle-cache", "counts"]
         }, {
             "name": "location",
             "cardinality": "lookup",

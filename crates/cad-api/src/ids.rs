@@ -128,3 +128,13 @@ identifier!(ImageId, "An image identifier.");
 
 identifier!(CommentId, "A comment identifier.");
 identifier!(RecordId, "A record identifier.");
+
+identifier!(DatasetId, "An emission-factor dataset identifier.");
+identifier!(
+    DatasetVersionId,
+    "An emission-factor dataset-version identifier."
+);
+identifier!(EmissionFactorId, "An emission-factor identifier.");
+identifier!(FormulaId, "A formula identifier.");
+identifier!(FormulaTermValueId, "A formula-term value identifier.");
+identifier!(SelectionId, "A selection identifier.");

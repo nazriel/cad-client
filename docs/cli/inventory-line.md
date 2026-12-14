@@ -14,6 +14,14 @@ cad-cli inventory-line [OPTIONS] <COMMAND>
 | [`get`](#cad-cli-inventory-line-get) | Get one inventory line |
 | [`create`](#cad-cli-inventory-line-create) | Create an inventory line from JSON input |
 | [`patch`](#cad-cli-inventory-line-patch) | Partially update an inventory line from JSON input |
+| [`reactivate`](#cad-cli-inventory-line-reactivate) | Reactivate a soft-deleted inventory line |
+| [`duplicate`](#cad-cli-inventory-line-duplicate) | Duplicate an inventory line |
+| [`remove-status`](#cad-cli-inventory-line-remove-status) | Remove status code 2 from an inventory line |
+| [`patch-batch`](#cad-cli-inventory-line-patch-batch) | Apply a batch of patches from JSON --input <file\|-> |
+| [`set-status`](#cad-cli-inventory-line-set-status) | Change selected inventory-line statuses from JSON --input <file\|->; deletion requires confirmation |
+| [`emission-details`](#cad-cli-inventory-line-emission-details) | Read calculated emission details |
+| [`lifecycle-cache`](#cad-cli-inventory-line-lifecycle-cache) | Read the life-cycle cache |
+| [`counts`](#cad-cli-inventory-line-counts) | Count attachments and comments for IDs from JSON --input <file\|-> |
 | [`delete`](#cad-cli-inventory-line-delete) | Delete an inventory line |
 
 Every command also accepts the [global options](README.md#global-options).
@@ -125,6 +133,182 @@ Change only the fields present in the file:
 
 ```console
 cad-cli inventory-line patch 00000000-0000-0000-0000-000000000001 --input changes.json
+```
+
+## cad-cli inventory-line reactivate
+
+Reactivate a soft-deleted inventory line.
+
+```console
+cad-cli inventory-line reactivate [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Reactivate an inventory line:
+
+```console
+cad-cli --output json inventory-line reactivate 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli inventory-line duplicate
+
+Duplicate an inventory line.
+
+```console
+cad-cli inventory-line duplicate [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Duplicate an inventory line:
+
+```console
+cad-cli --output json inventory-line duplicate 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli inventory-line remove-status
+
+Remove status code 2 from an inventory line.
+
+```console
+cad-cli inventory-line remove-status [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Remove status code 2:
+
+```console
+cad-cli --output json inventory-line remove-status 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli inventory-line patch-batch
+
+Apply a batch of patches from JSON --input <file|->.
+
+```console
+cad-cli inventory-line patch-batch [OPTIONS] --input <INPUT>
+```
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+Patch inventory lines:
+
+```console
+cad-cli --output json inventory-line patch-batch --input patches.json
+```
+
+## cad-cli inventory-line set-status
+
+Change selected inventory-line statuses from JSON --input <file|->; deletion requires confirmation.
+
+```console
+cad-cli inventory-line set-status [OPTIONS] --input <INPUT>
+```
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+Change selected inventory-line statuses:
+
+```console
+cad-cli --output json inventory-line set-status --input status.json --yes
+```
+
+## cad-cli inventory-line emission-details
+
+Read calculated emission details.
+
+```console
+cad-cli inventory-line emission-details [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Read emission details:
+
+```console
+cad-cli --output json inventory-line emission-details 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli inventory-line lifecycle-cache
+
+Read the life-cycle cache.
+
+```console
+cad-cli inventory-line lifecycle-cache [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Read the lifecycle cache:
+
+```console
+cad-cli --output json inventory-line lifecycle-cache 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli inventory-line counts
+
+Count attachments and comments for IDs from JSON --input <file|->.
+
+```console
+cad-cli inventory-line counts [OPTIONS] --input <INPUT>
+```
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+Count attachments and comments:
+
+```console
+cad-cli --output json inventory-line counts --input ids.json
 ```
 
 ## cad-cli inventory-line delete

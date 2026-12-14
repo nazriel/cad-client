@@ -5095,3 +5095,118 @@ async fn document_link_sends_record_batch_to_v2_route() {
     assert_eq!(sent["recordIds"][0], record.to_string());
     assert_eq!(sent["recordModel"], "RISK_UNIT");
 }
+
+#[tokio::test]
+async fn inventory_status_update_uses_v2_and_preserves_selection() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(301);
+    let selection = Uuid::from_u128(302);
+    let route = "/api/measurements/v2/inventory-lines/update-status";
+    Mock::given(method("POST"))
+        .and(path(route))
+        .respond_with(ResponseTemplate::new(200).set_body_json(
+            serde_json::json!({"selectionId":selection,"count":1,"status":"ACTIVE"}),
+        ))
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("status.json");
+    std::fs::write(
+        &input,
+        serde_json::to_vec(&serde_json::json!({"source":"ids","status":"ACTIVE","ids":[id]}))
+            .unwrap(),
+    )
+    .unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "inventory-line",
+            "set-status",
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("status update succeeds");
+    let requests = server.received_requests().await.unwrap();
+    let req = requests.iter().find(|r| r.url.path() == route).unwrap();
+    let sent: serde_json::Value = serde_json::from_slice(&req.body).unwrap();
+    assert_eq!(sent["ids"][0], id.to_string());
+    assert_eq!(sent["source"], "ids");
+}
+
+#[tokio::test]
+async fn formula_list_returns_typed_json() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(303);
+    Mock::given(method("GET")).and(path("/api/measurements/v1/formulas")).respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([{"id":id,"description":null,"expression":"x","formulaType":"SINGLE"}]))).mount(&server).await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "formula",
+            "list",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("formula list succeeds");
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output[0]["formulaType"], "SINGLE");
+}
+
+#[tokio::test]
+async fn inventory_create_serializes_typed_fields_and_returns_measurement() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(310);
+    let period = Uuid::from_u128(311);
+    let org = Uuid::from_u128(312);
+    Mock::given(method("POST")).and(path("/api/measurements/v1/inventory-lines")).respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"measurement":{"id":id,"reportingPeriodId":period,"organizationalUnitId":org,"dateGranularity":"YEAR","showAsRange":false,"startDate":"2025-01-01","endDate":"2025-12-31","isPreferredSource":true,"createdAt":"2026-01-01T00:00:00Z"},"customFields":[],"formulaTermValues":[]}))).mount(&server).await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("create.json");
+    std::fs::write(&input,serde_json::to_vec(&serde_json::json!({"reportingPeriodId":period,"organizationalUnitId":org,"dateGranularity":"YEAR","showAsRange":false,"startDate":"2025-01-01","endDate":"2025-12-31"})).unwrap()).unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "inventory-line",
+            "create",
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("inventory create succeeds");
+    let requests = server.received_requests().await.unwrap();
+    let req = requests
+        .iter()
+        .find(|r| r.url.path() == "/api/measurements/v1/inventory-lines")
+        .unwrap();
+    let sent: serde_json::Value = serde_json::from_slice(&req.body).unwrap();
+    assert_eq!(sent["reportingPeriodId"], period.to_string());
+    assert_eq!(sent["dateGranularity"], "YEAR");
+    assert!(sent.get("id").is_none());
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output["measurement"]["id"], id.to_string());
+}
