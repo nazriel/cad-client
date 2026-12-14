@@ -2,6 +2,8 @@
 
 <!-- Generated from the command definitions by `mise run docs:cli`. Do not edit. -->
 
+See the [OpenAPI coverage overview](../openapi-overview.md) for endpoint sync status.
+
 ```console
 cad-cli [OPTIONS] <COMMAND>
 ```

@@ -1,0 +1,103 @@
+# OpenAPI coverage overview
+
+This snapshot summarizes the pinned **v2026.11.3** contract: **51 of 324**
+non-deprecated operations that accept an API key alone are marked supported
+(15.7%). Counts are operations (HTTP method and path), not distinct paths.
+
+The URL module is the first segment after `/api/`; the domain is the first
+resource segment after the version. Domains are URL groupings, which may differ
+from SDK or CLI names. Parameterized paths group routes whose first resource
+segment is a path parameter. Operations across API versions are included.
+
+Coverage is supported operations / eligible operations. `review` counts existing
+claims awaiting verification; `blocked` counts documented blockers. Remaining
+operations are unmapped or planned. A zero supported count does not mean no code
+exists. The synced version lists the baseline against which supported operations
+were reviewed; a dash means none in that row is marked supported. It does not
+establish live behavior or guarantee that a fingerprint still matches a newer
+release. Use the [synchronization workflow](openapi-sync.md) and its report for
+current operation-level status and drift.
+
+| URL module | Domain | # endpoints | Coverage | Synced version |
+| --- | --- | ---: | --- | --- |
+| `/api/accounts/` | companies | 14 | 0/14 (0.0%); 1 review | — |
+| `/api/accounts/` | mfa | 4 | 0/4 (0.0%) | — |
+| `/api/accounts/` | security | 1 | 0/1 (0.0%) | — |
+| `/api/accounts/` | sso-setup | 2 | 0/2 (0.0%) | — |
+| `/api/accounts/` | template-companies | 6 | 0/6 (0.0%) | — |
+| `/api/accounts/` | terms-and-conditions | 5 | 0/5 (0.0%) | — |
+| `/api/accounts/` | user-roles | 3 | 0/3 (0.0%) | — |
+| `/api/accounts/` | users | 14 | 0/14 (0.0%) | — |
+| `/api/activities/` | activity-categories | 4 | 4/4 (100.0%) | v2026.11.3 |
+| `/api/activities/` | activity-groups | 4 | 4/4 (100.0%) | v2026.11.3 |
+| `/api/auth/` | machine | 1 | 0/1 (0.0%); 1 review | — |
+| `/api/benchmarks/` | benchmark-results | 1 | 0/1 (0.0%); 1 blocked | — |
+| `/api/benchmarks/` | benchmarks | 3 | 3/3 (100.0%) | v2026.11.3 |
+| `/api/bulk-matching/` | documents | 1 | 0/1 (0.0%) | — |
+| `/api/bulk-matching/` | matching-requests | 8 | 0/8 (0.0%) | — |
+| `/api/bulk-matching/` | matching-results | 4 | 0/4 (0.0%) | — |
+| `/api/business-metrics/` | business-metric-values | 7 | 0/7 (0.0%) | — |
+| `/api/business-metrics/` | business-metrics | 5 | 0/5 (0.0%) | — |
+| `/api/comments/` | comments | 7 | 0/7 (0.0%) | — |
+| `/api/documents/` | documents | 5 | 0/5 (0.0%) | — |
+| `/api/documents/` | pre-signed-write | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | (parameterized paths) | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | attributes | 2 | 0/2 (0.0%) | — |
+| `/api/emission-factors/` | dataset-version-preferences-by-activity | 3 | 0/3 (0.0%) | — |
+| `/api/emission-factors/` | dataset-version-publication-associations | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | dataset-versions | 5 | 0/5 (0.0%) | — |
+| `/api/emission-factors/` | datasets | 2 | 0/2 (0.0%) | — |
+| `/api/emission-factors/` | emission-factor-values | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | emission-factors | 13 | 0/13 (0.0%) | — |
+| `/api/emission-factors/` | keywords | 2 | 0/2 (0.0%) | — |
+| `/api/emission-factors/` | publications | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | publishers | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | units | 2 | 0/2 (0.0%) | — |
+| `/api/entities/` | (parameterized paths) | 1 | 0/1 (0.0%) | — |
+| `/api/entities/` | entities | 1 | 0/1 (0.0%) | — |
+| `/api/imports/` | imports | 25 | 0/25 (0.0%) | — |
+| `/api/locations/` | location-details | 1 | 0/1 (0.0%) | — |
+| `/api/measurements/` | formulas | 1 | 0/1 (0.0%) | — |
+| `/api/measurements/` | inventory-lines | 13 | 0/13 (0.0%); 2 review | — |
+| `/api/organizational-units/` | organizational-units | 7 | 7/7 (100.0%) | v2026.11.3 |
+| `/api/product-footprints/` | allocation-keys | 6 | 0/6 (0.0%) | — |
+| `/api/product-footprints/` | inventory-lines | 3 | 0/3 (0.0%) | — |
+| `/api/product-footprints/` | products | 6 | 0/6 (0.0%) | — |
+| `/api/reporting-periods/` | duplication-status | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/reporting-periods/` | reporting-periods | 7 | 7/7 (100.0%) | v2026.11.3 |
+| `/api/reports/` | disclosure-responses | 3 | 0/3 (0.0%) | — |
+| `/api/reports/` | disclosures | 1 | 0/1 (0.0%) | — |
+| `/api/reports/` | inventory-export | 1 | 0/1 (0.0%) | — |
+| `/api/reports/` | report-files | 2 | 0/2 (0.0%) | — |
+| `/api/reports/` | report-templates | 1 | 0/1 (0.0%) | — |
+| `/api/reports/` | reports | 6 | 0/6 (0.0%); 2 review | — |
+| `/api/reports/` | themes | 2 | 0/2 (0.0%) | — |
+| `/api/requests/` | request-item-status-count | 1 | 0/1 (0.0%) | — |
+| `/api/requests/` | request-items | 12 | 0/12 (0.0%) | — |
+| `/api/results/` | business-metric | 2 | 0/2 (0.0%) | — |
+| `/api/results/` | dashboard-query | 1 | 0/1 (0.0%) | — |
+| `/api/results/` | dashboard-uncertainties | 1 | 0/1 (0.0%) | — |
+| `/api/results/` | inventory-pivot | 2 | 0/2 (0.0%) | — |
+| `/api/results/` | pivot-query | 1 | 0/1 (0.0%) | — |
+| `/api/results/` | pivot-views | 4 | 0/4 (0.0%) | — |
+| `/api/risks/` | risk-results | 1 | 0/1 (0.0%) | — |
+| `/api/risks/` | risk-units | 5 | 0/5 (0.0%) | — |
+| `/api/selections/` | selections | 6 | 0/6 (0.0%) | — |
+| `/api/settings/` | system-themes | 2 | 0/2 (0.0%) | — |
+| `/api/settings/` | theme | 1 | 0/1 (0.0%) | — |
+| `/api/simulations/` | actions | 7 | 0/7 (0.0%) | — |
+| `/api/simulations/` | groups | 6 | 0/6 (0.0%) | — |
+| `/api/simulations/` | manipulations | 6 | 0/6 (0.0%) | — |
+| `/api/simulations/` | simulations | 7 | 0/7 (0.0%) | — |
+| `/api/snapshots/` | (parameterized paths) | 11 | 0/11 (0.0%) | — |
+| `/api/snapshots/` | snapshots | 1 | 0/1 (0.0%) | — |
+| `/api/statuses/` | status-groups | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/statuses/` | status-sets | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/statuses/` | statuses | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/tags/` | fields | 4 | 4/4 (100.0%) | v2026.11.3 |
+| `/api/tags/` | options | 5 | 5/5 (100.0%) | v2026.11.3 |
+| `/api/targets/` | target | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/targets/` | target-sets | 5 | 5/5 (100.0%) | v2026.11.3 |
+| `/api/uncertainties/` | uncertainties | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/units/` | unit-classes | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/units/` | units | 5 | 5/5 (100.0%) | v2026.11.3 |

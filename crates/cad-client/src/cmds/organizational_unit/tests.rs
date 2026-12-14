@@ -8,6 +8,11 @@ fn schema_describes_id_safe_inputs_and_all_operations() {
     let create_input = &schema["commands"]["create"]["input"];
     assert!(create_input["properties"].get("id").is_none());
     assert_eq!(create_input["additionalProperties"], false);
+    assert_eq!(create_input["properties"]["name"]["maxLength"], 255);
+    assert_eq!(
+        schema["commands"]["update"]["input"]["properties"]["name"]["maxLength"],
+        255
+    );
     assert_eq!(
         schema["commands"]["update"]["input"]["properties"]["parentId"]["type"],
         "string"

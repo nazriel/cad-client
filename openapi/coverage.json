@@ -105,6 +105,55 @@
       "status": "review",
       "note": "Existing coverage document: Create inventory line; verify SDK and CLI mapping against the pinned contract."
     },
+    "GET /api/organizational-units/v1/organizational-units": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::list",
+      "cli": "organizational-unit list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "9b36f9d25ac0208ac9ae4996f4264733d3ac0a066c1f3cbc994c4c1530916f90"
+    },
+    "POST /api/organizational-units/v1/organizational-units": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::create",
+      "cli": "organizational-unit create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "07278d65a3d83f52bbf04b14ba2a6f63bc036f1ff93ea1f33d36b76f6563e94d"
+    },
+    "DELETE /api/organizational-units/v1/organizational-units/{organizational_unit_id}": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::delete",
+      "cli": "organizational-unit delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "eec50145926b6f25f0d018db83307b6157a9ae7df3d4718ba0e492f584856ba4"
+    },
+    "GET /api/organizational-units/v1/organizational-units/{organizational_unit_id}": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::get",
+      "cli": "organizational-unit get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "47204072493d3810ef4053ffc92c5e630b0a53938a603a787cba087c4a8128a7"
+    },
+    "PUT /api/organizational-units/v1/organizational-units/{organizational_unit_id}": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::update",
+      "cli": "organizational-unit update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "5eacc579a525c23f8ba4bd2290e1ea696c378377a001d51bc138eab6f8ee9ae0"
+    },
+    "GET /api/organizational-units/v1/organizational-units/{organizational_unit_id}/count-entries": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::count_entries",
+      "cli": "organizational-unit count-entries",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "fe832e79078b90a87b6d258d3d9f1dc5b38957ced51a2c6c5423d2da6ccf0190"
+    },
+    "POST /api/organizational-units/v1/organizational-units/{organizational_unit_id}/duplicate": {
+      "status": "supported",
+      "sdk": "OrganizationalUnits::duplicate",
+      "cli": "organizational-unit duplicate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "3d19e842e2ff025d9fc6610fc7105ccffef2c166423475c2947f0e86a74876be"
+    },
     "GET /api/reporting-periods/v1/duplication-status/{duplication_status_id}": {
       "status": "supported",
       "sdk": "ReportingPeriods::duplication_status",

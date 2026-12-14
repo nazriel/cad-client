@@ -6,6 +6,12 @@ API key in both the SDK and CLI. The published
 source. The synchronization tool is for development; the delivered CLI never
 loads the OpenAPI document.
 
+See the [coverage overview](openapi-overview.md) for a snapshot by URL module
+and resource. Run `mise run docs:openapi` to regenerate it. The pre-commit
+hook regenerates and stages it from the staged baseline and coverage manifest;
+`mise run lint` checks that the overview is current. The pinned snapshot is
+downloaded if it is not already available locally.
+
 ## Check for changes
 
 ```sh

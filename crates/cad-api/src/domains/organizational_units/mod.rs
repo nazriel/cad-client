@@ -19,6 +19,7 @@ const MAX_NAME_LENGTH: usize = 255;
 #[serde(rename_all = "camelCase")]
 pub struct OrganizationalUnit {
     /// Human-readable unit name.
+    #[schemars(length(max = 255))]
     pub name: String,
     /// Zero-based position among sibling units.
     pub position: u32,
@@ -40,6 +41,7 @@ pub struct OrganizationalUnit {
 #[schemars(deny_unknown_fields)]
 pub struct OrganizationalUnitCreate {
     /// Human-readable unit name.
+    #[schemars(length(max = 255))]
     pub name: String,
     /// Zero-based position among sibling units.
     pub position: u32,
@@ -79,6 +81,7 @@ impl OrganizationalUnitCreate {
 #[schemars(deny_unknown_fields)]
 pub struct OrganizationalUnitUpdate {
     /// Human-readable unit name.
+    #[schemars(length(max = 255))]
     pub name: String,
     /// Zero-based position among sibling units.
     pub position: u32,

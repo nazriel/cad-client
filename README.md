@@ -9,7 +9,8 @@ The workspace contains exactly two packages:
 
 ## Development
 
-For the API contract inventory and update workflow, see [OpenAPI synchronization](docs/openapi-sync.md).
+For the API contract inventory and update workflow, see [OpenAPI synchronization](docs/openapi-sync.md)
+and the [OpenAPI coverage overview](docs/openapi-overview.md).
 
 [mise](https://mise.jdx.dev/) pins every tool in `mise.toml`: Rust 1.99.1,
 [mr boxington](https://mr-boxington.jdx.dev/) (`mbx`), which caches Cargo

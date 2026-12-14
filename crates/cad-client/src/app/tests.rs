@@ -3379,3 +3379,120 @@ async fn reporting_period_commands_follow_the_wire_contract() {
         );
     }
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the organizational-unit API contract.
+async fn organizational_unit_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(91);
+    let id_text = id.to_string();
+    let unit = serde_json::json!({"id":id,"name":"Operations","position":0,"parentId":id});
+    let input = serde_json::json!({"name":"Operations","position":0,"parentId":id});
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            ORGANIZATIONAL_UNITS_PATH.to_owned(),
+            None,
+            serde_json::json!([unit.clone()]),
+        ),
+        (
+            "get",
+            "GET",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}"),
+            None,
+            unit.clone(),
+        ),
+        (
+            "create",
+            "POST",
+            ORGANIZATIONAL_UNITS_PATH.to_owned(),
+            Some(input.clone()),
+            unit.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}"),
+            Some(unit.clone()),
+            unit.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "count-entries",
+            "GET",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}/count-entries"),
+            None,
+            serde_json::json!({"count":3}),
+        ),
+        (
+            "duplicate",
+            "POST",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}/duplicate"),
+            None,
+            serde_json::json!([unit.clone()]),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if command == "duplicate" {
+            mock = mock.and(wiremock::matchers::query_param("include_children", "true"));
+        }
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("unit.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "organizational-unit",
+            command,
+        ];
+        if !["list", "create"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if command == "duplicate" {
+            args.push("--include-children");
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}

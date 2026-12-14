@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Regenerate the OpenAPI coverage overview from the pinned contract"
+set -euo pipefail
+
+cargo run --locked -q -p cad-client --example openapi-sync -- overview
