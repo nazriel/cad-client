@@ -3959,3 +3959,300 @@ async fn business_metric_value_deleted_status_requires_confirmation() {
         [format!("GET {IDENTITY_PATH}")]
     );
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Verifies the report request and response contracts.
+async fn report_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(121);
+    let id_text = id.to_string();
+    let root = "/api/reports/v1/reports";
+    let report = serde_json::json!({"id":id,"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id,"jsonVersion":1,"createdOn":"2026-01-01T00:00:00Z","creatorFirstName":null,"creatorLastName":null,"reportStatus":"DONE","snapshotId":null,"language":"EN_GB"});
+    let mut progress = report.clone();
+    progress["reportFileStatus"] = serde_json::json!("DONE");
+    progress["doneReportFiles"] = serde_json::json!(1);
+    progress["failedReportFiles"] = serde_json::json!(0);
+    progress["countReportFiles"] = serde_json::json!(1);
+    let create = serde_json::json!({"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id,"reportType":"GHG_PROTOCOL"});
+    let create_wire = serde_json::json!({"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id,"reportType":"GHG_PROTOCOL","language":"EN_GB"});
+    let update = serde_json::json!({"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id});
+    let mut update_wire = update.clone();
+    update_wire["id"] = serde_json::json!(id);
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            root.to_owned(),
+            None,
+            serde_json::json!([progress.clone()]),
+        ),
+        ("get", "GET", format!("{root}/{id}"), None, progress.clone()),
+        (
+            "create",
+            "POST",
+            root.to_owned(),
+            Some(create_wire),
+            report.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{root}/{id}"),
+            Some(update_wire),
+            report.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{root}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("report.json");
+        let input = if command == "create" {
+            &create
+        } else {
+            &update
+        };
+        std::fs::write(&file, serde_json::to_vec(input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "report",
+            command,
+        ];
+        if !["list", "create"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the report catalogue and cursor export contracts.
+async fn report_catalog_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(122);
+    let id_text = id.to_string();
+    let disclosure = serde_json::json!({"id":id,"slug":"REPORTING_CONTEXT","question":"Question","tooltip":"Help","defaultResponse":"Default","position":0.0});
+    let response = serde_json::json!({"id":id,"response":"Answer","disclosureId":id,"isDefaultResponse":false});
+    let file = serde_json::json!({"id":id,"reportId":id,"reportStatus":"DONE","reportType":"GHG_PROTOCOL","fileType":"PDF"});
+    let template = serde_json::json!({"id":id,"name":"Template","reportType":"GHG_PROTOCOL","reportFileType":"PDF","companyId":null});
+    let theme = serde_json::json!({"id":id,"backgroundColor":"#ffffff","hasFrontCover":true,"hasBackCover":false,"title":"Report","image":null});
+    let theme_input = serde_json::json!({"backgroundColor":"#ffffff","hasFrontCover":true,"hasBackCover":false,"title":"Report","image":null});
+    let url = serde_json::json!({"id":id,"url":"https://storage.example/file?sig=secret"});
+    let export_input = serde_json::json!({"limit":50});
+    let export_wire = serde_json::json!({"organizationalUnitId":null,"reportingPeriodId":null,"activityCategoryId":null,"measurementIds":[],"cursor":null,"limit":50});
+    let export = serde_json::json!({"total":1,"items":[{"id":id,"description":"Fuel","startDate":"2026-01-01","endDate":"2026-12-31","volume":3.0,"someAdditionalColumn":"preserved"}],"nextCursor":"next"});
+    for (group, command, http_method, endpoint, input, wire, payload) in [
+        (
+            "disclosure",
+            "list",
+            "GET",
+            "/api/reports/v1/disclosures".to_owned(),
+            None,
+            None,
+            serde_json::json!([disclosure]),
+        ),
+        (
+            "disclosure-response",
+            "list",
+            "GET",
+            "/api/reports/v1/disclosure-responses".to_owned(),
+            None,
+            None,
+            serde_json::json!([response.clone()]),
+        ),
+        (
+            "disclosure-response",
+            "get",
+            "GET",
+            format!("/api/reports/v1/disclosure-responses/{id}"),
+            None,
+            None,
+            response.clone(),
+        ),
+        (
+            "disclosure-response",
+            "update",
+            "PUT",
+            format!("/api/reports/v1/disclosure-responses/{id}"),
+            Some(serde_json::json!({"response":"Answer"})),
+            Some(serde_json::json!({"id":id,"response":"Answer"})),
+            response.clone(),
+        ),
+        (
+            "report-file",
+            "list",
+            "GET",
+            "/api/reports/v1/report-files".to_owned(),
+            None,
+            None,
+            serde_json::json!([file]),
+        ),
+        (
+            "report-file",
+            "presigned-url",
+            "GET",
+            format!("/api/reports/v1/report-files/{id}/presigned-url"),
+            None,
+            None,
+            url.clone(),
+        ),
+        (
+            "report",
+            "presigned-url",
+            "GET",
+            format!("/api/reports/v1/reports/{id}/presigned-url"),
+            None,
+            None,
+            url.clone(),
+        ),
+        (
+            "report-template",
+            "list",
+            "GET",
+            "/api/reports/v1/report-templates".to_owned(),
+            None,
+            None,
+            serde_json::json!([template]),
+        ),
+        (
+            "report-theme",
+            "list",
+            "GET",
+            "/api/reports/v1/themes".to_owned(),
+            None,
+            None,
+            serde_json::json!([theme.clone()]),
+        ),
+        (
+            "report-theme",
+            "update",
+            "PUT",
+            format!("/api/reports/v1/themes/{id}"),
+            Some(theme_input.clone()),
+            Some(theme_input),
+            theme.clone(),
+        ),
+        (
+            "inventory-export",
+            "list",
+            "POST",
+            "/api/reports/v2/inventory-export".to_owned(),
+            Some(export_input),
+            Some(export_wire),
+            export,
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if group == "report-file" && command == "list" {
+            mock = mock.and(wiremock::matchers::query_param(
+                "reportId",
+                id_text.as_str(),
+            ));
+        }
+        if group == "report" {
+            mock = mock
+                .and(wiremock::matchers::query_param(
+                    "reportType",
+                    "GHG_PROTOCOL",
+                ))
+                .and(wiremock::matchers::query_param("fileType", "PDF"));
+        }
+        if let Some(wire) = wire {
+            mock = mock.and(body_json(wire));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("input.json");
+        if let Some(input) = &input {
+            std::fs::write(&file, serde_json::to_vec(input).unwrap()).unwrap();
+        }
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            group,
+            command,
+        ];
+        if command == "get"
+            || command == "update"
+            || command == "presigned-url"
+            || group == "report-file"
+        {
+            args.push(&id_text);
+        }
+        if input.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if group == "report" {
+            args.extend(["--report-type", "GHG_PROTOCOL", "--file-type", "PDF"]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{group} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}

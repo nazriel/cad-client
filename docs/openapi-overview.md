@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.3** contract: **89 of 324**
+This snapshot summarizes the pinned **v2026.11.3** contract: **105 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(27.5%). Counts are operations (HTTP method and path), not distinct paths.
+(32.4%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -65,13 +65,13 @@ current operation-level status and drift.
 | `/api/product-footprints/` | products | 6 | 0/6 (0.0%) | — |
 | `/api/reporting-periods/` | duplication-status | 1 | 1/1 (100.0%) | v2026.11.3 |
 | `/api/reporting-periods/` | reporting-periods | 7 | 7/7 (100.0%) | v2026.11.3 |
-| `/api/reports/` | disclosure-responses | 3 | 0/3 (0.0%) | — |
-| `/api/reports/` | disclosures | 1 | 0/1 (0.0%) | — |
-| `/api/reports/` | inventory-export | 1 | 0/1 (0.0%) | — |
-| `/api/reports/` | report-files | 2 | 0/2 (0.0%) | — |
-| `/api/reports/` | report-templates | 1 | 0/1 (0.0%) | — |
-| `/api/reports/` | reports | 6 | 0/6 (0.0%); 2 review | — |
-| `/api/reports/` | themes | 2 | 0/2 (0.0%) | — |
+| `/api/reports/` | disclosure-responses | 3 | 3/3 (100.0%) | v2026.11.3 |
+| `/api/reports/` | disclosures | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/reports/` | inventory-export | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/reports/` | report-files | 2 | 2/2 (100.0%) | v2026.11.3 |
+| `/api/reports/` | report-templates | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/reports/` | reports | 6 | 6/6 (100.0%) | v2026.11.3 |
+| `/api/reports/` | themes | 2 | 2/2 (100.0%) | v2026.11.3 |
 | `/api/requests/` | request-item-status-count | 1 | 0/1 (0.0%) | — |
 | `/api/requests/` | request-items | 12 | 0/12 (0.0%) | — |
 | `/api/results/` | business-metric | 2 | 0/2 (0.0%) | — |

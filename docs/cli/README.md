@@ -22,11 +22,17 @@ cad-cli [OPTIONS] <COMMAND>
 | [`company-template`](company-template.md) | Inspect reusable company templates available to the current API key |
 | [`reporting-period`](reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](inventory-line.md) | Read and mutate inventory lines |
+| [`inventory-export`](inventory-export.md) | Fetch cursor-paginated inventory exports |
 | [`organizational-unit`](organizational-unit.md) | Manage the company's organizational units |
 | [`document`](document.md) | Upload and download supporting documents |
 | [`custom-field`](custom-field.md) | Manage custom fields |
 | [`custom-option`](custom-option.md) | Manage options belonging to custom fields |
 | [`report`](report.md) | Create and inspect generated reports |
+| [`disclosure`](disclosure.md) | List report disclosures |
+| [`disclosure-response`](disclosure-response.md) | Manage disclosure responses |
+| [`report-file`](report-file.md) | List report files and obtain download URLs |
+| [`report-template`](report-template.md) | List report templates |
+| [`report-theme`](report-theme.md) | Manage report themes |
 | [`status`](status.md) | List company statuses and view their hierarchy |
 | [`simulation`](simulation.md) | Manage simulations and inspect their results |
 | [`simulation-action`](simulation-action.md) | Manage simulation actions and templates |

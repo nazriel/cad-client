@@ -86,6 +86,11 @@ identifier!(DocumentId, "A document identifier.");
 identifier!(CustomFieldId, "A custom-field identifier.");
 identifier!(CustomOptionId, "A custom-option identifier.");
 identifier!(ReportId, "A report identifier.");
+identifier!(ReportFileId, "A report file identifier.");
+identifier!(ReportTemplateId, "A report template identifier.");
+identifier!(ReportThemeId, "A report theme identifier.");
+identifier!(DisclosureId, "A disclosure identifier.");
+identifier!(DisclosureResponseId, "A disclosure response identifier.");
 identifier!(BenchmarkId, "A benchmark identifier.");
 identifier!(
     OrganizationalUnitId,

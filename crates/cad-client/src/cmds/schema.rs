@@ -71,6 +71,34 @@ const REPORTING_PERIOD_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema reporting-period",
     "Print the reporting-period command contract",
 )];
+const REPORT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report",
+    "Print the report command contract",
+)];
+const DISCLOSURE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema disclosure",
+    "Print the disclosure command contract",
+)];
+const DISCLOSURE_RESPONSE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema disclosure-response",
+    "Print the disclosure-response command contract",
+)];
+const REPORT_FILE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report-file",
+    "Print the report-file command contract",
+)];
+const REPORT_TEMPLATE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report-template",
+    "Print the report-template command contract",
+)];
+const REPORT_THEME_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report-theme",
+    "Print the report-theme command contract",
+)];
+const INVENTORY_EXPORT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema inventory-export",
+    "Print the inventory-export command contract",
+)];
 
 const ORGANIZATIONAL_UNIT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema organizational-unit",
@@ -162,6 +190,27 @@ enum Command {
     /// Print the CLI schema for company reporting periods.
     #[command(after_help = help::examples(REPORTING_PERIOD_EXAMPLES))]
     ReportingPeriod,
+    /// Print the CLI schema for reports.
+    #[command(after_help = help::examples(REPORT_EXAMPLES))]
+    Report,
+    /// Print the CLI schema for disclosures.
+    #[command(after_help=help::examples(DISCLOSURE_EXAMPLES))]
+    Disclosure,
+    /// Print the CLI schema for disclosure responses.
+    #[command(after_help=help::examples(DISCLOSURE_RESPONSE_EXAMPLES))]
+    DisclosureResponse,
+    /// Print the CLI schema for report files.
+    #[command(after_help=help::examples(REPORT_FILE_EXAMPLES))]
+    ReportFile,
+    /// Print the CLI schema for report templates.
+    #[command(after_help=help::examples(REPORT_TEMPLATE_EXAMPLES))]
+    ReportTemplate,
+    /// Print the CLI schema for report themes.
+    #[command(after_help=help::examples(REPORT_THEME_EXAMPLES))]
+    ReportTheme,
+    /// Print the CLI schema for inventory exports.
+    #[command(after_help=help::examples(INVENTORY_EXPORT_EXAMPLES))]
+    InventoryExport,
     /// Print the CLI schema for company targets.
     #[command(after_help = help::examples(TARGET_EXAMPLES))]
     Target,
@@ -229,6 +278,13 @@ impl Group {
             Command::BusinessMetric => super::business_metric::schema(),
             Command::BusinessMetricValue => super::business_metric_value::schema(),
             Command::ReportingPeriod => super::reporting_period::schema(),
+            Command::Report => super::report::schema(),
+            Command::Disclosure => super::disclosure::schema(),
+            Command::DisclosureResponse => super::disclosure_response::schema(),
+            Command::ReportFile => super::report_file::schema(),
+            Command::ReportTemplate => super::report_template::schema(),
+            Command::ReportTheme => super::report_theme::schema(),
+            Command::InventoryExport => super::inventory_export::schema(),
             Command::OrganizationalUnit => super::organizational_unit::schema(),
         };
         let mut bytes = serde_json::to_vec_pretty(&document)
@@ -238,6 +294,7 @@ impl Group {
     }
 }
 
+#[allow(clippy::too_many_lines)] // The registry lists every schema-enabled resource.
 fn list_schema() -> Value {
     json!({
         "schemaVersion": SCHEMA_VERSION,
@@ -273,12 +330,27 @@ fn list_schema() -> Value {
             "name": "business-metric", "cardinality": "collection",
             "commands": ["list", "get", "create", "update", "delete"]
         }, {
+            "name": "disclosure", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "disclosure-response", "cardinality": "collection", "commands": ["list", "get", "update"]
+        }, {
+            "name": "report-file", "cardinality": "collection", "commands": ["list", "presigned-url"]
+        }, {
+            "name": "report-template", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "report-theme", "cardinality": "collection", "commands": ["list", "update"]
+        }, {
+            "name": "inventory-export", "cardinality": "collection", "commands": ["list"]
+        }, {
             "name": "business-metric-value", "cardinality": "collection",
             "commands": ["list", "get", "create", "update", "delete", "duplicate", "set-status"]
         }, {
             "name": "reporting-period",
             "cardinality": "collection",
             "commands": ["list", "get", "details", "create", "update", "delete", "duplicate", "duplication-status"]
+        }, {
+            "name": "report", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "presigned-url"]
         }, {
             "name": "target",
             "cardinality": "collection",

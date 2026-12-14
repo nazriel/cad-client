@@ -21,6 +21,13 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`business-metric`](#cad-cli-schema-business-metric) | Print the CLI schema for business metrics |
 | [`business-metric-value`](#cad-cli-schema-business-metric-value) | Print the CLI schema for business metric values |
 | [`reporting-period`](#cad-cli-schema-reporting-period) | Print the CLI schema for company reporting periods |
+| [`report`](#cad-cli-schema-report) | Print the CLI schema for reports |
+| [`disclosure`](#cad-cli-schema-disclosure) | Print the CLI schema for disclosures |
+| [`disclosure-response`](#cad-cli-schema-disclosure-response) | Print the CLI schema for disclosure responses |
+| [`report-file`](#cad-cli-schema-report-file) | Print the CLI schema for report files |
+| [`report-template`](#cad-cli-schema-report-template) | Print the CLI schema for report templates |
+| [`report-theme`](#cad-cli-schema-report-theme) | Print the CLI schema for report themes |
+| [`inventory-export`](#cad-cli-schema-inventory-export) | Print the CLI schema for inventory exports |
 | [`target`](#cad-cli-schema-target) | Print the CLI schema for company targets |
 | [`target-set`](#cad-cli-schema-target-set) | Print the CLI schema for the company target set |
 | [`unit`](#cad-cli-schema-unit) | Print the CLI schema for units |
@@ -211,6 +218,118 @@ Print the reporting-period command contract:
 
 ```console
 cad-cli schema reporting-period
+```
+
+## cad-cli schema report
+
+Print the CLI schema for reports.
+
+```console
+cad-cli schema report [OPTIONS]
+```
+
+### Examples
+
+Print the report command contract:
+
+```console
+cad-cli schema report
+```
+
+## cad-cli schema disclosure
+
+Print the CLI schema for disclosures.
+
+```console
+cad-cli schema disclosure [OPTIONS]
+```
+
+### Examples
+
+Print the disclosure command contract:
+
+```console
+cad-cli schema disclosure
+```
+
+## cad-cli schema disclosure-response
+
+Print the CLI schema for disclosure responses.
+
+```console
+cad-cli schema disclosure-response [OPTIONS]
+```
+
+### Examples
+
+Print the disclosure-response command contract:
+
+```console
+cad-cli schema disclosure-response
+```
+
+## cad-cli schema report-file
+
+Print the CLI schema for report files.
+
+```console
+cad-cli schema report-file [OPTIONS]
+```
+
+### Examples
+
+Print the report-file command contract:
+
+```console
+cad-cli schema report-file
+```
+
+## cad-cli schema report-template
+
+Print the CLI schema for report templates.
+
+```console
+cad-cli schema report-template [OPTIONS]
+```
+
+### Examples
+
+Print the report-template command contract:
+
+```console
+cad-cli schema report-template
+```
+
+## cad-cli schema report-theme
+
+Print the CLI schema for report themes.
+
+```console
+cad-cli schema report-theme [OPTIONS]
+```
+
+### Examples
+
+Print the report-theme command contract:
+
+```console
+cad-cli schema report-theme
+```
+
+## cad-cli schema inventory-export
+
+Print the CLI schema for inventory exports.
+
+```console
+cad-cli schema inventory-export [OPTIONS]
+```
+
+### Examples
+
+Print the inventory-export command contract:
+
+```console
+cad-cli schema inventory-export
 ```
 
 ## cad-cli schema target

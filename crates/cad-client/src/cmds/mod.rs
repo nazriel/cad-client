@@ -9,11 +9,17 @@ pub mod company;
 pub mod company_template;
 pub mod custom_field;
 pub mod custom_option;
+pub mod disclosure;
+pub mod disclosure_response;
 pub mod document;
 pub mod generate;
+pub mod inventory_export;
 pub mod inventory_line;
 pub mod organizational_unit;
 pub mod report;
+pub mod report_file;
+pub mod report_template;
+pub mod report_theme;
 pub mod reporting_period;
 pub mod schema;
 pub mod simulation;
@@ -103,6 +109,8 @@ pub enum Command {
     ReportingPeriod(reporting_period::Group),
     /// Read and mutate inventory lines.
     InventoryLine(inventory_line::Group),
+    /// Fetch cursor-paginated inventory exports.
+    InventoryExport(inventory_export::Group),
     /// Manage the company's organizational units.
     OrganizationalUnit(organizational_unit::Group),
     /// Upload and download supporting documents.
@@ -113,6 +121,16 @@ pub enum Command {
     CustomOption(custom_option::Group),
     /// Create and inspect generated reports.
     Report(report::Group),
+    /// List report disclosures.
+    Disclosure(disclosure::Group),
+    /// Manage disclosure responses.
+    DisclosureResponse(disclosure_response::Group),
+    /// List report files and obtain download URLs.
+    ReportFile(report_file::Group),
+    /// List report templates.
+    ReportTemplate(report_template::Group),
+    /// Manage report themes.
+    ReportTheme(report_theme::Group),
     /// List company statuses and view their hierarchy.
     Status(status::Group),
     /// Manage simulations and inspect their results.
@@ -192,6 +210,9 @@ impl Command {
                 Invocation::Online(OnlineCommand::ReportingPeriod(group))
             }
             Self::InventoryLine(group) => Invocation::Online(OnlineCommand::InventoryLine(group)),
+            Self::InventoryExport(group) => {
+                Invocation::Online(OnlineCommand::InventoryExport(group))
+            }
             Self::OrganizationalUnit(group) => {
                 Invocation::Online(OnlineCommand::OrganizationalUnit(group))
             }
@@ -199,6 +220,13 @@ impl Command {
             Self::CustomField(group) => Invocation::Online(OnlineCommand::CustomField(group)),
             Self::CustomOption(group) => Invocation::Online(OnlineCommand::CustomOption(group)),
             Self::Report(group) => Invocation::Online(OnlineCommand::Report(group)),
+            Self::Disclosure(group) => Invocation::Online(OnlineCommand::Disclosure(group)),
+            Self::DisclosureResponse(group) => {
+                Invocation::Online(OnlineCommand::DisclosureResponse(group))
+            }
+            Self::ReportFile(group) => Invocation::Online(OnlineCommand::ReportFile(group)),
+            Self::ReportTemplate(group) => Invocation::Online(OnlineCommand::ReportTemplate(group)),
+            Self::ReportTheme(group) => Invocation::Online(OnlineCommand::ReportTheme(group)),
             Self::Status(group) => Invocation::Online(OnlineCommand::Status(group)),
             Self::Simulation(group) => Invocation::Online(OnlineCommand::Simulation(group)),
             Self::SimulationAction(group) => {
@@ -295,11 +323,17 @@ pub(crate) enum OnlineCommand {
     CompanyTemplate(company_template::Group),
     ReportingPeriod(reporting_period::Group),
     InventoryLine(inventory_line::Group),
+    InventoryExport(inventory_export::Group),
     OrganizationalUnit(organizational_unit::Group),
     Document(document::Group),
     CustomField(custom_field::Group),
     CustomOption(custom_option::Group),
     Report(report::Group),
+    Disclosure(disclosure::Group),
+    DisclosureResponse(disclosure_response::Group),
+    ReportFile(report_file::Group),
+    ReportTemplate(report_template::Group),
+    ReportTheme(report_theme::Group),
     Status(status::Group),
     Simulation(simulation::Group),
     SimulationAction(simulation_action::Group),
@@ -349,6 +383,7 @@ impl OnlineCommand {
             Self::CompanyTemplate(group) => group.run(platform.connected()).await,
             Self::ReportingPeriod(group) => group.run(context, &platform.scoped()?).await,
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
             Self::OrganizationalUnit(group) => {
                 group.run(context, platform.scoped()?.client()).await
             }
@@ -360,6 +395,13 @@ impl OnlineCommand {
             Self::CustomField(group) => group.run(context, platform.scoped()?.client()).await,
             Self::CustomOption(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Report(group) => group.run(context, &platform.scoped()?).await,
+            Self::Disclosure(group) => group.run(platform.scoped()?.client()).await,
+            Self::DisclosureResponse(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
+            Self::ReportFile(group) => group.run(platform.scoped()?.client()).await,
+            Self::ReportTemplate(group) => group.run(platform.scoped()?.client()).await,
+            Self::ReportTheme(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Status(group) => group.run(platform.scoped()?.client()).await,
             Self::Simulation(group) => group.run(context, platform.scoped()?.client()).await,
             Self::SimulationAction(group) => group.run(context, platform.scoped()?.client()).await,

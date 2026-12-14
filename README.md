@@ -351,11 +351,17 @@ same in the terminal.
 | [`company-template`](docs/cli/company-template.md) | Inspect reusable company templates available to the current API key |
 | [`reporting-period`](docs/cli/reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](docs/cli/inventory-line.md) | Read and mutate inventory lines |
+| [`inventory-export`](docs/cli/inventory-export.md) | Fetch cursor-paginated inventory exports |
 | [`organizational-unit`](docs/cli/organizational-unit.md) | Manage the company's organizational units |
 | [`document`](docs/cli/document.md) | Upload and download supporting documents |
 | [`custom-field`](docs/cli/custom-field.md) | Manage custom fields |
 | [`custom-option`](docs/cli/custom-option.md) | Manage options belonging to custom fields |
 | [`report`](docs/cli/report.md) | Create and inspect generated reports |
+| [`disclosure`](docs/cli/disclosure.md) | List report disclosures |
+| [`disclosure-response`](docs/cli/disclosure-response.md) | Manage disclosure responses |
+| [`report-file`](docs/cli/report-file.md) | List report files and obtain download URLs |
+| [`report-template`](docs/cli/report-template.md) | List report templates |
+| [`report-theme`](docs/cli/report-theme.md) | Manage report themes |
 | [`status`](docs/cli/status.md) | List company statuses and view their hierarchy |
 | [`simulation`](docs/cli/simulation.md) | Manage simulations and inspect their results |
 | [`simulation-action`](docs/cli/simulation-action.md) | Manage simulation actions and templates |
@@ -596,6 +602,34 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 `warnings (API value)` shows the raw integer on set and group rows. A dash means
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
+
+## Reports
+
+Inspect the offline contract, list reports, or start generation:
+
+```console
+cad-cli schema report
+cad-cli --output json report list
+cad-cli --output json report create --input report.json --wait
+cad-cli --output json report get 00000000-0000-0000-0000-000000000001
+```
+
+When omitted from create input, `language` defaults to `EN_GB`. The API also
+accepts `EN` and `EN_US` among its supported languages. `report update <id>`
+accepts ID-free JSON through `--input`; `report delete <id>` asks for
+confirmation unless `--yes` is supplied.
+
+Report metadata is exposed through `disclosure`, `disclosure-response`,
+`report-template`, `report-theme`, and `report-file`. Each has an offline
+`cad-cli schema <group>` contract. A report file list takes a report ID, and
+`report-file presigned-url <file-id>` returns a temporary download URL.
+`report presigned-url <report-id> --report-type TYPE --file-type TYPE` obtains
+the corresponding report output URL. These URLs grant access to the file.
+
+`inventory-export list --input filters.json` fetches one cursor-paginated
+inventory export page. Pass the returned `nextCursor` as `cursor` to fetch the
+next page; `limit` defaults to 100 and cannot exceed 250. Export rows retain
+additional columns returned by the platform.
 
 ## Business metrics
 
