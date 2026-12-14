@@ -49,3 +49,5 @@ pub mod product_footprints;
 
 pub mod risks;
 pub mod settings;
+
+pub mod comments;

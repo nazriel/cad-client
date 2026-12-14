@@ -24,6 +24,7 @@ cad-cli [OPTIONS] <COMMAND>
 | [`inventory-line`](inventory-line.md) | Read and mutate inventory lines |
 | [`inventory-export`](inventory-export.md) | Fetch cursor-paginated inventory exports |
 | [`import`](import.md) | Manage import records and processing status |
+| [`comment`](comment.md) | Manage record comments |
 | [`risk-unit`](risk-unit.md) | Manage risk-unit |
 | [`risk-result`](risk-result.md) | Manage risk-result |
 | [`system-theme`](system-theme.md) | Manage system-theme |

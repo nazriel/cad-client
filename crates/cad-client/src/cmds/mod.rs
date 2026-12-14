@@ -6,6 +6,7 @@ pub mod allocation_key;
 pub mod benchmark;
 pub mod business_metric;
 pub mod business_metric_value;
+pub mod comment;
 pub mod company;
 pub mod company_template;
 pub mod custom_field;
@@ -129,6 +130,8 @@ pub enum Command {
     InventoryExport(inventory_export::Group),
     /// Manage import records and processing status.
     Import(import::Group),
+    /// Manage record comments.
+    Comment(comment::Group),
     /// Manage risk-unit.
     RiskUnit(risk_unit::Group),
     /// Manage risk-result.
@@ -258,6 +261,7 @@ impl Command {
                 Invocation::Online(OnlineCommand::InventoryExport(group))
             }
             Self::Import(group) => Invocation::Online(OnlineCommand::Import(group)),
+            Self::Comment(group) => Invocation::Online(OnlineCommand::Comment(group)),
             Self::RiskUnit(group) => Invocation::Online(OnlineCommand::RiskUnit(group)),
             Self::RiskResult(group) => Invocation::Online(OnlineCommand::RiskResult(group)),
             Self::SystemTheme(group) => Invocation::Online(OnlineCommand::SystemTheme(group)),
@@ -391,6 +395,7 @@ pub(crate) enum OnlineCommand {
     InventoryLine(inventory_line::Group),
     InventoryExport(inventory_export::Group),
     Import(import::Group),
+    Comment(comment::Group),
     RiskUnit(risk_unit::Group),
     RiskResult(risk_result::Group),
     SystemTheme(system_theme::Group),
@@ -465,6 +470,7 @@ impl OnlineCommand {
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
             Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Import(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Comment(group) => group.run(context, platform.scoped()?.client()).await,
             Self::RiskUnit(group) => group.run(context, platform.scoped()?.client()).await,
             Self::RiskResult(group) => group.run(platform.scoped()?.client()).await,
             Self::SystemTheme(group) => group.run(context, platform.scoped()?.client()).await,
@@ -489,7 +495,7 @@ impl OnlineCommand {
             Self::Document(group) => {
                 let sdk = platform.scoped()?;
                 let company_id = sdk.company_id();
-                group.run(context, &sdk, company_id).await
+                group.run(context, &sdk, sdk.client(), company_id).await
             }
             Self::CustomField(group) => group.run(context, platform.scoped()?.client()).await,
             Self::CustomOption(group) => group.run(context, platform.scoped()?.client()).await,
