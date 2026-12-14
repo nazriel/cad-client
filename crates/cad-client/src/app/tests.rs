@@ -5499,3 +5499,83 @@ async fn emission_factor_get_uses_v2_route_and_returns_factor() {
             .any(|r| r.url.path() == route)
     );
 }
+
+#[tokio::test]
+async fn emission_factor_list_similarity_uses_v1_and_returns_scores() {
+    let server = mock_server().await;
+    let version = "0083c8b5-eb47-4565-993d-cf596d1ab961";
+    let id = "45fdccaf-18fd-4d85-a3ad-96ac9a0efd19";
+    let path_name = "/api/emission-factors/v1/emission-factors";
+    Mock::given(method("GET")).and(path(path_name)).respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"count":1,"datasetType":"ECOINVENT","emissionFactors":[{"id":id,"keyword":"banana production","attribute":"Costa Rica","unitId":null,"similarity":0.45}]}))).mount(&server).await;
+    let uri = server.uri();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "emission-factor",
+            "list",
+            "--dataset-version-id",
+            version,
+            "--similarity",
+            "banana",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let result: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(result["emissionFactors"][0]["similarity"], 0.45);
+    let requests = server.received_requests().await.unwrap();
+    let req = requests.iter().find(|r| r.url.path() == path_name).unwrap();
+    let query: std::collections::HashMap<_, _> = req.url.query_pairs().collect();
+    assert_eq!(query.get("embedding_vectorSimilarity").unwrap(), "banana");
+    assert_eq!(query.get("order").unwrap(), "similarity_desc");
+    assert_eq!(query.get("datasetVersionId_equals").unwrap(), version);
+}
+
+#[tokio::test]
+async fn emission_factor_connected_similarity_uses_v2_search() {
+    let server = mock_server().await;
+    let route = "/api/emission-factors/v2/emission-factors";
+    Mock::given(method("GET"))
+        .and(path(route))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(serde_json::json!({"count":0,"emissionFactors":[]})),
+        )
+        .mount(&server)
+        .await;
+    let uri = server.uri();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "emission-factor",
+            "list-connected",
+            "--similarity",
+            "banana",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let requests = server.received_requests().await.unwrap();
+    let req = requests.iter().find(|r| r.url.path() == route).unwrap();
+    let query: std::collections::HashMap<_, _> = req.url.query_pairs().collect();
+    assert_eq!(query.get("embedding_vectorSimilarity").unwrap(), "banana");
+    assert_eq!(query.get("order").unwrap(), "similarity_desc");
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output["count"], 0);
+}

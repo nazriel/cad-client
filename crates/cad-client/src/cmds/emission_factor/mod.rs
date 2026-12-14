@@ -27,6 +27,10 @@ const EXAMPLES: &[Example] = &[Example::new(
     "cad-cli --output json emission-factor list --dataset-version-id f99df8c2-81e5-4d6b-8f24-e0d557ebf4d2",
     "List factor summaries",
 )];
+const SIMILARITY: &[Example] = &[Example::new(
+    "cad-cli --output json emission-factor list --dataset-version-id 0083c8b5-eb47-4565-993d-cf596d1ab961 --similarity banana",
+    "Find similar factors in a dataset version",
+)];
 const GET: &[Example] = &[Example::new(
     "cad-cli --output json emission-factor get 00000000-0000-0000-0000-000000000001",
     "Read a factor",
@@ -35,10 +39,16 @@ const VALUES: &[Example] = &[Example::new(
     "cad-cli --output json emission-factor values 00000000-0000-0000-0000-000000000001",
     "List a factor's values",
 )];
-const CONNECTED: &[Example] = &[Example::new(
-    "cad-cli --output json emission-factor list-connected --page 1 --limit 25",
-    "List factors from connected datasets",
-)];
+const CONNECTED: &[Example] = &[
+    Example::new(
+        "cad-cli --output json emission-factor list-connected --page 1 --limit 25",
+        "List factors from connected datasets",
+    ),
+    Example::new(
+        "cad-cli --output json emission-factor list-connected --similarity banana",
+        "Find similar factors across connected datasets",
+    ),
+];
 #[derive(Debug, Subcommand)]
 enum Command {
     /// List factors across connected dataset versions.
@@ -50,6 +60,9 @@ enum Command {
         limit: u32,
         #[arg(long)]
         order: Option<String>,
+        /// Search by semantic similarity; defaults to `similarity_desc` ordering.
+        #[arg(long)]
+        similarity: Option<String>,
     },
     /// Get base data for an emission factor.
     #[command(after_help = help::examples(GET))]
@@ -61,11 +74,14 @@ enum Command {
         #[arg(long)]
         dataset_version_id: Option<DatasetVersionId>,
     },
-    /// List a page of factor summaries in a dataset version.
-    #[command(after_help = help::examples(EXAMPLES))]
+    /// List factor summaries; --similarity uses the deprecated v1 search endpoint.
+    #[command(after_help = help::examples(&[EXAMPLES, SIMILARITY].concat()))]
     List {
         #[arg(long)]
         dataset_version_id: DatasetVersionId,
+        /// Rank results by similarity to this search text (uses deprecated v1).
+        #[arg(long)]
+        similarity: Option<String>,
         #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u32).range(1..))]
         page: u32,
         #[arg(long, default_value_t = 25, value_parser = clap::value_parser!(u32).range(1..=250))]
@@ -91,17 +107,26 @@ pub(crate) fn schema() -> Value {
     let item = add(schema_for!(EmissionFactor));
     let values = add(schema_for!(Vec<EmissionFactorValue>));
     let connected = add(schema_for!(ConnectedFactorPage));
-    json!({"$schema":"https://json-schema.org/draft/2020-12/schema","schemaVersion":1,"resource":"emission-factor","cardinality":"collection","commands":{"list-connected":{"mutates":false,"options":[{"name":"--page","minimum":1,"default":1},{"name":"--limit","minimum":1,"maximum":250,"default":25},{"name":"--order"}],"output":connected},"list":{"mutates":false,"options":[{"name":"--dataset-version-id","type":"string","required":true},{"name":"--page","minimum":1,"default":1},{"name":"--limit","minimum":1,"maximum":250,"default":25}],"output":page},"get":{"mutates":false,"idArguments":["<id>"],"output":item},"values":{"mutates":false,"idArguments":["<id>"],"options":[{"name":"--dataset-version-id","type":"string","required":false}],"output":values}},"$defs":defs})
+    json!({"$schema":"https://json-schema.org/draft/2020-12/schema","schemaVersion":1,"resource":"emission-factor","cardinality":"collection","commands":{"list-connected":{"mutates":false,"options":[{"name":"--page","minimum":1,"default":1},{"name":"--limit","minimum":1,"maximum":250,"default":25},{"name":"--order"},{"name":"--similarity","type":"string"}],"output":connected},"list":{"mutates":false,"options":[{"name":"--dataset-version-id","type":"string","required":true},{"name":"--similarity","type":"string","required":false,"description":"Uses deprecated v1 endpoint"},{"name":"--page","minimum":1,"default":1},{"name":"--limit","minimum":1,"maximum":250,"default":25}],"output":page},"get":{"mutates":false,"idArguments":["<id>"],"output":item},"values":{"mutates":false,"idArguments":["<id>"],"options":[{"name":"--dataset-version-id","type":"string","required":false}],"output":values}},"$defs":defs})
 }
 impl Group {
     pub(crate) async fn run(self, client: &Client<CompanyScoped>) -> Result<Value, CliError> {
         match self.command {
-            Command::ListConnected { page, limit, order } => to_value(
-                client
-                    .emission_factors()
-                    .connected_factors(page, limit, order.as_deref())
-                    .await?,
-            ),
+            Command::ListConnected {
+                page,
+                limit,
+                order,
+                similarity,
+            } => {
+                let api = client.emission_factors();
+                let result = if let Some(search) = similarity {
+                    api.search_connected_factors(&search, page, limit, order.as_deref())
+                        .await?
+                } else {
+                    api.connected_factors(page, limit, order.as_deref()).await?
+                };
+                to_value(result)
+            }
             Command::Get(args) => to_value(client.emission_factors().get(args.id).await?),
             Command::Values {
                 id,
@@ -114,14 +139,19 @@ impl Group {
             ),
             Command::List {
                 dataset_version_id,
+                similarity,
                 page,
                 limit,
-            } => to_value(
-                client
-                    .emission_factors()
-                    .factors(dataset_version_id, page, limit)
-                    .await?,
-            ),
+            } => {
+                let api = client.emission_factors();
+                let result = if let Some(search) = similarity {
+                    api.search_similar(dataset_version_id, &search, page, limit)
+                        .await?
+                } else {
+                    api.factors(dataset_version_id, page, limit).await?
+                };
+                to_value(result)
+            }
         }
     }
 }

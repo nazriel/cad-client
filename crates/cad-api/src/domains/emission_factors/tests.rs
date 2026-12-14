@@ -63,3 +63,35 @@ fn factor_unit_filters_use_wire_query_names() {
         ("keyword_equals".into(), "Flights".into())
     );
 }
+#[test]
+fn similarity_search_uses_v1_wire_parameters() {
+    let version: DatasetVersionId = "0083c8b5-eb47-4565-993d-cf596d1ab961".parse().unwrap();
+    let request = similarity_request(version, "banana", 1, 25);
+    assert_eq!(request.method, Method::GET);
+    assert_eq!(request.path, "/api/emission-factors/v1/emission-factors");
+    assert_eq!(
+        request.query.unwrap(),
+        [
+            ("embedding_vectorSimilarity".into(), "banana".into()),
+            ("page".into(), "1".into()),
+            ("limit".into(), "25".into()),
+            ("order".into(), "similarity_desc".into()),
+            ("datasetVersionId_equals".into(), version.to_string())
+        ]
+    );
+}
+#[test]
+fn connected_similarity_search_uses_v2_wire_parameters() {
+    let r = connected_factors_request(1, 25, Some("similarity_desc"), Some("banana"));
+    assert_eq!(r.method, Method::GET);
+    assert_eq!(r.path, "/api/emission-factors/v2/emission-factors");
+    assert_eq!(
+        r.query.unwrap(),
+        [
+            ("page".into(), "1".into()),
+            ("limit".into(), "25".into()),
+            ("order".into(), "similarity_desc".into()),
+            ("embedding_vectorSimilarity".into(), "banana".into())
+        ]
+    );
+}

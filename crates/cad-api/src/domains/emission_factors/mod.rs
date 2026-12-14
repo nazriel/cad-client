@@ -62,6 +62,9 @@ pub struct FactorSummary {
     /// Factor unit identifier.
     #[schemars(with = "Option<String>")]
     pub unit_id: Option<crate::ids::UnitId>,
+    /// Similarity score, when returned for a similarity search.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub similarity: Option<f64>,
 }
 /// A page of factor summaries.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -93,6 +96,7 @@ fn connected_factors_request(
     page: u32,
     limit: u32,
     order: Option<&str>,
+    similarity: Option<&str>,
 ) -> RequestSpec<(), ConnectedFactorPage> {
     let mut query = vec![
         ("page".into(), page.to_string()),
@@ -100,6 +104,9 @@ fn connected_factors_request(
     ];
     if let Some(value) = order {
         query.push(("order".into(), value.into()));
+    }
+    if let Some(value) = similarity {
+        query.push(("embedding_vectorSimilarity".into(), value.into()));
     }
     RequestSpec::new(
         Method::GET,
@@ -162,6 +169,25 @@ fn factor_values_request(
     };
     RequestSpec::new(Method::GET, path, None, None)
 }
+fn similarity_request(
+    version: DatasetVersionId,
+    search: &str,
+    page: u32,
+    limit: u32,
+) -> RequestSpec<(), FactorPage> {
+    RequestSpec::new(
+        Method::GET,
+        "/api/emission-factors/v1/emission-factors",
+        Some(vec![
+            ("embedding_vectorSimilarity".into(), search.into()),
+            ("page".into(), page.to_string()),
+            ("limit".into(), limit.to_string()),
+            ("order".into(), "similarity_desc".into()),
+            ("datasetVersionId_equals".into(), version.to_string()),
+        ]),
+        None,
+    )
+}
 fn keywords_request(category: ActivityCategoryId) -> RequestSpec<(), Vec<Keyword>> {
     RequestSpec::new(
         Method::GET,
@@ -221,7 +247,26 @@ impl EmissionFactors<'_> {
         order: Option<&str>,
     ) -> Result<ConnectedFactorPage> {
         self.core
-            .execute(connected_factors_request(page, limit, order))
+            .execute(connected_factors_request(page, limit, order, None))
+            .await
+    }
+    /// Search factors across connected datasets by semantic similarity.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn search_connected_factors(
+        &self,
+        search: &str,
+        page: u32,
+        limit: u32,
+        order: Option<&str>,
+    ) -> Result<ConnectedFactorPage> {
+        self.core
+            .execute(connected_factors_request(
+                page,
+                limit,
+                Some(order.unwrap_or("similarity_desc")),
+                Some(search),
+            ))
             .await
     }
     /// List datasets available to the company.
@@ -265,6 +310,20 @@ impl EmissionFactors<'_> {
         version: Option<DatasetVersionId>,
     ) -> Result<Vec<EmissionFactorValue>> {
         self.core.execute(factor_values_request(id, version)).await
+    }
+    /// Search factors in a dataset version by semantic similarity using the deprecated v1 endpoint.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn search_similar(
+        &self,
+        version: DatasetVersionId,
+        search: &str,
+        page: u32,
+        limit: u32,
+    ) -> Result<FactorPage> {
+        self.core
+            .execute(similarity_request(version, search, page, limit))
+            .await
     }
     /// List keywords for an activity category.
     /// # Errors
