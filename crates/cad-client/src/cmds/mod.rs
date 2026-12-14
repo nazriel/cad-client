@@ -2,6 +2,7 @@
 
 pub mod activity_category;
 pub mod activity_group;
+pub mod allocation_key;
 pub mod benchmark;
 pub mod business_metric;
 pub mod business_metric_value;
@@ -13,8 +14,18 @@ pub mod disclosure;
 pub mod disclosure_response;
 pub mod document;
 pub mod generate;
+pub mod import;
+pub mod product;
+pub mod product_allocation;
+
+pub mod import_ai;
+pub mod import_column_mapping;
+pub mod import_preview;
+pub mod import_sheet_mapping;
+pub mod import_value_mapping;
 pub mod inventory_export;
 pub mod inventory_line;
+pub mod location;
 pub mod organizational_unit;
 pub mod report;
 pub mod report_file;
@@ -111,6 +122,24 @@ pub enum Command {
     InventoryLine(inventory_line::Group),
     /// Fetch cursor-paginated inventory exports.
     InventoryExport(inventory_export::Group),
+    /// Manage import records and processing status.
+    Import(import::Group),
+    /// Manage product.
+    Product(product::Group),
+    /// Manage allocation-key.
+    AllocationKey(allocation_key::Group),
+    /// Manage product-allocation.
+    ProductAllocation(product_allocation::Group),
+    /// Inspect and initialize import AI extraction.
+    ImportAi(import_ai::Group),
+    /// Inspect import previews and validation issues.
+    ImportPreview(import_preview::Group),
+    /// Manage import column mappings.
+    ImportColumnMapping(import_column_mapping::Group),
+    /// Manage import sheet mappings.
+    ImportSheetMapping(import_sheet_mapping::Group),
+    /// Manage import value mappings.
+    ImportValueMapping(import_value_mapping::Group),
     /// Manage the company's organizational units.
     OrganizationalUnit(organizational_unit::Group),
     /// Upload and download supporting documents.
@@ -153,6 +182,8 @@ pub enum Command {
     Unit(unit::Group),
     /// List unit classes.
     UnitClass(unit_class::Group),
+    /// Resolve a geographic location.
+    Location(location::Group),
     /// List uncertainty classifications.
     Uncertainty(uncertainty::Group),
     /// Print a machine-readable schema for a CLI resource.
@@ -213,6 +244,23 @@ impl Command {
             Self::InventoryExport(group) => {
                 Invocation::Online(OnlineCommand::InventoryExport(group))
             }
+            Self::Import(group) => Invocation::Online(OnlineCommand::Import(group)),
+            Self::Product(group) => Invocation::Online(OnlineCommand::Product(group)),
+            Self::AllocationKey(group) => Invocation::Online(OnlineCommand::AllocationKey(group)),
+            Self::ProductAllocation(group) => {
+                Invocation::Online(OnlineCommand::ProductAllocation(group))
+            }
+            Self::ImportAi(group) => Invocation::Online(OnlineCommand::ImportAi(group)),
+            Self::ImportPreview(group) => Invocation::Online(OnlineCommand::ImportPreview(group)),
+            Self::ImportColumnMapping(group) => {
+                Invocation::Online(OnlineCommand::ImportColumnMapping(group))
+            }
+            Self::ImportSheetMapping(group) => {
+                Invocation::Online(OnlineCommand::ImportSheetMapping(group))
+            }
+            Self::ImportValueMapping(group) => {
+                Invocation::Online(OnlineCommand::ImportValueMapping(group))
+            }
             Self::OrganizationalUnit(group) => {
                 Invocation::Online(OnlineCommand::OrganizationalUnit(group))
             }
@@ -244,6 +292,7 @@ impl Command {
             Self::TargetSet(group) => Invocation::Online(OnlineCommand::TargetSet(group)),
             Self::Unit(group) => Invocation::Online(OnlineCommand::Unit(group)),
             Self::UnitClass(group) => Invocation::Online(OnlineCommand::UnitClass(group)),
+            Self::Location(group) => Invocation::Online(OnlineCommand::Location(group)),
             Self::Uncertainty(group) => Invocation::Online(OnlineCommand::Uncertainty(group)),
             Self::Schema(group) => Invocation::Offline(OfflineCommand::Schema(group)),
             Self::Completions(args) => Invocation::Offline(OfflineCommand::Completions(args)),
@@ -324,6 +373,15 @@ pub(crate) enum OnlineCommand {
     ReportingPeriod(reporting_period::Group),
     InventoryLine(inventory_line::Group),
     InventoryExport(inventory_export::Group),
+    Import(import::Group),
+    Product(product::Group),
+    AllocationKey(allocation_key::Group),
+    ProductAllocation(product_allocation::Group),
+    ImportAi(import_ai::Group),
+    ImportPreview(import_preview::Group),
+    ImportColumnMapping(import_column_mapping::Group),
+    ImportSheetMapping(import_sheet_mapping::Group),
+    ImportValueMapping(import_value_mapping::Group),
     OrganizationalUnit(organizational_unit::Group),
     Document(document::Group),
     CustomField(custom_field::Group),
@@ -345,6 +403,7 @@ pub(crate) enum OnlineCommand {
     TargetSet(target_set::Group),
     Unit(unit::Group),
     UnitClass(unit_class::Group),
+    Location(location::Group),
     Uncertainty(uncertainty::Group),
 }
 
@@ -384,6 +443,21 @@ impl OnlineCommand {
             Self::ReportingPeriod(group) => group.run(context, &platform.scoped()?).await,
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
             Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Import(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Product(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::AllocationKey(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::ProductAllocation(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::ImportAi(group) => group.run(platform.scoped()?.client()).await,
+            Self::ImportPreview(group) => group.run(platform.scoped()?.client()).await,
+            Self::ImportColumnMapping(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
+            Self::ImportSheetMapping(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
+            Self::ImportValueMapping(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
             Self::OrganizationalUnit(group) => {
                 group.run(context, platform.scoped()?.client()).await
             }
@@ -415,6 +489,7 @@ impl OnlineCommand {
             Self::TargetSet(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Unit(group) => group.run(context, platform.scoped()?.client()).await,
             Self::UnitClass(group) => group.run(platform.scoped()?.client()).await,
+            Self::Location(group) => group.run(platform.scoped()?.client()).await,
             Self::Uncertainty(group) => group.run(platform.scoped()?.client()).await,
         }
     }

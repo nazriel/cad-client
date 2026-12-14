@@ -99,6 +99,30 @@ const INVENTORY_EXPORT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema inventory-export",
     "Print the inventory-export command contract",
 )];
+const IMPORT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema import",
+    "Print the import command contract",
+)];
+const IMPORT_COLUMN_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema import-column-mapping",
+    "Print the import column-mapping contract",
+)];
+const IMPORT_AI_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema import-ai",
+    "Print the import AI extraction contract",
+)];
+const IMPORT_PREVIEW_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema import-preview",
+    "Print the import preview contract",
+)];
+const IMPORT_SHEET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema import-sheet-mapping",
+    "Print the import sheet-mapping contract",
+)];
+const IMPORT_VALUE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema import-value-mapping",
+    "Print the import value-mapping contract",
+)];
 
 const ORGANIZATIONAL_UNIT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema organizational-unit",
@@ -145,6 +169,22 @@ const TARGET_SET_EXAMPLES: &[Example] = &[Example::new(
 const UNIT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema unit",
     "Print the unit command contract",
+)];
+const PRODUCT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema product",
+    "Print the product schema",
+)];
+const ALLOCATIONKEY_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema allocation-key",
+    "Print the allocation-key schema",
+)];
+const PRODUCTALLOCATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema product-allocation",
+    "Print the product-allocation schema",
+)];
+const LOCATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema location",
+    "Print the location lookup contract",
 )];
 const UNIT_CLASS_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema unit-class",
@@ -211,6 +251,24 @@ enum Command {
     /// Print the CLI schema for inventory exports.
     #[command(after_help=help::examples(INVENTORY_EXPORT_EXAMPLES))]
     InventoryExport,
+    /// Print the CLI schema for imports.
+    #[command(after_help=help::examples(IMPORT_EXAMPLES))]
+    Import,
+    /// Print the CLI schema for import column mappings.
+    #[command(after_help=help::examples(IMPORT_COLUMN_EXAMPLES))]
+    ImportColumnMapping,
+    /// Print the CLI schema for import AI extraction.
+    #[command(after_help=help::examples(IMPORT_AI_EXAMPLES))]
+    ImportAi,
+    /// Print the CLI schema for import previews.
+    #[command(after_help=help::examples(IMPORT_PREVIEW_EXAMPLES))]
+    ImportPreview,
+    /// Print the CLI schema for import sheet mappings.
+    #[command(after_help=help::examples(IMPORT_SHEET_EXAMPLES))]
+    ImportSheetMapping,
+    /// Print the CLI schema for import value mappings.
+    #[command(after_help=help::examples(IMPORT_VALUE_EXAMPLES))]
+    ImportValueMapping,
     /// Print the CLI schema for company targets.
     #[command(after_help = help::examples(TARGET_EXAMPLES))]
     Target,
@@ -220,6 +278,18 @@ enum Command {
     /// Print the CLI schema for units.
     #[command(after_help = help::examples(UNIT_EXAMPLES))]
     Unit,
+    /// Print the CLI schema for product.
+    #[command(after_help = help::examples(PRODUCT_EXAMPLES))]
+    Product,
+    /// Print the CLI schema for allocation-key.
+    #[command(after_help = help::examples(ALLOCATIONKEY_EXAMPLES))]
+    AllocationKey,
+    /// Print the CLI schema for product-allocation.
+    #[command(after_help = help::examples(PRODUCTALLOCATION_EXAMPLES))]
+    ProductAllocation,
+    /// Print the CLI schema for location lookup.
+    #[command(after_help = help::examples(LOCATION_EXAMPLES))]
+    Location,
     /// Print the CLI schema for unit classes.
     #[command(after_help = help::examples(UNIT_CLASS_EXAMPLES))]
     UnitClass,
@@ -260,6 +330,10 @@ impl Group {
             Command::TargetSet => super::target_set::schema(),
             Command::Unit => super::unit::schema(),
             Command::UnitClass => super::unit_class::schema(),
+            Command::Location => super::location::schema(),
+            Command::Product => super::product::schema(),
+            Command::AllocationKey => super::allocation_key::schema(),
+            Command::ProductAllocation => super::product_allocation::schema(),
             Command::Uncertainty => super::uncertainty::schema(),
             Command::Status => super::status::schema(),
             Command::Simulation => super::simulation::schema(),
@@ -285,6 +359,12 @@ impl Group {
             Command::ReportTemplate => super::report_template::schema(),
             Command::ReportTheme => super::report_theme::schema(),
             Command::InventoryExport => super::inventory_export::schema(),
+            Command::Import => super::import::schema(),
+            Command::ImportColumnMapping => super::import_column_mapping::schema(),
+            Command::ImportAi => super::import_ai::schema(),
+            Command::ImportPreview => super::import_preview::schema(),
+            Command::ImportSheetMapping => super::import_sheet_mapping::schema(),
+            Command::ImportValueMapping => super::import_value_mapping::schema(),
             Command::OrganizationalUnit => super::organizational_unit::schema(),
         };
         let mut bytes = serde_json::to_vec_pretty(&document)
@@ -342,6 +422,18 @@ fn list_schema() -> Value {
         }, {
             "name": "inventory-export", "cardinality": "collection", "commands": ["list"]
         }, {
+            "name": "import", "cardinality": "collection", "commands": ["list", "get", "status", "create", "update", "create-draft", "link-measurements", "finalize"]
+        }, {
+            "name": "import-sheet-mapping", "cardinality": "collection", "commands": ["list", "activate", "update"]
+        }, {
+            "name": "import-column-mapping", "cardinality": "collection", "commands": ["list", "available", "update", "initialize"]
+        }, {
+            "name": "import-value-mapping", "cardinality": "collection", "commands": ["list", "update", "initialize", "suggest"]
+        }, {
+            "name": "import-preview", "cardinality": "collection", "commands": ["original", "mapped", "validation-issues"]
+        }, {
+            "name": "import-ai", "cardinality": "collection", "commands": ["extraction", "entry-measurements", "initialize"]
+        }, {
             "name": "business-metric-value", "cardinality": "collection",
             "commands": ["list", "get", "create", "update", "delete", "duplicate", "set-status"]
         }, {
@@ -363,6 +455,22 @@ fn list_schema() -> Value {
             "name": "unit",
             "cardinality": "collection",
             "commands": ["list", "get", "create", "update", "delete"]
+        }, {
+            "name": "product",
+            "cardinality": "collection",
+            "commands": ["list", "stats", "create", "update", "duplicate", "set-status"]
+        }, {
+            "name": "allocation-key",
+            "cardinality": "collection",
+            "commands": ["list", "stats", "create", "update", "duplicate", "set-status"]
+        }, {
+            "name": "product-allocation",
+            "cardinality": "collection",
+            "commands": ["list", "patch", "replace"]
+        }, {
+            "name": "location",
+            "cardinality": "lookup",
+            "commands": ["lookup"]
         }, {
             "name": "unit-class",
             "cardinality": "collection",

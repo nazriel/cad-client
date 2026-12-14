@@ -12,7 +12,9 @@ pub mod business_metrics;
 pub mod companies;
 pub mod company_templates;
 pub mod documents;
+pub mod imports;
 pub mod inventory_lines;
+pub mod locations;
 pub mod organizational_units;
 pub mod reporting_periods;
 pub mod reports;
@@ -42,3 +44,5 @@ pub struct DeleteResult<Id> {
     /// Localized message returned by the service.
     pub msg: String,
 }
+
+pub mod product_footprints;

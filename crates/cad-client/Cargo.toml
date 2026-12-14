@@ -37,6 +37,7 @@ inquire.workspace = true
 jiff.workspace = true
 keyring-core.workspace = true
 reqwest.workspace = true
+mime_guess = "2"
 ring.workspace = true
 schemars.workspace = true
 secrecy.workspace = true

@@ -23,6 +23,15 @@ cad-cli [OPTIONS] <COMMAND>
 | [`reporting-period`](reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](inventory-line.md) | Read and mutate inventory lines |
 | [`inventory-export`](inventory-export.md) | Fetch cursor-paginated inventory exports |
+| [`import`](import.md) | Manage import records and processing status |
+| [`product`](product.md) | Manage product |
+| [`allocation-key`](allocation-key.md) | Manage allocation-key |
+| [`product-allocation`](product-allocation.md) | Manage product-allocation |
+| [`import-ai`](import-ai.md) | Inspect and initialize import AI extraction |
+| [`import-preview`](import-preview.md) | Inspect import previews and validation issues |
+| [`import-column-mapping`](import-column-mapping.md) | Manage import column mappings |
+| [`import-sheet-mapping`](import-sheet-mapping.md) | Manage import sheet mappings |
+| [`import-value-mapping`](import-value-mapping.md) | Manage import value mappings |
 | [`organizational-unit`](organizational-unit.md) | Manage the company's organizational units |
 | [`document`](document.md) | Upload and download supporting documents |
 | [`custom-field`](custom-field.md) | Manage custom fields |
@@ -44,6 +53,7 @@ cad-cli [OPTIONS] <COMMAND>
 | [`target-set`](target-set.md) | Manage the company's target set |
 | [`unit`](unit.md) | Manage measurement units |
 | [`unit-class`](unit-class.md) | List unit classes |
+| [`location`](location.md) | Resolve a geographic location |
 | [`uncertainty`](uncertainty.md) | List uncertainty classifications |
 | [`schema`](schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](completions.md) | Print a shell completion script that also completes IDs from the platform |

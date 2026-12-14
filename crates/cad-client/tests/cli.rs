@@ -1610,3 +1610,58 @@ fn report_catalog_schemas_work_offline() {
         assert_eq!(schema["resource"], resource);
     }
 }
+
+#[test]
+fn import_schema_works_offline() {
+    let output = cad_cli()
+        .args(["schema", "import"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(schema["resource"], "import");
+    assert_eq!(schema["commands"]["list"]["options"][1]["maximum"], 250);
+}
+
+#[test]
+fn import_workflow_schemas_work_offline() {
+    for resource in [
+        "import-sheet-mapping",
+        "import-column-mapping",
+        "import-value-mapping",
+        "import-preview",
+        "import-ai",
+    ] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
+}
+
+#[test]
+fn location_and_product_footprint_schemas_work_offline() {
+    for resource in [
+        "location",
+        "product",
+        "allocation-key",
+        "product-allocation",
+    ] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
+}

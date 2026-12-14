@@ -28,7 +28,7 @@ cad-cli document upload [OPTIONS] --file <FILE>
 | Option | Description |
 |---|---|
 | `--file <FILE>` | Required. Local file to stream to object storage. |
-| `--input <INPUT>` | Optional prepare-upload metadata JSON. Filename and company are injected. |
+| `--input <INPUT>` | Optional metadata JSON: contentType, recordIds, and recordModel. Filename, size, and company are set automatically. |
 
 ### Examples
 

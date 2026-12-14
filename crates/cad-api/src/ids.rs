@@ -114,3 +114,9 @@ identifier!(
 identifier!(SimulationResultId, "A simulation result identifier.");
 identifier!(BusinessMetricId, "A business metric identifier.");
 identifier!(BusinessMetricValueId, "A business metric value identifier.");
+identifier!(ImportId, "An import identifier.");
+identifier!(ImportSheetMappingId, "An import sheet-mapping identifier.");
+identifier!(ImportValueMappingId, "An import value-mapping identifier.");
+
+identifier!(ProductId, "A product identifier.");
+identifier!(AllocationKeyId, "An allocation-key identifier.");

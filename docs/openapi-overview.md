@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.3** contract: **105 of 324**
+This snapshot summarizes the pinned **v2026.11.3** contract: **147 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(32.4%). Counts are operations (HTTP method and path), not distinct paths.
+(45.4%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -40,7 +40,7 @@ current operation-level status and drift.
 | `/api/business-metrics/` | business-metrics | 5 | 5/5 (100.0%) | v2026.11.3 |
 | `/api/comments/` | comments | 7 | 0/7 (0.0%) | — |
 | `/api/documents/` | documents | 5 | 0/5 (0.0%) | — |
-| `/api/documents/` | pre-signed-write | 1 | 0/1 (0.0%) | — |
+| `/api/documents/` | pre-signed-write | 1 | 1/1 (100.0%) | v2026.11.3 |
 | `/api/emission-factors/` | (parameterized paths) | 1 | 0/1 (0.0%) | — |
 | `/api/emission-factors/` | attributes | 2 | 0/2 (0.0%) | — |
 | `/api/emission-factors/` | dataset-version-preferences-by-activity | 3 | 0/3 (0.0%) | — |
@@ -55,14 +55,14 @@ current operation-level status and drift.
 | `/api/emission-factors/` | units | 2 | 0/2 (0.0%) | — |
 | `/api/entities/` | (parameterized paths) | 1 | 0/1 (0.0%) | — |
 | `/api/entities/` | entities | 1 | 0/1 (0.0%) | — |
-| `/api/imports/` | imports | 25 | 0/25 (0.0%) | — |
-| `/api/locations/` | location-details | 1 | 0/1 (0.0%) | — |
+| `/api/imports/` | imports | 25 | 25/25 (100.0%) | v2026.11.3 |
+| `/api/locations/` | location-details | 1 | 1/1 (100.0%) | v2026.11.3 |
 | `/api/measurements/` | formulas | 1 | 0/1 (0.0%) | — |
 | `/api/measurements/` | inventory-lines | 13 | 0/13 (0.0%); 2 review | — |
 | `/api/organizational-units/` | organizational-units | 7 | 7/7 (100.0%) | v2026.11.3 |
-| `/api/product-footprints/` | allocation-keys | 6 | 0/6 (0.0%) | — |
-| `/api/product-footprints/` | inventory-lines | 3 | 0/3 (0.0%) | — |
-| `/api/product-footprints/` | products | 6 | 0/6 (0.0%) | — |
+| `/api/product-footprints/` | allocation-keys | 6 | 6/6 (100.0%) | v2026.11.3 |
+| `/api/product-footprints/` | inventory-lines | 3 | 3/3 (100.0%) | v2026.11.3 |
+| `/api/product-footprints/` | products | 6 | 6/6 (100.0%) | v2026.11.3 |
 | `/api/reporting-periods/` | duplication-status | 1 | 1/1 (100.0%) | v2026.11.3 |
 | `/api/reporting-periods/` | reporting-periods | 7 | 7/7 (100.0%) | v2026.11.3 |
 | `/api/reports/` | disclosure-responses | 3 | 3/3 (100.0%) | v2026.11.3 |

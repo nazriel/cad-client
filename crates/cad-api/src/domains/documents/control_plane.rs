@@ -1,9 +1,9 @@
 use crate::{Result, client::ClientCore, ids::DocumentId};
 
-use super::{DocumentUploadRequest, PresignedDocument, requests};
+use super::{DocumentUploadRequest, PresignedDocument, PresignedUpload, requests};
 
 pub(super) trait DocumentControlPlane {
-    async fn prepare_upload(&self, input: &DocumentUploadRequest) -> Result<PresignedDocument>;
+    async fn prepare_upload(&self, input: &DocumentUploadRequest) -> Result<PresignedUpload>;
 
     async fn prepare_download(&self, id: DocumentId) -> Result<PresignedDocument>;
 }
@@ -20,7 +20,7 @@ impl<'client> ControlPlane<'client> {
 }
 
 impl DocumentControlPlane for ControlPlane<'_> {
-    async fn prepare_upload(&self, input: &DocumentUploadRequest) -> Result<PresignedDocument> {
+    async fn prepare_upload(&self, input: &DocumentUploadRequest) -> Result<PresignedUpload> {
         self.core.execute(requests::prepare_upload(input)).await
     }
 

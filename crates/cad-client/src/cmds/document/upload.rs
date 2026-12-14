@@ -16,7 +16,7 @@ pub(crate) struct Options {
     #[arg(long, value_hint = ValueHint::FilePath)]
     pub(crate) file: LocalInputPath,
 
-    /// Optional prepare-upload metadata JSON. Filename and company are injected.
+    /// Optional metadata JSON: contentType, recordIds, and recordModel. Filename, size, and company are set automatically.
     #[arg(long, value_hint = ValueHint::FilePath)]
     pub(crate) input: Option<LocalInputPath>,
 }
@@ -39,6 +39,11 @@ pub(super) async fn run(
         DocumentUploadRequest::new(file_name)
     };
     input.file_name = file_name.to_owned();
+    if input.content_type == "application/octet-stream" {
+        input.content_type = mime_guess::from_path(options.file.as_path())
+            .first_or_octet_stream()
+            .to_string();
+    }
     input.company_id = Some(company_id);
 
     let descriptor = context

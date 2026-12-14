@@ -14,7 +14,8 @@ mod requests;
 mod transfer;
 
 pub use model::{
-    DocumentTransferError, DocumentTransferStage, DocumentUploadRequest, PresignedDocument,
+    DocumentRecordModel, DocumentTransferError, DocumentTransferStage, DocumentUploadRequest,
+    PresignedDocument, PresignedUpload, PresignedUploadMethod,
 };
 
 use control_plane::{ControlPlane, DocumentControlPlane};
@@ -40,7 +41,7 @@ impl<'client> Documents<'client> {
     /// # Errors
     ///
     /// Returns [`crate::Error`] for transport, protocol, authentication, or API failures.
-    pub async fn prepare_upload(&self, input: &DocumentUploadRequest) -> Result<PresignedDocument> {
+    pub async fn prepare_upload(&self, input: &DocumentUploadRequest) -> Result<PresignedUpload> {
         self.control_plane.prepare_upload(input).await
     }
 
@@ -56,7 +57,7 @@ impl<'client> Documents<'client> {
     /// Streams a local file to unauthenticated external storage.
     ///
     /// The local file is opened before creating the remote document record.
-    /// If the storage PUT fails, the returned error contains the created
+    /// If the storage POST fails, the returned error contains the created
     /// document identifier and no automatic cleanup is attempted.
     ///
     /// # Errors
