@@ -359,6 +359,13 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "e78b5d0d6ef644ac791e16484766e4bc401ef6d8acaa3885d829f4b15f574d68"
     },
+    "GET /api/emission-factors/v1/dataset-versions": {
+      "status": "supported",
+      "sdk": "EmissionFactors::dataset_versions",
+      "cli": "dataset-version list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "791d5b56de90d205ab6ea95b5dfa7b18c8acb794578df1430553fa17ed9e1109"
+    },
     "GET /api/emission-factors/v2/attributes": {
       "status": "supported",
       "sdk": "EmissionFactors::attributes",
@@ -366,12 +373,66 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "9fcc90903e8edda022a0cecfdf6ca85ec9002fe177a74458d8a02ded46bbf8ad"
     },
+    "GET /api/emission-factors/v2/dataset-versions/{dataset_version_id}/emission-factors/{emission_factor_id}/emission-factor-values": {
+      "status": "supported",
+      "sdk": "EmissionFactors::values",
+      "cli": "emission-factor values --dataset-version-id",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "2b96d339043ec4ff224c9aca85dace627f5833e72c098f50de4e54dd0999657b"
+    },
+    "GET /api/emission-factors/v2/datasets": {
+      "status": "supported",
+      "sdk": "EmissionFactors::datasets",
+      "cli": "dataset list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "ae509286f2a8966af70e7e9470a60f40c4bc377a77fe70eb7f4b9f1af9312bc5"
+    },
+    "GET /api/emission-factors/v2/emission-factors": {
+      "status": "supported",
+      "sdk": "EmissionFactors::connected_factors",
+      "cli": "emission-factor list-connected",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "1bc56e5045e753b505fe2f0fb243182357773ae568a4063491d75ebc243b8981"
+    },
+    "GET /api/emission-factors/v2/emission-factors/{emission_factor_id}": {
+      "status": "supported",
+      "sdk": "EmissionFactors::get",
+      "cli": "emission-factor get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "496f02fa276e19c22564d1ed95fd50a4d0d16ace617ab5564c9de9e0bf23d590"
+    },
+    "GET /api/emission-factors/v2/emission-factors/{emission_factor_id}/emission-factor-values": {
+      "status": "supported",
+      "sdk": "EmissionFactors::values",
+      "cli": "emission-factor values",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "b5aa63d861caab40682f5b5515e59429e9f32ff48936f3e5b32dd1afb995558e"
+    },
     "GET /api/emission-factors/v2/keywords": {
       "status": "supported",
       "sdk": "EmissionFactors::keywords",
       "cli": "emission-keyword list",
       "syncedVersion": "v2026.11.3",
       "contractSha256": "d57ed54f6ce7e27f671518a3e134240783fd50fd6bf1887b9eb0b46b6c5a71dd"
+    },
+    "GET /api/emission-factors/v2/units": {
+      "status": "supported",
+      "sdk": "EmissionFactors::units",
+      "cli": "emission-unit list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "02d80cd6d515e352821430eb71bb1133252ef1b7111ddc7b93a0a8f8c118385c"
+    },
+    "QUERY /api/emission-factors/v3/attributes": {
+      "status": "blocked",
+      "note": "The published QUERY operation describes dataset-version and activity-category modes but defines no request parameters or request body; the wire contract must be verified before implementation."
+    },
+    "QUERY /api/emission-factors/v3/keywords": {
+      "status": "blocked",
+      "note": "The published QUERY operation describes dataset-version and activity-category modes but defines no request parameters or request body; the wire contract must be verified before implementation."
+    },
+    "QUERY /api/emission-factors/v3/units": {
+      "status": "blocked",
+      "note": "The published QUERY operation describes dataset-version and activity-category modes but defines no request parameters or request body; the wire contract must be verified before implementation."
     },
     "GET /api/imports/v1/imports/{import_id}/ai-entry-measurements": {
       "status": "supported",

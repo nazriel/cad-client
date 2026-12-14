@@ -25,9 +25,12 @@ pub mod theme;
 pub mod product;
 pub mod product_allocation;
 
+pub mod dataset;
+pub mod dataset_version;
 pub mod emission_attribute;
 pub mod emission_factor;
 pub mod emission_keyword;
+pub mod emission_unit;
 pub mod import_ai;
 pub mod import_column_mapping;
 pub mod import_preview;
@@ -213,6 +216,12 @@ pub enum Command {
     EmissionKeyword(emission_keyword::Group),
     /// List emission factor summaries.
     EmissionFactor(emission_factor::Group),
+    /// List emission factor datasets.
+    Dataset(dataset::Group),
+    /// List emission factor dataset versions.
+    DatasetVersion(dataset_version::Group),
+    /// List emission factor units.
+    EmissionUnit(emission_unit::Group),
     /// Manage bulk-matching requests.
     MatchingRequest(matching_request::Group),
     /// Manage bulk-matching results.
@@ -340,6 +349,9 @@ impl Command {
                 Invocation::Online(OnlineCommand::EmissionKeyword(group))
             }
             Self::EmissionFactor(group) => Invocation::Online(OnlineCommand::EmissionFactor(group)),
+            Self::Dataset(group) => Invocation::Online(OnlineCommand::Dataset(group)),
+            Self::DatasetVersion(group) => Invocation::Online(OnlineCommand::DatasetVersion(group)),
+            Self::EmissionUnit(group) => Invocation::Online(OnlineCommand::EmissionUnit(group)),
             Self::MatchingRequest(group) => {
                 Invocation::Online(OnlineCommand::MatchingRequest(group))
             }
@@ -469,6 +481,9 @@ pub(crate) enum OnlineCommand {
     Location(location::Group),
     EmissionKeyword(emission_keyword::Group),
     EmissionFactor(emission_factor::Group),
+    Dataset(dataset::Group),
+    DatasetVersion(dataset_version::Group),
+    EmissionUnit(emission_unit::Group),
     MatchingRequest(matching_request::Group),
     MatchingResult(matching_result::Group),
     MatchingDocument(matching_document::Group),
@@ -567,6 +582,9 @@ impl OnlineCommand {
             Self::Location(group) => group.run(platform.scoped()?.client()).await,
             Self::EmissionKeyword(group) => group.run(platform.scoped()?.client()).await,
             Self::EmissionFactor(group) => group.run(platform.scoped()?.client()).await,
+            Self::Dataset(group) => group.run(platform.scoped()?.client()).await,
+            Self::DatasetVersion(group) => group.run(platform.scoped()?.client()).await,
+            Self::EmissionUnit(group) => group.run(platform.scoped()?.client()).await,
             Self::MatchingRequest(group) => group.run(context, platform.scoped()?.client()).await,
             Self::MatchingResult(group) => group.run(context, platform.scoped()?.client()).await,
             Self::MatchingDocument(group) => group.run(platform.scoped()?.client()).await,

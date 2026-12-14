@@ -1,10 +1,12 @@
-//! Emission-factor keyword and attribute lookups.
+//! Emission-factor catalog, keyword, and attribute lookups.
+mod catalog;
 use crate::{
     Client, CompanyScoped, Result,
     client::ClientCore,
-    ids::{ActivityCategoryId, DatasetVersionId},
+    ids::{ActivityCategoryId, DatasetVersionId, EmissionFactorId},
     protocol::RequestSpec,
 };
+pub use catalog::*;
 use reqwest::Method;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -87,6 +89,79 @@ fn factors_request(
         None,
     )
 }
+fn connected_factors_request(
+    page: u32,
+    limit: u32,
+    order: Option<&str>,
+) -> RequestSpec<(), ConnectedFactorPage> {
+    let mut query = vec![
+        ("page".into(), page.to_string()),
+        ("limit".into(), limit.to_string()),
+    ];
+    if let Some(value) = order {
+        query.push(("order".into(), value.into()));
+    }
+    RequestSpec::new(
+        Method::GET,
+        "/api/emission-factors/v2/emission-factors",
+        Some(query),
+        None,
+    )
+}
+fn datasets_request() -> RequestSpec<(), Vec<Dataset>> {
+    RequestSpec::new(Method::GET, "/api/emission-factors/v2/datasets", None, None)
+}
+fn dataset_versions_request() -> RequestSpec<(), Vec<DatasetVersion>> {
+    RequestSpec::new(
+        Method::GET,
+        "/api/emission-factors/v1/dataset-versions",
+        None,
+        None,
+    )
+}
+fn units_request(
+    category: ActivityCategoryId,
+    keyword: Option<&str>,
+    attribute: Option<&str>,
+    version: Option<DatasetVersionId>,
+) -> RequestSpec<(), Vec<crate::domains::units::Unit>> {
+    let mut query = vec![("activityCategoryId_equals".into(), category.to_string())];
+    if let Some(value) = keyword {
+        query.push(("keyword_equals".into(), value.into()));
+    }
+    if let Some(value) = attribute {
+        query.push(("attribute_equals".into(), value.into()));
+    }
+    if let Some(value) = version {
+        query.push(("datasetVersionId_equals".into(), value.to_string()));
+    }
+    RequestSpec::new(
+        Method::GET,
+        "/api/emission-factors/v2/units",
+        Some(query),
+        None,
+    )
+}
+fn factor_request(id: EmissionFactorId) -> RequestSpec<(), EmissionFactor> {
+    RequestSpec::new(
+        Method::GET,
+        format!("/api/emission-factors/v2/emission-factors/{id}"),
+        None,
+        None,
+    )
+}
+fn factor_values_request(
+    id: EmissionFactorId,
+    version: Option<DatasetVersionId>,
+) -> RequestSpec<(), Vec<EmissionFactorValue>> {
+    let path = match version {
+        Some(version) => format!(
+            "/api/emission-factors/v2/dataset-versions/{version}/emission-factors/{id}/emission-factor-values"
+        ),
+        None => format!("/api/emission-factors/v2/emission-factors/{id}/emission-factor-values"),
+    };
+    RequestSpec::new(Method::GET, path, None, None)
+}
 fn keywords_request(category: ActivityCategoryId) -> RequestSpec<(), Vec<Keyword>> {
     RequestSpec::new(
         Method::GET,
@@ -135,6 +210,61 @@ impl EmissionFactors<'_> {
         self.core
             .execute(factors_request(version, page, limit))
             .await
+    }
+    /// List factors across connected dataset versions.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn connected_factors(
+        &self,
+        page: u32,
+        limit: u32,
+        order: Option<&str>,
+    ) -> Result<ConnectedFactorPage> {
+        self.core
+            .execute(connected_factors_request(page, limit, order))
+            .await
+    }
+    /// List datasets available to the company.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn datasets(&self) -> Result<Vec<Dataset>> {
+        self.core.execute(datasets_request()).await
+    }
+    /// List dataset versions.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn dataset_versions(&self) -> Result<Vec<DatasetVersion>> {
+        self.core.execute(dataset_versions_request()).await
+    }
+    /// List units available for an activity category and factor selection.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn units(
+        &self,
+        category: ActivityCategoryId,
+        keyword: Option<&str>,
+        attribute: Option<&str>,
+        version: Option<DatasetVersionId>,
+    ) -> Result<Vec<crate::domains::units::Unit>> {
+        self.core
+            .execute(units_request(category, keyword, attribute, version))
+            .await
+    }
+    /// Read a factor's base data.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn get(&self, id: EmissionFactorId) -> Result<EmissionFactor> {
+        self.core.execute(factor_request(id)).await
+    }
+    /// Read factor values, optionally for a specific dataset version.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn values(
+        &self,
+        id: EmissionFactorId,
+        version: Option<DatasetVersionId>,
+    ) -> Result<Vec<EmissionFactorValue>> {
+        self.core.execute(factor_values_request(id, version)).await
     }
     /// List keywords for an activity category.
     /// # Errors

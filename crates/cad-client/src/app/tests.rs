@@ -5462,3 +5462,40 @@ async fn matching_document_preview_passes_sheet_and_range() {
     assert_eq!(query.get("sheetName").unwrap(), "Flights");
     assert_eq!(query.get("range").unwrap(), "A1:B2");
 }
+
+#[tokio::test]
+async fn emission_factor_get_uses_v2_route_and_returns_factor() {
+    let server = mock_server().await;
+    let id = "00000000-0000-0000-0000-000000000001";
+    let route = format!("/api/emission-factors/v2/emission-factors/{id}");
+    Mock::given(method("GET")).and(path(&route)).respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"id":id,"keyword":"Flights - long-haul","attribute":"Economy class","unitId":null,"stageDetail":null,"reportingSplit":"DEFAULT","fingerprint":null,"activityTraitType":"TRANSPORT_NO_OPS","unitType":null}))).mount(&server).await;
+    let uri = server.uri();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "emission-factor",
+            "get",
+            id,
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output["attribute"], "Economy class");
+    assert!(
+        server
+            .received_requests()
+            .await
+            .unwrap()
+            .iter()
+            .any(|r| r.url.path() == route)
+    );
+}

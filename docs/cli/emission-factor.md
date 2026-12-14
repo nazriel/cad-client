@@ -10,9 +10,86 @@ cad-cli emission-factor [OPTIONS] <COMMAND>
 
 | Command | Description |
 |---|---|
+| [`list-connected`](#cad-cli-emission-factor-list-connected) | List factors across connected dataset versions |
+| [`get`](#cad-cli-emission-factor-get) | Get base data for an emission factor |
+| [`values`](#cad-cli-emission-factor-values) | List values for a factor, optionally selecting a dataset version |
 | [`list`](#cad-cli-emission-factor-list) | List a page of factor summaries in a dataset version |
 
 Every command also accepts the [global options](README.md#global-options).
+
+## cad-cli emission-factor list-connected
+
+List factors across connected dataset versions.
+
+```console
+cad-cli emission-factor list-connected [OPTIONS]
+```
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--page <PAGE>` | Default: `1`. |
+| `--limit <LIMIT>` | Default: `25`. |
+| `--order <ORDER>` |  |
+
+### Examples
+
+List factors from connected datasets:
+
+```console
+cad-cli --output json emission-factor list-connected --page 1 --limit 25
+```
+
+## cad-cli emission-factor get
+
+Get base data for an emission factor.
+
+```console
+cad-cli emission-factor get [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Read a factor:
+
+```console
+cad-cli --output json emission-factor get 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli emission-factor values
+
+List values for a factor, optionally selecting a dataset version.
+
+```console
+cad-cli emission-factor values [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` |  |
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--dataset-version-id <DATASET_VERSION_ID>` |  |
+
+### Examples
+
+List a factor's values:
+
+```console
+cad-cli --output json emission-factor values 00000000-0000-0000-0000-000000000001
+```
 
 ## cad-cli emission-factor list
 

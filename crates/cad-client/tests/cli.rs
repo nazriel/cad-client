@@ -1740,3 +1740,18 @@ fn matching_schemas_work_offline() {
         assert_eq!(schema["resource"], resource);
     }
 }
+
+#[test]
+fn dataset_catalog_schemas_work_offline() {
+    for resource in ["dataset", "dataset-version", "emission-unit"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
+}

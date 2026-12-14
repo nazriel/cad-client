@@ -226,6 +226,18 @@ const MATCHING_DOCUMENT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema matching-document",
     "Print the matching document contract",
 )];
+const DATASET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema dataset",
+    "Print the dataset contract",
+)];
+const DATASET_VERSION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema dataset-version",
+    "Print the dataset version contract",
+)];
+const EMISSION_UNIT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema emission-unit",
+    "Print the emission unit contract",
+)];
 const EMISSION_FACTOR_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema emission-factor",
     "Print the factor contract",
@@ -376,6 +388,15 @@ enum Command {
     /// Print the emission factor schema.
     #[command(after_help = help::examples(EMISSION_FACTOR_EXAMPLES))]
     EmissionFactor,
+    /// Print the dataset schema.
+    #[command(after_help=help::examples(DATASET_EXAMPLES))]
+    Dataset,
+    /// Print the dataset version schema.
+    #[command(after_help=help::examples(DATASET_VERSION_EXAMPLES))]
+    DatasetVersion,
+    /// Print the emission unit schema.
+    #[command(after_help=help::examples(EMISSION_UNIT_EXAMPLES))]
+    EmissionUnit,
     /// Print matching request schema.
     #[command(after_help=help::examples(MATCHING_REQUEST_EXAMPLES))]
     MatchingRequest,
@@ -431,6 +452,9 @@ impl Group {
             Command::Location => super::location::schema(),
             Command::EmissionKeyword => super::emission_keyword::schema(),
             Command::EmissionFactor => super::emission_factor::schema(),
+            Command::Dataset => super::dataset::schema(),
+            Command::DatasetVersion => super::dataset_version::schema(),
+            Command::EmissionUnit => super::emission_unit::schema(),
             Command::MatchingRequest => super::matching_request::schema(),
             Command::MatchingResult => super::matching_result::schema(),
             Command::MatchingDocument => super::matching_document::schema(),
@@ -618,7 +642,13 @@ fn list_schema() -> Value {
         }, {
             "name": "matching-document", "cardinality": "lookup", "commands": ["preview"]
         }, {
-            "name": "emission-factor", "cardinality": "collection", "commands": ["list"]
+            "name": "dataset", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "dataset-version", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "emission-unit", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "emission-factor", "cardinality": "collection", "commands": ["list", "list-connected", "get", "values"]
         }, {
             "name": "emission-keyword", "cardinality": "collection", "commands": ["list"]
         }, {
