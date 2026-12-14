@@ -96,3 +96,6 @@ identifier!(StatusGroupId, "A status-group identifier.");
 identifier!(StatusSetId, "A status-set identifier.");
 identifier!(TargetId, "A target identifier.");
 identifier!(TargetSetId, "A target-set identifier.");
+identifier!(UnitId, "A measurement-unit identifier.");
+identifier!(UnitClassId, "A unit-class identifier.");
+identifier!(UncertaintyId, "An uncertainty identifier.");

@@ -25,6 +25,13 @@ must turn protocol details into domain semantics. For example, a singleton
 endpoint that serializes as a one-element array remains an implementation
 detail; the public SDK method returns one resource or a protocol error.
 
+Group related SDK resources under the platform API domain in their URL. For
+example, `/api/tags/` fields and options belong under `domains/tags/`, even
+though they expose distinct resource handles. Use named submodules when the
+resources have separate models and request recipes; keep each resource's tests
+beside its implementation. Preserve existing public SDK paths when moving
+modules unless a breaking change is intended.
+
 ### `cad-client`: application-facing CLI
 
 `cad-client` owns the executable experience:

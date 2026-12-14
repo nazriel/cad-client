@@ -21,6 +21,9 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`reporting-period`](#cad-cli-schema-reporting-period) | Print the CLI schema for company reporting periods |
 | [`target`](#cad-cli-schema-target) | Print the CLI schema for company targets |
 | [`target-set`](#cad-cli-schema-target-set) | Print the CLI schema for the company target set |
+| [`unit`](#cad-cli-schema-unit) | Print the CLI schema for units |
+| [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
+| [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
 | [`status`](#cad-cli-schema-status) | Print the CLI schema for company statuses |
 | [`status-group`](#cad-cli-schema-status-group) | Print the CLI schema for company status groups |
 | [`status-set`](#cad-cli-schema-status-set) | Print the CLI schema for company status sets |
@@ -202,6 +205,54 @@ Print the target-set command contract:
 
 ```console
 cad-cli schema target-set
+```
+
+## cad-cli schema unit
+
+Print the CLI schema for units.
+
+```console
+cad-cli schema unit [OPTIONS]
+```
+
+### Examples
+
+Print the unit command contract:
+
+```console
+cad-cli schema unit
+```
+
+## cad-cli schema unit-class
+
+Print the CLI schema for unit classes.
+
+```console
+cad-cli schema unit-class [OPTIONS]
+```
+
+### Examples
+
+Print the unit-class command contract:
+
+```console
+cad-cli schema unit-class
+```
+
+## cad-cli schema uncertainty
+
+Print the CLI schema for uncertainties.
+
+```console
+cad-cli schema uncertainty [OPTIONS]
+```
+
+### Examples
+
+Print the uncertainty command contract:
+
+```console
+cad-cli schema uncertainty
 ```
 
 ## cad-cli schema status

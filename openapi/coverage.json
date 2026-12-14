@@ -250,6 +250,55 @@
       "cli": "target-set read, target list, target-set year-range, target-set update",
       "syncedVersion": "v2026.11.3",
       "contractSha256": "4686028fa346fc948da1d95558c711f17e1538eee6ab26f38276527aa3353bea"
+    },
+    "GET /api/uncertainties/v1/uncertainties": {
+      "status": "supported",
+      "sdk": "Uncertainties::list",
+      "cli": "uncertainty list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "0375d330151e313777bd77e29ef6cfec41081d8dc6cb2d74e58ab54e53f4b7bd"
+    },
+    "GET /api/units/v1/unit-classes": {
+      "status": "supported",
+      "sdk": "Units::list_classes",
+      "cli": "unit-class list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "114150472a4e09096d6d47fdd3501e9cbd9cf806d924d134c0dc4b240b5b244c"
+    },
+    "GET /api/units/v1/units": {
+      "status": "supported",
+      "sdk": "Units::list",
+      "cli": "unit list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "e288e263d129988e8b98f26cd85b00ad4dc0b096d41fd6c0f46f26bca941cacb"
+    },
+    "POST /api/units/v1/units": {
+      "status": "supported",
+      "sdk": "Units::create",
+      "cli": "unit create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "4baef23f6922ef3c5993115a7d59dcfc1342e22580cbfa545b7545df880509fd"
+    },
+    "DELETE /api/units/v1/units/{unit_id}": {
+      "status": "supported",
+      "sdk": "Units::delete",
+      "cli": "unit delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "a946a1f8feaeb200954a220c211204c980e58fe4a418d06c4e6eac5d0a181393"
+    },
+    "GET /api/units/v1/units/{unit_id}": {
+      "status": "supported",
+      "sdk": "Units::get",
+      "cli": "unit get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "6fa832c12ac57c7cf3664223d640f0e7bd240531f73c9f2cb0231627f0223543"
+    },
+    "PUT /api/units/v1/units/{unit_id}": {
+      "status": "supported",
+      "sdk": "Units::update",
+      "cli": "unit update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "bbf0140ffbf046bd1923687975330d5d644f9bbc2f63a86478860d7d853fec96"
     }
   }
 }

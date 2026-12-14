@@ -11,7 +11,7 @@ use crate::{
     ids::{CustomFieldId, CustomOptionId},
 };
 
-use super::DeleteResult;
+use crate::domains::DeleteResult;
 
 const OPTIONS_PATH: &str = "/api/tags/v1/options";
 const OPTIONS_BATCH_PATH: &str = "/api/tags/v1/options/batch";

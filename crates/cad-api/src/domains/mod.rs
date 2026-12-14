@@ -6,22 +6,26 @@
 //! authentication and company selection in the type system while individual
 //! handles keep HTTP details local to their domain.
 
-pub mod activity_categories;
-pub mod activity_groups;
+pub mod activities;
 pub mod benchmarks;
 pub mod companies;
 pub mod company_templates;
-pub mod custom_fields;
-pub mod custom_options;
 pub mod documents;
 pub mod inventory_lines;
 pub mod organizational_units;
 pub mod reporting_periods;
 pub mod reports;
 pub mod statuses;
+pub mod tags;
 pub mod targets;
+pub mod uncertainties;
+pub mod units;
 pub mod user_roles;
 pub mod users;
+
+// Keep existing SDK import paths working as API domains own these resources.
+pub use activities::{activity_categories, activity_groups};
+pub use tags::{custom_fields, custom_options};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

@@ -102,6 +102,13 @@ Avoid adding commands merely because CRUD is conventional. For example, do not a
 
 ### 3. Implement request recipes in `cad-api`
 
+Group SDK resources by the platform API domain in their URL. For example,
+`/api/tags/` fields and options belong under `domains/tags/`, with named
+resource submodules when they need separate models and request recipes. This
+does not require combining their CLI groups. Keep each resource's tests beside
+its implementation, and preserve existing public SDK paths when moving modules
+unless a breaking change is intended.
+
 New or materially changed SDK domains use `domains/<plural>/mod.rs` as the
 public entry point. It owns the scoped handle, normalized route constants, and
 private request recipes; add `#[cfg(test)] mod tests;` for the sibling

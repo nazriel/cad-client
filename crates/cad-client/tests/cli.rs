@@ -1508,3 +1508,20 @@ fn tag_resource_schemas_work_offline() {
         assert_eq!(schema["commands"]["list"]["mutates"], false);
     }
 }
+
+#[test]
+fn unit_and_uncertainty_schemas_work_offline() {
+    for resource in ["unit", "unit-class", "uncertainty"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value =
+            serde_json::from_slice(&output).expect("schema output is JSON");
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}

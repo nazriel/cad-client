@@ -1,7 +1,9 @@
 //! Company activity-group commands.
 
 use cad_api::domains::DeleteResult;
-use cad_api::domains::activity_groups::{ActivityGroup, ActivityGroupCreate, ActivityGroupUpdate};
+use cad_api::domains::activities::activity_groups::{
+    ActivityGroup, ActivityGroupCreate, ActivityGroupUpdate,
+};
 use cad_api::ids::ActivityGroupId;
 use cad_api::{Client, CompanyScoped};
 use clap::{Args, Subcommand};

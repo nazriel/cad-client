@@ -3127,3 +3127,130 @@ async fn activity_group_update_sends_matching_path_and_body_ids() {
         [format!("GET {IDENTITY_PATH}"), format!("PUT {endpoint}")]
     );
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers every unit and uncertainty API route.
+async fn unit_and_uncertainty_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(61);
+    let id_text = id.to_string();
+    let unit = serde_json::json!({"id":id,"name":"kg","sequence":0.5,"visible":true,"unitClassId":id,"companyId":null,"compoundReference":null});
+    let input = serde_json::json!({"name":"kg","sequence":0.5,"visible":true});
+    let wire = serde_json::json!({"id":id,"name":"kg","sequence":0.5,"visible":true});
+    let class = serde_json::json!({"id":id,"name":"Weight","sequence":1.0,"slug":"WEIGHT"});
+    let uncertainty = serde_json::json!({"id":id,"name":"Estimated","lowerBoundPercentage":-10,"upperBoundPercentage":10,"lnSqGsd":0.5,"field":"volume","modelType":"MEASUREMENT"});
+    for (group, command, http_method, endpoint, body, payload) in [
+        (
+            "unit",
+            "list",
+            "GET",
+            "/api/units/v1/units".to_owned(),
+            None,
+            serde_json::json!([unit.clone()]),
+        ),
+        (
+            "unit",
+            "get",
+            "GET",
+            format!("/api/units/v1/units/{id}"),
+            None,
+            unit.clone(),
+        ),
+        (
+            "unit",
+            "create",
+            "POST",
+            "/api/units/v1/units".to_owned(),
+            Some(input.clone()),
+            unit.clone(),
+        ),
+        (
+            "unit",
+            "update",
+            "PUT",
+            format!("/api/units/v1/units/{id}"),
+            Some(wire.clone()),
+            unit.clone(),
+        ),
+        (
+            "unit",
+            "delete",
+            "DELETE",
+            format!("/api/units/v1/units/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "unit-class",
+            "list",
+            "GET",
+            "/api/units/v1/unit-classes".to_owned(),
+            None,
+            serde_json::json!([class]),
+        ),
+        (
+            "uncertainty",
+            "list",
+            "GET",
+            "/api/uncertainties/v1/uncertainties".to_owned(),
+            None,
+            serde_json::json!([uncertainty]),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if command == "list" && group == "unit" {
+            mock = mock.and(wiremock::matchers::query_param("name_equals", "kg"));
+        }
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("unit.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            group,
+            command,
+        ];
+        if ["get", "update", "delete"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if group == "unit" && command == "list" {
+            args.extend(["--name-equals", "kg"]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{group} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}

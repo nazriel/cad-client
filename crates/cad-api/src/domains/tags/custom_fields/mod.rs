@@ -7,7 +7,7 @@ use serde::{Deserialize, Deserializer, Serialize, de};
 
 use crate::{Client, CompanyScoped, Result, client::ClientCore, ids::CustomFieldId};
 
-use super::DeleteResult;
+use crate::domains::DeleteResult;
 
 const FIELDS_PATH: &str = "/api/tags/v1/fields";
 

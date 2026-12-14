@@ -90,6 +90,18 @@ const TARGET_SET_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema target-set",
     "Print the target-set command contract",
 )];
+const UNIT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema unit",
+    "Print the unit command contract",
+)];
+const UNIT_CLASS_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema unit-class",
+    "Print the unit-class command contract",
+)];
+const UNCERTAINTY_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema uncertainty",
+    "Print the uncertainty command contract",
+)];
 
 #[derive(Debug, Subcommand)]
 enum Command {
@@ -126,6 +138,15 @@ enum Command {
     /// Print the CLI schema for the company target set.
     #[command(after_help = help::examples(TARGET_SET_EXAMPLES))]
     TargetSet,
+    /// Print the CLI schema for units.
+    #[command(after_help = help::examples(UNIT_EXAMPLES))]
+    Unit,
+    /// Print the CLI schema for unit classes.
+    #[command(after_help = help::examples(UNIT_CLASS_EXAMPLES))]
+    UnitClass,
+    /// Print the CLI schema for uncertainties.
+    #[command(after_help = help::examples(UNCERTAINTY_EXAMPLES))]
+    Uncertainty,
     /// Print the CLI schema for company statuses.
     #[command(after_help = help::examples(STATUS_EXAMPLES))]
     Status,
@@ -146,6 +167,9 @@ impl Group {
             Command::List => list_schema(),
             Command::Target => super::target::schema(),
             Command::TargetSet => super::target_set::schema(),
+            Command::Unit => super::unit::schema(),
+            Command::UnitClass => super::unit_class::schema(),
+            Command::Uncertainty => super::uncertainty::schema(),
             Command::Status => super::status::schema(),
             Command::StatusGroup => super::status_group::schema(),
             Command::StatusSet => super::status_set::schema(),
@@ -209,6 +233,18 @@ fn list_schema() -> Value {
             "name": "target-set",
             "cardinality": "singleton",
             "commands": ["read", "create", "update", "year-range"]
+        }, {
+            "name": "unit",
+            "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete"]
+        }, {
+            "name": "unit-class",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
+            "name": "uncertainty",
+            "cardinality": "collection",
+            "commands": ["list"]
         }, {
             "name": "status",
             "cardinality": "collection",

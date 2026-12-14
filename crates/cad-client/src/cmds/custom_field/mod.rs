@@ -1,7 +1,9 @@
 use clap::{Args, Subcommand};
 
 use cad_api::domains::DeleteResult;
-use cad_api::domains::custom_fields::{CustomField, CustomFieldCreate, CustomFieldReplacement};
+use cad_api::domains::tags::custom_fields::{
+    CustomField, CustomFieldCreate, CustomFieldReplacement,
+};
 use cad_api::ids::CustomFieldId;
 
 use cad_api::{Client, CompanyScoped};

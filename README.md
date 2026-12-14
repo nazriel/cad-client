@@ -358,6 +358,9 @@ same in the terminal.
 | [`status-set`](docs/cli/status-set.md) | List company status sets |
 | [`target`](docs/cli/target.md) | Manage individual company targets |
 | [`target-set`](docs/cli/target-set.md) | Manage the company's target set |
+| [`unit`](docs/cli/unit.md) | Manage measurement units |
+| [`unit-class`](docs/cli/unit-class.md) | List unit classes |
+| [`uncertainty`](docs/cli/uncertainty.md) | List uncertainty classifications |
 | [`schema`](docs/cli/schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](docs/cli/completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](docs/cli/man.md) | Print the manual page in roff format |
@@ -586,6 +589,32 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 `warnings (API value)` shows the raw integer on set and group rows. A dash means
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
+
+## Units and uncertainties
+
+Inspect the offline schemas, list unit classes and uncertainty classifications,
+or find units by their exact name:
+
+```console
+cad-cli schema unit
+cad-cli schema unit-class
+cad-cli schema uncertainty
+cad-cli --output json unit-class list
+cad-cli --output json uncertainty list
+cad-cli --output json unit list --name-equals kg
+```
+
+Create or update a unit from an ID-free JSON object. `sequence` is a
+non-negative number, and `visible` is a boolean. The platform supplies the unit
+ID, unit class, company and compound reference in the response.
+
+```console
+printf '%s' '{"name":"kg","sequence":0,"visible":true}' | cad-cli --output json unit create --input -
+cad-cli --output json unit get 00000000-0000-0000-0000-000000000001
+cad-cli --output json unit update 00000000-0000-0000-0000-000000000001 --input unit.json
+```
+
+`unit delete <id>` asks for confirmation unless `--yes` is supplied.
 
 ## Custom fields and options
 

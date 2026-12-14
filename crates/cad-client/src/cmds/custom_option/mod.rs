@@ -1,7 +1,7 @@
 use clap::{Args, Subcommand};
 
 use cad_api::domains::DeleteResult;
-use cad_api::domains::custom_options::{
+use cad_api::domains::tags::custom_options::{
     CustomOption, CustomOptionBatch, CustomOptionCreate, CustomOptionReplacement,
 };
 use cad_api::ids::{CustomFieldId, CustomOptionId};

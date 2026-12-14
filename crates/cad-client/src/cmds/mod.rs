@@ -19,6 +19,9 @@ pub mod status_group;
 pub mod status_set;
 pub mod target;
 pub mod target_set;
+pub mod uncertainty;
+pub mod unit;
+pub mod unit_class;
 pub mod update;
 pub mod r#use;
 
@@ -110,6 +113,12 @@ pub enum Command {
     Target(target::Group),
     /// Manage the company's target set.
     TargetSet(target_set::Group),
+    /// Manage measurement units.
+    Unit(unit::Group),
+    /// List unit classes.
+    UnitClass(unit_class::Group),
+    /// List uncertainty classifications.
+    Uncertainty(uncertainty::Group),
     /// Print a machine-readable schema for a CLI resource.
     Schema(schema::Group),
     /// Print a shell completion script that also completes IDs from the platform.
@@ -173,6 +182,9 @@ impl Command {
             Self::StatusSet(group) => Invocation::Online(OnlineCommand::StatusSet(group)),
             Self::Target(group) => Invocation::Online(OnlineCommand::Target(group)),
             Self::TargetSet(group) => Invocation::Online(OnlineCommand::TargetSet(group)),
+            Self::Unit(group) => Invocation::Online(OnlineCommand::Unit(group)),
+            Self::UnitClass(group) => Invocation::Online(OnlineCommand::UnitClass(group)),
+            Self::Uncertainty(group) => Invocation::Online(OnlineCommand::Uncertainty(group)),
             Self::Schema(group) => Invocation::Offline(OfflineCommand::Schema(group)),
             Self::Completions(args) => Invocation::Offline(OfflineCommand::Completions(args)),
             Self::Man => Invocation::Offline(OfflineCommand::Man),
@@ -259,6 +271,9 @@ pub(crate) enum OnlineCommand {
     StatusSet(status_set::Group),
     Target(target::Group),
     TargetSet(target_set::Group),
+    Unit(unit::Group),
+    UnitClass(unit_class::Group),
+    Uncertainty(uncertainty::Group),
 }
 
 impl OnlineCommand {
@@ -308,6 +323,9 @@ impl OnlineCommand {
             Self::StatusSet(group) => group.run(platform.scoped()?.client()).await,
             Self::Target(group) => group.run(context, platform.scoped()?.client()).await,
             Self::TargetSet(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Unit(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::UnitClass(group) => group.run(platform.scoped()?.client()).await,
+            Self::Uncertainty(group) => group.run(platform.scoped()?.client()).await,
         }
     }
 }

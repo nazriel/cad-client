@@ -28,6 +28,9 @@ cad-cli [OPTIONS] <COMMAND>
 | [`status-set`](status-set.md) | List company status sets |
 | [`target`](target.md) | Manage individual company targets |
 | [`target-set`](target-set.md) | Manage the company's target set |
+| [`unit`](unit.md) | Manage measurement units |
+| [`unit-class`](unit-class.md) | List unit classes |
+| [`uncertainty`](uncertainty.md) | List uncertainty classifications |
 | [`schema`](schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](man.md) | Print the manual page in roff format |
