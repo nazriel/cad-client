@@ -18,8 +18,10 @@ pub struct ReportingPeriod {
     /// Short name displayed in compact UIs.
     pub short_name: String,
     /// Inclusive first day.
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub start_date: Date,
     /// Inclusive last day.
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub end_date: Date,
     /// Whether inventory mutations are disabled for the period.
     pub is_locked: bool,
@@ -40,7 +42,9 @@ pub struct ReportingPeriodDetails {
 struct ReportingPeriodInput {
     description: String,
     short_name: String,
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     start_date: Date,
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     end_date: Date,
     is_locked: bool,
 }

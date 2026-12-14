@@ -83,5 +83,6 @@ pub struct DuplicationStatus {
     /// Current background-task state.
     pub shared_task_status: DuplicationTaskStatus,
     /// Last state transition timestamp.
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub shared_task_status_updated_on: Timestamp,
 }

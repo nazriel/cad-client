@@ -12,6 +12,7 @@ pub struct TemplateCompany {
     pub id: TemplateCompanyId,
     pub name: Option<String>,
     pub display_name: Option<String>,
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub created_at: Timestamp,
     pub is_consulting_company: bool,
     pub is_demo_company: bool,
