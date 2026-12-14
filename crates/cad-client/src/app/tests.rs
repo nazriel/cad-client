@@ -2841,3 +2841,150 @@ async fn target_set_read_rejects_empty_or_ambiguous_collections() {
         assert_eq!(terminal.stdout(), "");
     }
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // The table covers the complete tags request contract.
+async fn tags_commands_use_expected_routes_and_wire_bodies() {
+    let id = Uuid::from_u128(71);
+    let id_text = id.to_string();
+    let field = serde_json::json!({"id":id,"name":"Region","position":0});
+    let option = serde_json::json!({"id":id,"value":"North","fieldId":id,"position":0});
+    let field_input = serde_json::json!({"name":"Region","position":0});
+    let option_input = serde_json::json!({"value":"North","fieldId":id,"position":0});
+    for (group, command, http_method, endpoint, input, wire, response) in [
+        (
+            "custom-field",
+            "list",
+            "GET",
+            "/api/tags/v1/fields".to_owned(),
+            None,
+            None,
+            serde_json::json!([field.clone()]),
+        ),
+        (
+            "custom-field",
+            "create",
+            "POST",
+            "/api/tags/v1/fields".to_owned(),
+            Some(field_input.clone()),
+            Some(field_input.clone()),
+            field.clone(),
+        ),
+        (
+            "custom-field",
+            "replace",
+            "PUT",
+            format!("/api/tags/v1/fields/{id}"),
+            Some(field_input.clone()),
+            Some(field.clone()),
+            field.clone(),
+        ),
+        (
+            "custom-field",
+            "delete",
+            "DELETE",
+            format!("/api/tags/v1/fields/{id}"),
+            None,
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "custom-option",
+            "list",
+            "GET",
+            "/api/tags/v1/options".to_owned(),
+            None,
+            None,
+            serde_json::json!([option.clone()]),
+        ),
+        (
+            "custom-option",
+            "create",
+            "POST",
+            "/api/tags/v1/options".to_owned(),
+            Some(option_input.clone()),
+            Some(option_input.clone()),
+            option.clone(),
+        ),
+        (
+            "custom-option",
+            "create-batch",
+            "POST",
+            "/api/tags/v1/options/batch".to_owned(),
+            Some(serde_json::json!([option_input.clone()])),
+            Some(serde_json::json!({"options":[option_input.clone()]})),
+            serde_json::json!([option.clone()]),
+        ),
+        (
+            "custom-option",
+            "replace",
+            "PUT",
+            format!("/api/tags/v1/options/{id}"),
+            Some(option_input.clone()),
+            Some(option.clone()),
+            option.clone(),
+        ),
+        (
+            "custom-option",
+            "delete",
+            "DELETE",
+            format!("/api/tags/v1/options/{id}"),
+            None,
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if let Some(body) = wire {
+            mock = mock.and(body_json(body));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(response.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("input.json");
+        if let Some(body) = &input {
+            std::fs::write(&file, serde_json::to_vec(body).unwrap()).unwrap();
+        }
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            group,
+            command,
+        ];
+        if command == "replace" || command == "delete" {
+            args.push(&id_text);
+        }
+        if input.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            response,
+            "{group} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}

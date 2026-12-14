@@ -587,6 +587,32 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
 
+## Custom fields and options
+
+Custom fields and their selectable options are separate resources. Inspect their
+offline contracts and list the selected company's data:
+
+```console
+cad-cli schema custom-field
+cad-cli schema custom-option
+cad-cli --output json custom-field list
+cad-cli --output json custom-option list --field-id 00000000-0000-0000-0000-000000000001
+```
+
+Create or replace a field or option using JSON, for example:
+
+```console
+printf '%s' '{"name":"Region","position":0}' | cad-cli --output json custom-field create --input -
+printf '%s' '{"value":"North","fieldId":"00000000-0000-0000-0000-000000000001","position":0}' | cad-cli --output json custom-option create --input -
+```
+
+`position` is a non-negative sibling order. Field names and option values may be
+null and are limited to 128 and 1024 characters respectively. `replace` takes
+the resource ID as an argument and an ID-free JSON object. `custom-option
+create-batch --input FILE` accepts a JSON array of up to 50 options. The option
+list filter is applied locally after fetching all options. Delete commands ask
+for confirmation unless `--yes` is supplied.
+
 ## Activity categories
 
 Activity categories describe the sources included in the company inventory. Inspect

@@ -1491,3 +1491,20 @@ fn target_schema_needs_no_credentials_or_server() {
     assert_eq!(schema["resource"], "target-set");
     assert_eq!(schema["commands"]["create"]["mutates"], true);
 }
+
+#[test]
+fn tag_resource_schemas_work_offline() {
+    for resource in ["custom-field", "custom-option"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value =
+            serde_json::from_slice(&output).expect("schema output is JSON");
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}

@@ -50,6 +50,14 @@ const COMPANY_TEMPLATE_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema company-template",
     "Print the company-template command contract",
 )];
+const CUSTOM_FIELD_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema custom-field",
+    "Print the custom-field command contract",
+)];
+const CUSTOM_OPTION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema custom-option",
+    "Print the custom-option command contract",
+)];
 
 const REPORTING_PERIOD_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema reporting-period",
@@ -100,6 +108,12 @@ enum Command {
     /// Print the CLI schema for reusable session-level company templates.
     #[command(after_help = help::examples(COMPANY_TEMPLATE_EXAMPLES))]
     CompanyTemplate,
+    /// Print the CLI schema for custom fields.
+    #[command(after_help = help::examples(CUSTOM_FIELD_EXAMPLES))]
+    CustomField,
+    /// Print the CLI schema for custom options.
+    #[command(after_help = help::examples(CUSTOM_OPTION_EXAMPLES))]
+    CustomOption,
     /// Print the CLI schema for the singleton company benchmark.
     #[command(after_help = help::examples(BENCHMARK_EXAMPLES))]
     Benchmark,
@@ -139,6 +153,8 @@ impl Group {
             Command::ActivityGroup => super::activity_group::schema(),
             Command::Company => super::company::schema(),
             Command::CompanyTemplate => super::company_template::schema(),
+            Command::CustomField => super::custom_field::schema(),
+            Command::CustomOption => super::custom_option::schema(),
             Command::Benchmark => super::benchmark::schema(),
             Command::ReportingPeriod => super::reporting_period::schema(),
             Command::OrganizationalUnit => super::organizational_unit::schema(),
@@ -169,6 +185,14 @@ fn list_schema() -> Value {
             "name": "company-template",
             "cardinality": "collection",
             "commands": ["list"]
+        }, {
+            "name": "custom-field",
+            "cardinality": "collection",
+            "commands": ["list", "create", "replace", "delete"]
+        }, {
+            "name": "custom-option",
+            "cardinality": "collection",
+            "commands": ["list", "create", "create-batch", "replace", "delete"]
         }, {
             "name": "benchmark",
             "cardinality": "singleton",

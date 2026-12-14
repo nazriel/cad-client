@@ -91,24 +91,67 @@
       "contractSha256": "b8fe8ca63da85838000aa4b7944c3553262f97521b89eb7f24bd7d4c84503444"
     },
     "GET /api/tags/v1/fields": {
-      "status": "review",
-      "note": "Existing coverage document: List custom fields; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "CustomFields::list",
+      "cli": "custom-field list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "e12c237b9fdc4ca9493c89b3cb321afd3b911ddb518d7123a48b04c1387b0c6d"
     },
     "POST /api/tags/v1/fields": {
-      "status": "review",
-      "note": "Existing coverage document: Create custom field; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "CustomFields::create",
+      "cli": "custom-field create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "96338393349ca866413e807f6f8210853361571c9cbf42f6787995aff8b1e452"
+    },
+    "DELETE /api/tags/v1/fields/{field_id}": {
+      "status": "supported",
+      "sdk": "CustomFields::delete",
+      "cli": "custom-field delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "c8911241e620adde0b41ad41fcabc3f9cad79319ea1d81b7e18475235f2a3ceb"
+    },
+    "PUT /api/tags/v1/fields/{field_id}": {
+      "status": "supported",
+      "sdk": "CustomFields::replace",
+      "cli": "custom-field replace",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "901e1b25e29715dea934cb446897459819c1d999691bba679a7784605aa14f00"
     },
     "GET /api/tags/v1/options": {
-      "status": "review",
-      "note": "Existing coverage document: List custom options; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "CustomOptions::list",
+      "cli": "custom-option list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "86ec53cbac9644f5c254ba194d7818b8f53761b9b918ce70181581b38443d0c8"
     },
     "POST /api/tags/v1/options": {
-      "status": "review",
-      "note": "Existing coverage document: Create custom option; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "CustomOptions::create",
+      "cli": "custom-option create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "52a3c7ca6c1256d73806d8c569a83002281291cc45b2f156e501054175db0eee"
     },
     "POST /api/tags/v1/options/batch": {
-      "status": "review",
-      "note": "Existing coverage document: Batch-create custom options; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "CustomOptions::create_batch",
+      "cli": "custom-option create-batch",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "0871eb73d57340f83e4873c8064bd45e2f0f3d1f730410a89eca7490d16afbf6"
+    },
+    "DELETE /api/tags/v1/options/{option_id}": {
+      "status": "supported",
+      "sdk": "CustomOptions::delete",
+      "cli": "custom-option delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "f4ab80f0fda36149ad7632ae0c17dbba5062578792a2140d6fde078ff9e1e51c"
+    },
+    "PUT /api/tags/v1/options/{option_id}": {
+      "status": "supported",
+      "sdk": "CustomOptions::replace",
+      "cli": "custom-option replace",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "647026a8c2f0f3fef013ea65f2142455c85e0609d9bc0e67ff9ec1032bb8156a"
     },
     "POST /api/targets/v1/target-sets": {
       "status": "supported",
