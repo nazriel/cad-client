@@ -121,6 +121,15 @@ Use public rustdoc for every public `Result` method, including an `# Errors` sec
 
 ### 4. Add CLI commands
 
+Choose CLI groups by the distinct resources users work with, even when the API
+and SDK put those resources in one domain. For example, expose `status`,
+`status-group`, and `status-set`, or `target` and `target-set`, as separate
+groups with their own schemas, help, tests, and generated documentation. They
+may use the same SDK handle. Keep cross-resource workflows under the group that
+best describes their result (such as `status tree`) and map every operation
+they call in `openapi/coverage.json`. When splitting existing commands, update
+their mappings and all command references together.
+
 New or materially changed CLI groups use
 `crates/cad-client/src/cmds/<singular>/mod.rs`. Keep command-local and schema
 unit tests in a sibling `tests.rs`, declared with `#[cfg(test)] mod tests;`.

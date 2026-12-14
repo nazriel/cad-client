@@ -353,7 +353,11 @@ same in the terminal.
 | [`custom-field`](docs/cli/custom-field.md) | Manage custom fields |
 | [`custom-option`](docs/cli/custom-option.md) | Manage options belonging to custom fields |
 | [`report`](docs/cli/report.md) | Create and inspect generated reports |
-| [`status`](docs/cli/status.md) | List company statuses, status groups and status sets |
+| [`status`](docs/cli/status.md) | List company statuses and view their hierarchy |
+| [`status-group`](docs/cli/status-group.md) | List company status groups |
+| [`status-set`](docs/cli/status-set.md) | List company status sets |
+| [`target`](docs/cli/target.md) | Manage individual company targets |
+| [`target-set`](docs/cli/target-set.md) | Manage the company's target set |
 | [`schema`](docs/cli/schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](docs/cli/completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](docs/cli/man.md) | Print the manual page in roff format |
@@ -527,6 +531,38 @@ copy job; its input extends the create object with `duplicatedReportingPeriodId`
 and the required booleans `duplicateEntries`, `duplicateNotes`, and
 `duplicateAttachments`. Poll an existing job with `duplication-status <id>`.
 
+## Targets
+
+The company has one target set. Inspect its contract and read it or its targets:
+
+```console
+cad-cli schema target
+cad-cli schema target-set
+cad-cli --output json target-set read
+cad-cli --output json target list
+cad-cli --output json target-set year-range
+```
+
+Initialize the default set with `target-set create`; the server rejects creation
+when a set already exists. Update the set without supplying its server-owned ID,
+or update an individual target using its ID from `target list`:
+
+```console
+cad-cli --output json target-set update --input target-set.json
+cad-cli --output json target update 00000000-0000-0000-0000-000000000001 --input target.json
+```
+
+For example, `target.json` can contain:
+
+```json
+{"targetMetric":"PERCENT_REDUCTION_PER_YEAR","targetValue":3.0}
+```
+
+Use `cad-cli schema target-set` for the target-set input fields and enum values.
+The read, list, range, and target-set update workflows require exactly one existing set;
+they do not create one implicitly. JSON inputs can be read from stdin with
+`--input -`.
+
 ## Statuses
 
 List the selected company's statuses, status groups, or status sets:
@@ -535,9 +571,11 @@ List the selected company's statuses, status groups, or status sets:
 cad-cli status tree
 cad-cli --output json status tree
 cad-cli --output json status list
-cad-cli --output json status list-groups
-cad-cli --output json status list-sets
+cad-cli --output json status-group list
+cad-cli --output json status-set list
 cad-cli schema status
+cad-cli schema status-group
+cad-cli schema status-set
 ```
 
 These are read-only collections. `status tree` resolves sets, groups and statuses

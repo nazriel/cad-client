@@ -65,6 +65,23 @@ const STATUS_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema status",
     "Print the status command contract",
 )];
+const STATUS_GROUP_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema status-group",
+    "Print the status-group command contract",
+)];
+const STATUS_SET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema status-set",
+    "Print the status-set command contract",
+)];
+
+const TARGET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema target",
+    "Print the target command contract",
+)];
+const TARGET_SET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema target-set",
+    "Print the target-set command contract",
+)];
 
 #[derive(Debug, Subcommand)]
 enum Command {
@@ -89,9 +106,21 @@ enum Command {
     /// Print the CLI schema for company reporting periods.
     #[command(after_help = help::examples(REPORTING_PERIOD_EXAMPLES))]
     ReportingPeriod,
+    /// Print the CLI schema for company targets.
+    #[command(after_help = help::examples(TARGET_EXAMPLES))]
+    Target,
+    /// Print the CLI schema for the company target set.
+    #[command(after_help = help::examples(TARGET_SET_EXAMPLES))]
+    TargetSet,
     /// Print the CLI schema for company statuses.
     #[command(after_help = help::examples(STATUS_EXAMPLES))]
     Status,
+    /// Print the CLI schema for company status groups.
+    #[command(after_help = help::examples(STATUS_GROUP_EXAMPLES))]
+    StatusGroup,
+    /// Print the CLI schema for company status sets.
+    #[command(after_help = help::examples(STATUS_SET_EXAMPLES))]
+    StatusSet,
     /// Print the CLI schema for company organizational units.
     #[command(after_help = help::examples(ORGANIZATIONAL_UNIT_EXAMPLES))]
     OrganizationalUnit,
@@ -101,7 +130,11 @@ impl Group {
     pub(crate) fn run(self, terminal: &dyn Terminal) -> Result<(), CliError> {
         let document = match self.command {
             Command::List => list_schema(),
+            Command::Target => super::target::schema(),
+            Command::TargetSet => super::target_set::schema(),
             Command::Status => super::status::schema(),
+            Command::StatusGroup => super::status_group::schema(),
+            Command::StatusSet => super::status_set::schema(),
             Command::ActivityCategory => super::activity_category::schema(),
             Command::ActivityGroup => super::activity_group::schema(),
             Command::Company => super::company::schema(),
@@ -145,9 +178,25 @@ fn list_schema() -> Value {
             "cardinality": "collection",
             "commands": ["list", "get", "details", "create", "update", "delete", "duplicate", "duplication-status"]
         }, {
+            "name": "target",
+            "cardinality": "collection",
+            "commands": ["list", "update"]
+        }, {
+            "name": "target-set",
+            "cardinality": "singleton",
+            "commands": ["read", "create", "update", "year-range"]
+        }, {
             "name": "status",
             "cardinality": "collection",
-            "commands": ["tree", "list", "list-groups", "list-sets"]
+            "commands": ["tree", "list"]
+        }, {
+            "name": "status-group",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
+            "name": "status-set",
+            "cardinality": "collection",
+            "commands": ["list"]
         }, {
             "name": "organizational-unit",
             "cardinality": "collection",

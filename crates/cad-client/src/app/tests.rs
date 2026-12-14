@@ -2419,17 +2419,17 @@ async fn status_commands_list_the_three_company_collections() {
     let id = Uuid::from_u128(1);
     for (command, endpoint, item) in [
         (
-            "list",
+            "status",
             "/api/statuses/v1/statuses",
             serde_json::json!({"id":id,"name":"Complete","description":"Done","statusGroupId":id,"queryId":id,"isAchieved":true,"position":0}),
         ),
         (
-            "list-groups",
+            "status-group",
             "/api/statuses/v1/status-groups",
             serde_json::json!({"id":id,"name":"Group","statusSetId":null,"warnings":0,"position":1}),
         ),
         (
-            "list-sets",
+            "status-set",
             "/api/statuses/v1/status-sets",
             serde_json::json!({"id":id,"name":"Set","reportingPeriodId":null,"warnings":2,"position":0}),
         ),
@@ -2456,8 +2456,8 @@ async fn status_commands_list_the_three_company_collections() {
                 "--allow-insecure-http",
                 "--output",
                 "json",
-                "status",
                 command,
+                "list",
             ],
             &credentials(),
             &terminal,
@@ -2608,4 +2608,236 @@ async fn status_tree_returns_no_partial_result_if_one_request_fails() {
     .await;
     assert!(result.is_err());
     assert_eq!(terminal.stdout(), "");
+}
+
+fn target_set_fixture() -> serde_json::Value {
+    serde_json::json!({"id":Uuid::from_u128(71),"companySize":"SME","targetType":"CUSTOM","targetTerm":"NEAR_TERM","reportingPeriodId":null,"targetYear":2030,"position":0,"baseYear":2020,"baseYearTotalEmissions":100.0,"targetYearTotalEmissions":50.0,"reductionPercentage":50.0})
+}
+
+fn target_fixture() -> serde_json::Value {
+    serde_json::json!({"id":Uuid::from_u128(72),"targetMetric":"PERCENT_REDUCTION_PER_YEAR","targetValue":3.0,"name":"Scope 1","targetSetId":Uuid::from_u128(71),"baseYearTotalEmissions":100.0,"reductionPercentage":50.0,"targetYearTotalEmissions":50.0,"position":0})
+}
+
+#[tokio::test]
+async fn target_reads_and_create_use_current_routes() {
+    for (command, endpoint, payload, expected) in [
+        (
+            "read",
+            "/api/targets/v2/target-sets",
+            serde_json::json!([target_set_fixture()]),
+            target_set_fixture(),
+        ),
+        (
+            "create",
+            "/api/targets/v1/target-sets",
+            target_set_fixture(),
+            target_set_fixture(),
+        ),
+    ] {
+        let server = mock_server().await;
+        let method_name = if command == "create" { "POST" } else { "GET" };
+        Mock::given(method(method_name))
+            .and(path(endpoint))
+            .respond_with(
+                ResponseTemplate::new(if command == "create" { 201 } else { 200 })
+                    .set_body_json(payload),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "target-set",
+                command,
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            expected
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{method_name} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn target_list_and_year_range_resolve_the_singleton_set() {
+    for (command, suffix, payload) in [
+        ("list", "targets", serde_json::json!([target_fixture()])),
+        (
+            "year-range",
+            "target-year-range",
+            serde_json::json!({"minYear":2025,"maxYear":2050}),
+        ),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method("GET"))
+            .and(path("/api/targets/v2/target-sets"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(serde_json::json!([target_set_fixture()])),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        let endpoint = format!(
+            "/api/targets/v1/target-sets/{}/{suffix}",
+            Uuid::from_u128(71)
+        );
+        Mock::given(method("GET"))
+            .and(path(&endpoint))
+            .respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                if command == "list" {
+                    "target"
+                } else {
+                    "target-set"
+                },
+                command,
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                "GET /api/targets/v2/target-sets".into(),
+                format!("GET {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn target_updates_put_ids_in_url_and_body() {
+    for is_set in [true, false] {
+        let server = mock_server().await;
+        let id = Uuid::from_u128(if is_set { 71 } else { 72 });
+        if is_set {
+            Mock::given(method("GET"))
+                .and(path("/api/targets/v2/target-sets"))
+                .respond_with(
+                    ResponseTemplate::new(200)
+                        .set_body_json(serde_json::json!([target_set_fixture()])),
+                )
+                .expect(1)
+                .mount(&server)
+                .await;
+        }
+        let endpoint = if is_set {
+            format!("/api/targets/v1/target-sets/{id}")
+        } else {
+            format!("/api/targets/v1/target/{id}")
+        };
+        let input = if is_set {
+            serde_json::json!({"companySize":"SME","targetType":"CUSTOM","targetTerm":"NEAR_TERM","reportingPeriodId":null,"targetYear":2030,"position":0})
+        } else {
+            serde_json::json!({"targetMetric":"PERCENT_REDUCTION_PER_YEAR","targetValue":3.0})
+        };
+        let mut wire = input.clone();
+        wire["id"] = serde_json::json!(id);
+        Mock::given(method("PUT"))
+            .and(path(&endpoint))
+            .and(body_json(wire))
+            .respond_with(ResponseTemplate::new(200).set_body_json(if is_set {
+                target_set_fixture()
+            } else {
+                target_fixture()
+            }))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("input.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let id_text = id.to_string();
+        let server_uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &server_uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            if is_set { "target-set" } else { "target" },
+            "update",
+        ];
+        if !is_set {
+            args.push(&id_text);
+        }
+        args.extend(["--input", file.to_str().unwrap()]);
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap()["id"],
+            id_text
+        );
+    }
+}
+
+#[tokio::test]
+async fn target_set_read_rejects_empty_or_ambiguous_collections() {
+    for payload in [
+        serde_json::json!([]),
+        serde_json::json!([target_set_fixture(), target_set_fixture()]),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method("GET"))
+            .and(path("/api/targets/v2/target-sets"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(payload))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        let result = run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "target-set",
+                "read",
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await;
+        assert!(result.is_err());
+        assert_eq!(terminal.stdout(), "");
+    }
 }

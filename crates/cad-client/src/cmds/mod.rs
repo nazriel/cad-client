@@ -15,6 +15,10 @@ pub mod report;
 pub mod reporting_period;
 pub mod schema;
 pub mod status;
+pub mod status_group;
+pub mod status_set;
+pub mod target;
+pub mod target_set;
 pub mod update;
 pub mod r#use;
 
@@ -96,8 +100,16 @@ pub enum Command {
     CustomOption(custom_option::Group),
     /// Create and inspect generated reports.
     Report(report::Group),
-    /// List company statuses, status groups and status sets.
+    /// List company statuses and view their hierarchy.
     Status(status::Group),
+    /// List company status groups.
+    StatusGroup(status_group::Group),
+    /// List company status sets.
+    StatusSet(status_set::Group),
+    /// Manage individual company targets.
+    Target(target::Group),
+    /// Manage the company's target set.
+    TargetSet(target_set::Group),
     /// Print a machine-readable schema for a CLI resource.
     Schema(schema::Group),
     /// Print a shell completion script that also completes IDs from the platform.
@@ -157,6 +169,10 @@ impl Command {
             Self::CustomOption(group) => Invocation::Online(OnlineCommand::CustomOption(group)),
             Self::Report(group) => Invocation::Online(OnlineCommand::Report(group)),
             Self::Status(group) => Invocation::Online(OnlineCommand::Status(group)),
+            Self::StatusGroup(group) => Invocation::Online(OnlineCommand::StatusGroup(group)),
+            Self::StatusSet(group) => Invocation::Online(OnlineCommand::StatusSet(group)),
+            Self::Target(group) => Invocation::Online(OnlineCommand::Target(group)),
+            Self::TargetSet(group) => Invocation::Online(OnlineCommand::TargetSet(group)),
             Self::Schema(group) => Invocation::Offline(OfflineCommand::Schema(group)),
             Self::Completions(args) => Invocation::Offline(OfflineCommand::Completions(args)),
             Self::Man => Invocation::Offline(OfflineCommand::Man),
@@ -239,6 +255,10 @@ pub(crate) enum OnlineCommand {
     CustomOption(custom_option::Group),
     Report(report::Group),
     Status(status::Group),
+    StatusGroup(status_group::Group),
+    StatusSet(status_set::Group),
+    Target(target::Group),
+    TargetSet(target_set::Group),
 }
 
 impl OnlineCommand {
@@ -284,6 +304,10 @@ impl OnlineCommand {
             Self::CustomOption(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Report(group) => group.run(context, &platform.scoped()?).await,
             Self::Status(group) => group.run(platform.scoped()?.client()).await,
+            Self::StatusGroup(group) => group.run(platform.scoped()?.client()).await,
+            Self::StatusSet(group) => group.run(platform.scoped()?.client()).await,
+            Self::Target(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::TargetSet(group) => group.run(context, platform.scoped()?.client()).await,
         }
     }
 }

@@ -72,6 +72,9 @@ Path Item methods. The inventory recognizes it explicitly; its request details
 must be verified before implementation.
 
 `openapi/coverage.json` maps normalized `METHOD /api/path` keys to entries:
+Keep entries sorted by URL, then method. For supported entries, list fields in
+the order `status`, `sdk`, `cli`, `syncedVersion`, `contractSha256`; review and
+blocked entries use `status` followed by `note`. A test checks this layout.
 
 - `supported`: include non-empty `sdk` and `cli` descriptions identifying the
   implementation; verify request/model and CLI behavior with tests. After

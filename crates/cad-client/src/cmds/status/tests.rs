@@ -3,10 +3,8 @@ use super::schema;
 #[test]
 fn schema_describes_each_read_only_collection() {
     let schema = schema();
-    for name in ["list", "list-groups", "list-sets"] {
-        assert_eq!(schema["commands"][name]["mutates"], false);
-        assert_eq!(schema["commands"][name]["output"]["type"], "array");
-    }
+    assert_eq!(schema["commands"]["list"]["mutates"], false);
+    assert_eq!(schema["commands"]["list"]["output"]["type"], "array");
     assert!(schema["$defs"]["Status"]["properties"]["statusGroupId"].is_object());
 }
 

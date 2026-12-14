@@ -19,6 +19,7 @@ pub mod organizational_units;
 pub mod reporting_periods;
 pub mod reports;
 pub mod statuses;
+pub mod targets;
 pub mod user_roles;
 pub mod users;
 

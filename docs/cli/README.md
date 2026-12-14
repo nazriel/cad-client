@@ -23,7 +23,11 @@ cad-cli [OPTIONS] <COMMAND>
 | [`custom-field`](custom-field.md) | Manage custom fields |
 | [`custom-option`](custom-option.md) | Manage options belonging to custom fields |
 | [`report`](report.md) | Create and inspect generated reports |
-| [`status`](status.md) | List company statuses, status groups and status sets |
+| [`status`](status.md) | List company statuses and view their hierarchy |
+| [`status-group`](status-group.md) | List company status groups |
+| [`status-set`](status-set.md) | List company status sets |
+| [`target`](target.md) | Manage individual company targets |
+| [`target-set`](target-set.md) | Manage the company's target set |
 | [`schema`](schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](man.md) | Print the manual page in roff format |

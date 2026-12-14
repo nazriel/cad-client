@@ -94,3 +94,5 @@ identifier!(
 identifier!(StatusId, "A status identifier.");
 identifier!(StatusGroupId, "A status-group identifier.");
 identifier!(StatusSetId, "A status-set identifier.");
+identifier!(TargetId, "A target identifier.");
+identifier!(TargetSetId, "A target-set identifier.");

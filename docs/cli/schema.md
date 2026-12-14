@@ -17,7 +17,11 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`company-template`](#cad-cli-schema-company-template) | Print the CLI schema for reusable session-level company templates |
 | [`benchmark`](#cad-cli-schema-benchmark) | Print the CLI schema for the singleton company benchmark |
 | [`reporting-period`](#cad-cli-schema-reporting-period) | Print the CLI schema for company reporting periods |
+| [`target`](#cad-cli-schema-target) | Print the CLI schema for company targets |
+| [`target-set`](#cad-cli-schema-target-set) | Print the CLI schema for the company target set |
 | [`status`](#cad-cli-schema-status) | Print the CLI schema for company statuses |
+| [`status-group`](#cad-cli-schema-status-group) | Print the CLI schema for company status groups |
+| [`status-set`](#cad-cli-schema-status-set) | Print the CLI schema for company status sets |
 | [`organizational-unit`](#cad-cli-schema-organizational-unit) | Print the CLI schema for company organizational units |
 
 Every command also accepts the [global options](README.md#global-options).
@@ -134,6 +138,38 @@ Print the reporting-period command contract:
 cad-cli schema reporting-period
 ```
 
+## cad-cli schema target
+
+Print the CLI schema for company targets.
+
+```console
+cad-cli schema target [OPTIONS]
+```
+
+### Examples
+
+Print the target command contract:
+
+```console
+cad-cli schema target
+```
+
+## cad-cli schema target-set
+
+Print the CLI schema for the company target set.
+
+```console
+cad-cli schema target-set [OPTIONS]
+```
+
+### Examples
+
+Print the target-set command contract:
+
+```console
+cad-cli schema target-set
+```
+
 ## cad-cli schema status
 
 Print the CLI schema for company statuses.
@@ -148,6 +184,38 @@ Print the status command contract:
 
 ```console
 cad-cli schema status
+```
+
+## cad-cli schema status-group
+
+Print the CLI schema for company status groups.
+
+```console
+cad-cli schema status-group [OPTIONS]
+```
+
+### Examples
+
+Print the status-group command contract:
+
+```console
+cad-cli schema status-group
+```
+
+## cad-cli schema status-set
+
+Print the CLI schema for company status sets.
+
+```console
+cad-cli schema status-set [OPTIONS]
+```
+
+### Examples
+
+Print the status-set command contract:
+
+```console
+cad-cli schema status-set
 ```
 
 ## cad-cli schema organizational-unit
