@@ -15,6 +15,7 @@ pub mod inventory_lines;
 pub mod organizational_units;
 pub mod reporting_periods;
 pub mod reports;
+pub mod simulations;
 pub mod statuses;
 pub mod tags;
 pub mod targets;

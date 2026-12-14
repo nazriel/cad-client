@@ -218,6 +218,188 @@
       "status": "review",
       "note": "Existing coverage document: Create report; verify SDK and CLI mapping against the pinned contract."
     },
+    "GET /api/simulations/v1/actions": {
+      "status": "supported",
+      "sdk": "SimulationActions::list",
+      "cli": "simulation-action list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "6778707ef7a57eac2b614aabb1f68ed8f5e8bde37cc39bd1d7972f409e7c4d1b"
+    },
+    "POST /api/simulations/v1/actions": {
+      "status": "supported",
+      "sdk": "SimulationActions::create",
+      "cli": "simulation-action create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "bd68e640e4478fd77b29ab5efdb2da50868b7eed8bdab97dffc0ac7c585140ed"
+    },
+    "GET /api/simulations/v1/actions/templates": {
+      "status": "supported",
+      "sdk": "SimulationActions::templates",
+      "cli": "simulation-action templates",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "af5d610a69c08467edb5d9c9219f71a3d65ea7639d73280747a71f265ed3862b"
+    },
+    "DELETE /api/simulations/v1/actions/{action_id}": {
+      "status": "supported",
+      "sdk": "SimulationActions::delete",
+      "cli": "simulation-action delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "fd6c3e9809393d8fec554c23661595688789c5be90e436a60a5cf32ba0191638"
+    },
+    "GET /api/simulations/v1/actions/{action_id}": {
+      "status": "supported",
+      "sdk": "SimulationActions::get",
+      "cli": "simulation-action get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "48330e3c3aac0162417f2bea4e36268265c40c6ad83c0d7da73952842079a136"
+    },
+    "PUT /api/simulations/v1/actions/{action_id}": {
+      "status": "supported",
+      "sdk": "SimulationActions::update",
+      "cli": "simulation-action update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "25bcab602d1d565d3ddcca0710705b4016f108148f408210553b55fdd0c7bafa"
+    },
+    "PATCH /api/simulations/v1/actions/{action_id}/status": {
+      "status": "supported",
+      "sdk": "SimulationActions::set_status",
+      "cli": "simulation-action set-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d6f39a0e7aeb3095787bfc95447138c914c70e46002d3a6a5d58957b8a03046c"
+    },
+    "GET /api/simulations/v1/groups": {
+      "status": "supported",
+      "sdk": "SimulationGroups::list",
+      "cli": "simulation-group list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "15a74f8b775ee8afaf0135a0153a6307532df1cca2a4b06ff28e8957cf1cadd1"
+    },
+    "POST /api/simulations/v1/groups": {
+      "status": "supported",
+      "sdk": "SimulationGroups::create",
+      "cli": "simulation-group create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "a8d4aef89f6110b65875b9f56aa911850ae0b236327050f9ed5b246de74aa7c2"
+    },
+    "DELETE /api/simulations/v1/groups/{group_id}": {
+      "status": "supported",
+      "sdk": "SimulationGroups::delete",
+      "cli": "simulation-group delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "86ae692982929caaf407c0244191609842c04dda0624d9aee2a6a6d9607e4035"
+    },
+    "GET /api/simulations/v1/groups/{group_id}": {
+      "status": "supported",
+      "sdk": "SimulationGroups::get",
+      "cli": "simulation-group get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "0cb1d71e80b58691dd76840058e649d07b7859ece4a9f4a7bed817751a4c31aa"
+    },
+    "PUT /api/simulations/v1/groups/{group_id}": {
+      "status": "supported",
+      "sdk": "SimulationGroups::update",
+      "cli": "simulation-group update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "844e50b39b1be873bb5f09b246866a5b050e62ebf718d8b0eed8e4da024649c8"
+    },
+    "PATCH /api/simulations/v1/groups/{group_id}/status": {
+      "status": "supported",
+      "sdk": "SimulationGroups::set_status",
+      "cli": "simulation-group set-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "683f73b0ad750dca3f2fb7cc735e1a847eb9912216af1f8a4a512a628fe1ff10"
+    },
+    "GET /api/simulations/v1/manipulations": {
+      "status": "supported",
+      "sdk": "SimulationManipulations::list",
+      "cli": "simulation-manipulation list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "67b15715a0f7e6ad71a40ef147fcfd917371f80c482b919d51de520d783c5813"
+    },
+    "POST /api/simulations/v1/manipulations": {
+      "status": "supported",
+      "sdk": "SimulationManipulations::create",
+      "cli": "simulation-manipulation create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "12af7eda029ceb5da03d78d5ca6f255df99f6582b6a6cfb76a2b02c1704b5248"
+    },
+    "DELETE /api/simulations/v1/manipulations/{manipulation_id}": {
+      "status": "supported",
+      "sdk": "SimulationManipulations::delete",
+      "cli": "simulation-manipulation delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "826f536acddcaf15e2423ee8180d2e357c78e4983405336b79b5dedd4cdf2c0b"
+    },
+    "GET /api/simulations/v1/manipulations/{manipulation_id}": {
+      "status": "supported",
+      "sdk": "SimulationManipulations::get",
+      "cli": "simulation-manipulation get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d11adfc5431a34c50e3460160141b4379ee79f6252686e74c6c32a7d184950e9"
+    },
+    "PUT /api/simulations/v1/manipulations/{manipulation_id}": {
+      "status": "supported",
+      "sdk": "SimulationManipulations::update",
+      "cli": "simulation-manipulation update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "fe3323e5fe4fb8b2843b291a4d938b207ca395a2d19ca581897edf01becc74ab"
+    },
+    "PATCH /api/simulations/v1/manipulations/{manipulation_id}/status": {
+      "status": "supported",
+      "sdk": "SimulationManipulations::set_status",
+      "cli": "simulation-manipulation set-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "80105c4d3f86180720aead8f12efafb61e9c74e083ff80ca9936e6a7801a3e0d"
+    },
+    "GET /api/simulations/v1/simulations": {
+      "status": "supported",
+      "sdk": "Simulations::list",
+      "cli": "simulation list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "fc3fba649749e1b7aa1e99b1bc2beba6d2240e6fe919e6be1ea300038b634c56"
+    },
+    "DELETE /api/simulations/v1/simulations/{simulation_id}": {
+      "status": "supported",
+      "sdk": "Simulations::delete",
+      "cli": "simulation delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "e2f02e5413389e9d6474d287800547168857d6786ee38f1f21c6e6884bd009b1"
+    },
+    "GET /api/simulations/v1/simulations/{simulation_id}": {
+      "status": "supported",
+      "sdk": "Simulations::get",
+      "cli": "simulation get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "4c2ebd09c771d328a7474224a311f6203fbb696d4fa0d7702a8542615b56b480"
+    },
+    "PUT /api/simulations/v1/simulations/{simulation_id}": {
+      "status": "supported",
+      "sdk": "Simulations::update",
+      "cli": "simulation update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "6c1d0df9f8e77408ea2b919556bfbd1298c4e19f0bfca503120f5c45a9c96816"
+    },
+    "PUT /api/simulations/v1/simulations/{simulation_id}/calculate": {
+      "status": "supported",
+      "sdk": "Simulations::calculate",
+      "cli": "simulation calculate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "984ea5fbc8fec98eb5870ff1e9ba9beab9213ea6dc312f8b248f4f528f0f7215"
+    },
+    "GET /api/simulations/v1/simulations/{simulation_id}/results": {
+      "status": "supported",
+      "sdk": "Simulations::results",
+      "cli": "simulation results",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "3ee92223b638306a19969122f28d0a000e8de8d70a748688ddffdbe9929dba07"
+    },
+    "GET /api/simulations/v1/simulations/{simulation_id}/status": {
+      "status": "supported",
+      "sdk": "Simulations::status",
+      "cli": "simulation status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "52772f7102a7c79d05812c8bbc5a751304a3fc94992cd155c965ac97932d0f0c"
+    },
     "GET /api/statuses/v1/status-groups": {
       "status": "supported",
       "sdk": "Statuses::list_groups",

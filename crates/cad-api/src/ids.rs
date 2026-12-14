@@ -99,3 +99,11 @@ identifier!(TargetSetId, "A target-set identifier.");
 identifier!(UnitId, "A measurement-unit identifier.");
 identifier!(UnitClassId, "A unit-class identifier.");
 identifier!(UncertaintyId, "An uncertainty identifier.");
+identifier!(SimulationId, "A simulation identifier.");
+identifier!(SimulationActionId, "A simulation action identifier.");
+identifier!(SimulationGroupId, "A simulation group identifier.");
+identifier!(
+    SimulationManipulationId,
+    "A simulation manipulation identifier."
+);
+identifier!(SimulationResultId, "A simulation result identifier.");

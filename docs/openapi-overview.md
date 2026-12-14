@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.3** contract: **51 of 324**
+This snapshot summarizes the pinned **v2026.11.3** contract: **77 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(15.7%). Counts are operations (HTTP method and path), not distinct paths.
+(23.8%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -85,10 +85,10 @@ current operation-level status and drift.
 | `/api/selections/` | selections | 6 | 0/6 (0.0%) | — |
 | `/api/settings/` | system-themes | 2 | 0/2 (0.0%) | — |
 | `/api/settings/` | theme | 1 | 0/1 (0.0%) | — |
-| `/api/simulations/` | actions | 7 | 0/7 (0.0%) | — |
-| `/api/simulations/` | groups | 6 | 0/6 (0.0%) | — |
-| `/api/simulations/` | manipulations | 6 | 0/6 (0.0%) | — |
-| `/api/simulations/` | simulations | 7 | 0/7 (0.0%) | — |
+| `/api/simulations/` | actions | 7 | 7/7 (100.0%) | v2026.11.3 |
+| `/api/simulations/` | groups | 6 | 6/6 (100.0%) | v2026.11.3 |
+| `/api/simulations/` | manipulations | 6 | 6/6 (100.0%) | v2026.11.3 |
+| `/api/simulations/` | simulations | 7 | 7/7 (100.0%) | v2026.11.3 |
 | `/api/snapshots/` | (parameterized paths) | 11 | 0/11 (0.0%) | — |
 | `/api/snapshots/` | snapshots | 1 | 0/1 (0.0%) | — |
 | `/api/statuses/` | status-groups | 1 | 1/1 (100.0%) | v2026.11.3 |

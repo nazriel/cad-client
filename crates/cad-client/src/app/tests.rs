@@ -3496,3 +3496,313 @@ async fn organizational_unit_commands_follow_the_wire_contract() {
         );
     }
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the simulation endpoints and result paging.
+async fn simulation_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(101);
+    let id_text = id.to_string();
+    let simulation = serde_json::json!({"id":id,"description":"Plan","reportingPeriodId":id,"startYear":2025,"endYear":2030,"position":0});
+    let input = serde_json::json!({"description":"Plan","reportingPeriodId":id,"startYear":2025,"endYear":2030,"position":0});
+    let status = serde_json::json!({"msg":"running","taskId":"task-1","taskStatus":"STARTED"});
+    let results = serde_json::json!({"total":1,"items":[{"id":id,"simulationId":id,"actionId":null,"activityCategoryId":id,"activityGroupId":id,"organizationUnitId":null,"year":2030,"valueCo2eq":42.0}],"page":2,"limit":100});
+    let root = "/api/simulations/v1/simulations";
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            root.to_owned(),
+            None,
+            serde_json::json!([simulation.clone()]),
+        ),
+        (
+            "get",
+            "GET",
+            format!("{root}/{id}"),
+            None,
+            simulation.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{root}/{id}"),
+            Some(simulation.clone()),
+            simulation.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{root}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        ("status", "GET", format!("{root}/{id}/status"), None, status),
+        (
+            "results",
+            "GET",
+            format!("{root}/{id}/results"),
+            None,
+            results,
+        ),
+        (
+            "calculate",
+            "PUT",
+            format!("{root}/{id}/calculate"),
+            None,
+            serde_json::json!({"message":"queued"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if command == "results" {
+            mock = mock
+                .and(wiremock::matchers::query_param("page", "2"))
+                .and(wiremock::matchers::query_param("limit", "100"));
+        }
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("simulation.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "simulation",
+            command,
+        ];
+        if command != "list" {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if command == "results" {
+            args.extend(["--page", "2", "--limit", "100"]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Verifies the related simulation-resource routes together.
+async fn simulation_resources_follow_the_wire_contract() {
+    let id = Uuid::from_u128(102);
+    let id_text = id.to_string();
+    let group = serde_json::json!({"id":id,"simulationId":id,"description":"Group","position":0});
+    let action = serde_json::json!({"id":id,"groupId":id,"description":"Action","isActive":true,"startYear":2025,"endYear":2030,"organizationUnitId":id,"activityCategoryId":null,"position":0});
+    let manipulation = serde_json::json!({"id":id,"description":"Change","actionId":id,"startYear":2025,"endYear":2030,"value":1.5,"manipulationType":"ABSOLUTE_CHANGE_PER_YEAR","organizationUnitId":id,"activityCategoryId":null,"position":0});
+    for (group_name, resource, item) in [
+        ("simulation-group", "groups", group.clone()),
+        ("simulation-action", "actions", action.clone()),
+        (
+            "simulation-manipulation",
+            "manipulations",
+            manipulation.clone(),
+        ),
+    ] {
+        let mut input = item.clone();
+        input.as_object_mut().unwrap().remove("id");
+        for command in ["list", "get", "create", "update", "delete", "set-status"] {
+            let server = mock_server().await;
+            let root = format!("/api/simulations/v1/{resource}");
+            let endpoint = match command {
+                "list" | "create" => root.clone(),
+                "set-status" => format!("{root}/{id}/status"),
+                _ => format!("{root}/{id}"),
+            };
+            let http_method = match command {
+                "list" | "get" => "GET",
+                "create" => "POST",
+                "update" => "PUT",
+                "delete" => "DELETE",
+                _ => "PATCH",
+            };
+            let status_result = match group_name {
+                "simulation-group" => {
+                    serde_json::json!({"group":group,"actions":[action],"manipulations":[manipulation]})
+                }
+                "simulation-action" => {
+                    serde_json::json!({"action":action,"manipulations":[manipulation]})
+                }
+                _ => manipulation.clone(),
+            };
+            let payload = match command {
+                "list" => serde_json::json!([item]),
+                "delete" => serde_json::json!({"id":id,"msg":"deleted"}),
+                "set-status" => status_result,
+                _ => item.clone(),
+            };
+            let expected_body = match command {
+                "create" => Some(input.clone()),
+                "update" => Some(item.clone()),
+                "set-status" => Some(serde_json::json!({"status":"ACTIVE"})),
+                _ => None,
+            };
+            let mut mock = Mock::given(method(http_method)).and(path(&endpoint)).and(
+                wiremock::matchers::header("x-cad-company-id", COMPANY_ID.to_string()),
+            );
+            if command == "list" {
+                mock = mock.and(wiremock::matchers::query_param(
+                    "simulationId_equals",
+                    id_text.as_str(),
+                ));
+                if group_name != "simulation-group" {
+                    mock = mock.and(wiremock::matchers::query_param(
+                        "groupId_equals",
+                        id_text.as_str(),
+                    ));
+                }
+                if group_name == "simulation-manipulation" {
+                    mock = mock.and(wiremock::matchers::query_param(
+                        "actionId_equals",
+                        id_text.as_str(),
+                    ));
+                }
+            }
+            if let Some(body) = expected_body {
+                mock = mock.and(body_json(body));
+            }
+            mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+                .expect(1)
+                .mount(&server)
+                .await;
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("input.json");
+            std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+            let uri = server.uri();
+            let mut args = vec![
+                "cad-cli",
+                "--server-url",
+                &uri,
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "--yes",
+                group_name,
+                command,
+            ];
+            if !["list", "create"].contains(&command) {
+                args.push(&id_text);
+            }
+            if ["create", "update"].contains(&command) {
+                args.extend(["--input", file.to_str().unwrap()]);
+            }
+            if command == "list" {
+                args.extend(["--simulation-id", &id_text]);
+                if group_name != "simulation-group" {
+                    args.extend(["--group-id", &id_text]);
+                }
+                if group_name == "simulation-manipulation" {
+                    args.extend(["--action-id", &id_text]);
+                }
+            }
+            if command == "set-status" {
+                args.push("active");
+            }
+            let terminal = FakeTerminal::default();
+            run_cli(&args, &credentials(), &terminal).await.unwrap();
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+                payload,
+                "{group_name} {command}"
+            );
+            assert_eq!(
+                request_paths(&server).await,
+                [
+                    format!("GET {IDENTITY_PATH}"),
+                    format!("{http_method} {endpoint}")
+                ]
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn simulation_action_templates_return_typed_template_collections() {
+    let server = mock_server().await;
+    let endpoint = "/api/simulations/v1/actions/templates";
+    let payload = serde_json::json!({"actions":[],"manipulations":[]});
+    Mock::given(method("GET"))
+        .and(path(endpoint))
+        .respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "simulation-action",
+            "templates",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+        payload
+    );
+}
+
+#[tokio::test]
+async fn simulation_deleted_status_requires_confirmation() {
+    let server = mock_server().await;
+    let terminal = FakeTerminal::default();
+    let result = run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "simulation-action",
+            "set-status",
+            &Uuid::nil().to_string(),
+            "deleted",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await;
+    assert!(matches!(result, Err(CliError::Input(_))));
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}")]
+    );
+}

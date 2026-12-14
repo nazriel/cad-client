@@ -26,6 +26,10 @@ cad-cli [OPTIONS] <COMMAND>
 | [`custom-option`](custom-option.md) | Manage options belonging to custom fields |
 | [`report`](report.md) | Create and inspect generated reports |
 | [`status`](status.md) | List company statuses and view their hierarchy |
+| [`simulation`](simulation.md) | Manage simulations and inspect their results |
+| [`simulation-action`](simulation-action.md) | Manage simulation actions and templates |
+| [`simulation-group`](simulation-group.md) | Manage simulation groups |
+| [`simulation-manipulation`](simulation-manipulation.md) | Manage simulation manipulations |
 | [`status-group`](status-group.md) | List company status groups |
 | [`status-set`](status-set.md) | List company status sets |
 | [`target`](target.md) | Manage individual company targets |

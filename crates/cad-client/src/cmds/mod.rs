@@ -14,6 +14,10 @@ pub mod organizational_unit;
 pub mod report;
 pub mod reporting_period;
 pub mod schema;
+pub mod simulation;
+pub mod simulation_action;
+pub mod simulation_group;
+pub mod simulation_manipulation;
 pub mod status;
 pub mod status_group;
 pub mod status_set;
@@ -105,6 +109,14 @@ pub enum Command {
     Report(report::Group),
     /// List company statuses and view their hierarchy.
     Status(status::Group),
+    /// Manage simulations and inspect their results.
+    Simulation(simulation::Group),
+    /// Manage simulation actions and templates.
+    SimulationAction(simulation_action::Group),
+    /// Manage simulation groups.
+    SimulationGroup(simulation_group::Group),
+    /// Manage simulation manipulations.
+    SimulationManipulation(simulation_manipulation::Group),
     /// List company status groups.
     StatusGroup(status_group::Group),
     /// List company status sets.
@@ -178,6 +190,16 @@ impl Command {
             Self::CustomOption(group) => Invocation::Online(OnlineCommand::CustomOption(group)),
             Self::Report(group) => Invocation::Online(OnlineCommand::Report(group)),
             Self::Status(group) => Invocation::Online(OnlineCommand::Status(group)),
+            Self::Simulation(group) => Invocation::Online(OnlineCommand::Simulation(group)),
+            Self::SimulationAction(group) => {
+                Invocation::Online(OnlineCommand::SimulationAction(group))
+            }
+            Self::SimulationGroup(group) => {
+                Invocation::Online(OnlineCommand::SimulationGroup(group))
+            }
+            Self::SimulationManipulation(group) => {
+                Invocation::Online(OnlineCommand::SimulationManipulation(group))
+            }
             Self::StatusGroup(group) => Invocation::Online(OnlineCommand::StatusGroup(group)),
             Self::StatusSet(group) => Invocation::Online(OnlineCommand::StatusSet(group)),
             Self::Target(group) => Invocation::Online(OnlineCommand::Target(group)),
@@ -267,6 +289,10 @@ pub(crate) enum OnlineCommand {
     CustomOption(custom_option::Group),
     Report(report::Group),
     Status(status::Group),
+    Simulation(simulation::Group),
+    SimulationAction(simulation_action::Group),
+    SimulationGroup(simulation_group::Group),
+    SimulationManipulation(simulation_manipulation::Group),
     StatusGroup(status_group::Group),
     StatusSet(status_set::Group),
     Target(target::Group),
@@ -319,6 +345,12 @@ impl OnlineCommand {
             Self::CustomOption(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Report(group) => group.run(context, &platform.scoped()?).await,
             Self::Status(group) => group.run(platform.scoped()?.client()).await,
+            Self::Simulation(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::SimulationAction(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::SimulationGroup(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::SimulationManipulation(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
             Self::StatusGroup(group) => group.run(platform.scoped()?.client()).await,
             Self::StatusSet(group) => group.run(platform.scoped()?.client()).await,
             Self::Target(group) => group.run(context, platform.scoped()?.client()).await,

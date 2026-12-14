@@ -1525,3 +1525,37 @@ fn unit_and_uncertainty_schemas_work_offline() {
         assert_eq!(schema["commands"]["list"]["mutates"], false);
     }
 }
+
+#[test]
+fn simulation_schema_works_offline() {
+    let output = cad_cli()
+        .args(["schema", "simulation"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(schema["resource"], "simulation");
+    assert_eq!(schema["commands"]["results"]["options"][1]["maximum"], 1000);
+}
+
+#[test]
+fn simulation_resource_schemas_work_offline() {
+    for resource in [
+        "simulation-group",
+        "simulation-action",
+        "simulation-manipulation",
+    ] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["set-status"]["mutates"], true);
+    }
+}

@@ -73,6 +73,22 @@ const STATUS_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema status",
     "Print the status command contract",
 )];
+const SIMULATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation",
+    "Print the simulation command contract",
+)];
+const SIM_ACTION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation-action",
+    "Print the simulation-action command contract",
+)];
+const SIM_GROUP_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation-group",
+    "Print the simulation-group command contract",
+)];
+const SIM_MANIPULATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation-manipulation",
+    "Print the simulation-manipulation command contract",
+)];
 const STATUS_GROUP_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema status-group",
     "Print the status-group command contract",
@@ -150,6 +166,18 @@ enum Command {
     /// Print the CLI schema for company statuses.
     #[command(after_help = help::examples(STATUS_EXAMPLES))]
     Status,
+    /// Print the CLI schema for simulations.
+    #[command(after_help = help::examples(SIMULATION_EXAMPLES))]
+    Simulation,
+    /// Print the CLI schema for simulation actions.
+    #[command(after_help=help::examples(SIM_ACTION_EXAMPLES))]
+    SimulationAction,
+    /// Print the CLI schema for simulation groups.
+    #[command(after_help=help::examples(SIM_GROUP_EXAMPLES))]
+    SimulationGroup,
+    /// Print the CLI schema for simulation manipulations.
+    #[command(after_help=help::examples(SIM_MANIPULATION_EXAMPLES))]
+    SimulationManipulation,
     /// Print the CLI schema for company status groups.
     #[command(after_help = help::examples(STATUS_GROUP_EXAMPLES))]
     StatusGroup,
@@ -171,6 +199,10 @@ impl Group {
             Command::UnitClass => super::unit_class::schema(),
             Command::Uncertainty => super::uncertainty::schema(),
             Command::Status => super::status::schema(),
+            Command::Simulation => super::simulation::schema(),
+            Command::SimulationAction => super::simulation_action::schema(),
+            Command::SimulationGroup => super::simulation_group::schema(),
+            Command::SimulationManipulation => super::simulation_manipulation::schema(),
             Command::StatusGroup => super::status_group::schema(),
             Command::StatusSet => super::status_set::schema(),
             Command::ActivityCategory => super::activity_category::schema(),
@@ -249,6 +281,19 @@ fn list_schema() -> Value {
             "name": "status",
             "cardinality": "collection",
             "commands": ["tree", "list"]
+        }, {
+            "name": "simulation",
+            "cardinality": "collection",
+            "commands": ["list", "get", "update", "delete", "status", "results", "calculate"]
+        }, {
+            "name": "simulation-action", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "set-status", "templates"]
+        }, {
+            "name": "simulation-group", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "set-status"]
+        }, {
+            "name": "simulation-manipulation", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "set-status"]
         }, {
             "name": "status-group",
             "cardinality": "collection",

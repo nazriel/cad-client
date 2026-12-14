@@ -25,6 +25,10 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
 | [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
 | [`status`](#cad-cli-schema-status) | Print the CLI schema for company statuses |
+| [`simulation`](#cad-cli-schema-simulation) | Print the CLI schema for simulations |
+| [`simulation-action`](#cad-cli-schema-simulation-action) | Print the CLI schema for simulation actions |
+| [`simulation-group`](#cad-cli-schema-simulation-group) | Print the CLI schema for simulation groups |
+| [`simulation-manipulation`](#cad-cli-schema-simulation-manipulation) | Print the CLI schema for simulation manipulations |
 | [`status-group`](#cad-cli-schema-status-group) | Print the CLI schema for company status groups |
 | [`status-set`](#cad-cli-schema-status-set) | Print the CLI schema for company status sets |
 | [`organizational-unit`](#cad-cli-schema-organizational-unit) | Print the CLI schema for company organizational units |
@@ -269,6 +273,70 @@ Print the status command contract:
 
 ```console
 cad-cli schema status
+```
+
+## cad-cli schema simulation
+
+Print the CLI schema for simulations.
+
+```console
+cad-cli schema simulation [OPTIONS]
+```
+
+### Examples
+
+Print the simulation command contract:
+
+```console
+cad-cli schema simulation
+```
+
+## cad-cli schema simulation-action
+
+Print the CLI schema for simulation actions.
+
+```console
+cad-cli schema simulation-action [OPTIONS]
+```
+
+### Examples
+
+Print the simulation-action command contract:
+
+```console
+cad-cli schema simulation-action
+```
+
+## cad-cli schema simulation-group
+
+Print the CLI schema for simulation groups.
+
+```console
+cad-cli schema simulation-group [OPTIONS]
+```
+
+### Examples
+
+Print the simulation-group command contract:
+
+```console
+cad-cli schema simulation-group
+```
+
+## cad-cli schema simulation-manipulation
+
+Print the CLI schema for simulation manipulations.
+
+```console
+cad-cli schema simulation-manipulation [OPTIONS]
+```
+
+### Examples
+
+Print the simulation-manipulation command contract:
+
+```console
+cad-cli schema simulation-manipulation
 ```
 
 ## cad-cli schema status-group

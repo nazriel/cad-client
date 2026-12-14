@@ -355,6 +355,10 @@ same in the terminal.
 | [`custom-option`](docs/cli/custom-option.md) | Manage options belonging to custom fields |
 | [`report`](docs/cli/report.md) | Create and inspect generated reports |
 | [`status`](docs/cli/status.md) | List company statuses and view their hierarchy |
+| [`simulation`](docs/cli/simulation.md) | Manage simulations and inspect their results |
+| [`simulation-action`](docs/cli/simulation-action.md) | Manage simulation actions and templates |
+| [`simulation-group`](docs/cli/simulation-group.md) | Manage simulation groups |
+| [`simulation-manipulation`](docs/cli/simulation-manipulation.md) | Manage simulation manipulations |
 | [`status-group`](docs/cli/status-group.md) | List company status groups |
 | [`status-set`](docs/cli/status-set.md) | List company status sets |
 | [`target`](docs/cli/target.md) | Manage individual company targets |
@@ -590,6 +594,42 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 `warnings (API value)` shows the raw integer on set and group rows. A dash means
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
+
+## Simulations
+
+Inspect the offline schema, list simulations, and request a page of results:
+
+```console
+cad-cli schema simulation
+cad-cli --output json simulation list
+cad-cli --output json simulation results 00000000-0000-0000-0000-000000000001 --page 1 --limit 100
+cad-cli --output json simulation status 00000000-0000-0000-0000-000000000001
+```
+
+Use `simulation update <id> --input FILE` to replace the settings or
+`simulation calculate <id>` to start a calculation. The published API does not
+specify the calculation response shape. `simulation delete <id>` asks for
+confirmation unless `--yes` is supplied. The contract does not expose a
+simulation-create operation.
+
+Simulation groups, actions and manipulations have separate CLI groups. List
+them with optional server-side parent filters and inspect their input schemas:
+
+```console
+cad-cli schema simulation-group
+cad-cli schema simulation-action
+cad-cli schema simulation-manipulation
+cad-cli --output json simulation-group list --simulation-id 00000000-0000-0000-0000-000000000001
+cad-cli --output json simulation-action list --group-id 00000000-0000-0000-0000-000000000002
+cad-cli --output json simulation-manipulation list --action-id 00000000-0000-0000-0000-000000000003
+cad-cli --output json simulation-action templates
+```
+
+Each group supports `get`, `create`, `update`, `delete`, and `set-status`.
+Create and update take an ID-free JSON object via `--input`; `set-status` accepts
+`draft`, `active`, or `deleted`. Deleting or setting status to `deleted` asks
+for confirmation unless `--yes` is supplied. Group and action status responses
+include affected child resources.
 
 ## Units and uncertainties
 
