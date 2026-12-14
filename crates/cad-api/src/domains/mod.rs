@@ -51,3 +51,5 @@ pub mod risks;
 pub mod settings;
 
 pub mod comments;
+
+pub mod emission_factors;

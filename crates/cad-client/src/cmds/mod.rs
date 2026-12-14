@@ -25,6 +25,9 @@ pub mod theme;
 pub mod product;
 pub mod product_allocation;
 
+pub mod emission_attribute;
+pub mod emission_factor;
+pub mod emission_keyword;
 pub mod import_ai;
 pub mod import_column_mapping;
 pub mod import_preview;
@@ -203,6 +206,12 @@ pub enum Command {
     UnitClass(unit_class::Group),
     /// Resolve a geographic location.
     Location(location::Group),
+    /// List emission factor keywords.
+    EmissionKeyword(emission_keyword::Group),
+    /// List emission factor summaries.
+    EmissionFactor(emission_factor::Group),
+    /// List emission factor attributes.
+    EmissionAttribute(emission_attribute::Group),
     /// List uncertainty classifications.
     Uncertainty(uncertainty::Group),
     /// Print a machine-readable schema for a CLI resource.
@@ -318,6 +327,13 @@ impl Command {
             Self::Unit(group) => Invocation::Online(OnlineCommand::Unit(group)),
             Self::UnitClass(group) => Invocation::Online(OnlineCommand::UnitClass(group)),
             Self::Location(group) => Invocation::Online(OnlineCommand::Location(group)),
+            Self::EmissionKeyword(group) => {
+                Invocation::Online(OnlineCommand::EmissionKeyword(group))
+            }
+            Self::EmissionFactor(group) => Invocation::Online(OnlineCommand::EmissionFactor(group)),
+            Self::EmissionAttribute(group) => {
+                Invocation::Online(OnlineCommand::EmissionAttribute(group))
+            }
             Self::Uncertainty(group) => Invocation::Online(OnlineCommand::Uncertainty(group)),
             Self::Schema(group) => Invocation::Offline(OfflineCommand::Schema(group)),
             Self::Completions(args) => Invocation::Offline(OfflineCommand::Completions(args)),
@@ -435,6 +451,9 @@ pub(crate) enum OnlineCommand {
     Unit(unit::Group),
     UnitClass(unit_class::Group),
     Location(location::Group),
+    EmissionKeyword(emission_keyword::Group),
+    EmissionFactor(emission_factor::Group),
+    EmissionAttribute(emission_attribute::Group),
     Uncertainty(uncertainty::Group),
 }
 
@@ -527,6 +546,9 @@ impl OnlineCommand {
             Self::Unit(group) => group.run(context, platform.scoped()?.client()).await,
             Self::UnitClass(group) => group.run(platform.scoped()?.client()).await,
             Self::Location(group) => group.run(platform.scoped()?.client()).await,
+            Self::EmissionKeyword(group) => group.run(platform.scoped()?.client()).await,
+            Self::EmissionFactor(group) => group.run(platform.scoped()?.client()).await,
+            Self::EmissionAttribute(group) => group.run(platform.scoped()?.client()).await,
             Self::Uncertainty(group) => group.run(platform.scoped()?.client()).await,
         }
     }

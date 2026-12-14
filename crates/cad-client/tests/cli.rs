@@ -1710,3 +1710,18 @@ fn measurement_schemas_work_offline() {
         assert_eq!(schema["resource"], resource);
     }
 }
+
+#[test]
+fn emission_lookup_schemas_work_offline() {
+    for resource in ["emission-keyword", "emission-attribute", "emission-factor"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
+}

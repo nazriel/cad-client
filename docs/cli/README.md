@@ -60,6 +60,9 @@ cad-cli [OPTIONS] <COMMAND>
 | [`unit`](unit.md) | Manage measurement units |
 | [`unit-class`](unit-class.md) | List unit classes |
 | [`location`](location.md) | Resolve a geographic location |
+| [`emission-keyword`](emission-keyword.md) | List emission factor keywords |
+| [`emission-factor`](emission-factor.md) | List emission factor summaries |
+| [`emission-attribute`](emission-attribute.md) | List emission factor attributes |
 | [`uncertainty`](uncertainty.md) | List uncertainty classifications |
 | [`schema`](schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](completions.md) | Print a shell completion script that also completes IDs from the platform |
