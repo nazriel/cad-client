@@ -27,7 +27,8 @@ const COMPANY_ID: Uuid = Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_00
 const IDENTITY_PATH: &str = "/api/auth/v2/machine/identity";
 const COMPANIES_PATH: &str = "/api/accounts/v1/companies";
 const COMPANY_TEMPLATES_PATH: &str = "/api/accounts/v1/template-companies";
-const BENCHMARKS_PATH: &str = "/api/benchmarks/v1/benchmarks";
+const BENCHMARKS_PATH: &str = "/api/benchmarks/v2/benchmarks";
+const BENCHMARKS_UPDATE_PATH: &str = "/api/benchmarks/v1/benchmarks";
 const ACTIVITY_CATEGORIES_PATH: &str = "/api/activities/v1/activity-categories";
 const ACTIVITY_GROUPS_PATH: &str = "/api/activities/v1/activity-groups";
 const REPORTING_PERIODS_PATH: &str = "/api/reporting-periods/v1/reporting-periods";
@@ -613,6 +614,71 @@ async fn benchmark_read_hides_the_singleton_collection_wrapper() {
 }
 
 #[tokio::test]
+async fn benchmark_create_initializes_then_updates_without_the_deprecated_read() {
+    for status in [200, 201] {
+        let server = mock_server().await;
+        let id = Uuid::from_u128(7);
+        let period = Uuid::from_u128(8);
+        let unit = Uuid::from_u128(9);
+        let benchmark = serde_json::json!({
+            "id": id, "reportingPeriodId": period, "fullTimeEmployees": 42.0,
+            "grossAnnualRevenue": null, "grossAnnualRevenueUnitId": unit,
+            "highLevelSectorCode": "C", "lowLevelSectorCode": null,
+            "location": "DENMARK", "sectorGroup": "INDUSTRY"
+        });
+        Mock::given(method("POST"))
+            .and(path(BENCHMARKS_PATH))
+            .respond_with(ResponseTemplate::new(status).set_body_json(&benchmark))
+            .expect(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("PUT"))
+            .and(path(format!("{BENCHMARKS_UPDATE_PATH}/{id}")))
+            .respond_with(ResponseTemplate::new(200).set_body_json(&benchmark))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let directory = tempfile::tempdir().expect("temporary input directory");
+        let input_path = directory.path().join("benchmark.json");
+        std::fs::write(
+            &input_path,
+            serde_json::to_vec(&serde_json::json!({
+                "reportingPeriodId": period, "grossAnnualRevenueUnitId": unit
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let terminal = FakeTerminal::default();
+        run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "benchmark",
+                "create",
+                "--input",
+                input_path.to_str().unwrap(),
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await
+        .expect("benchmark create should succeed");
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("POST {BENCHMARKS_PATH}"),
+                format!("PUT {BENCHMARKS_UPDATE_PATH}/{id}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
 async fn benchmark_update_uses_the_singleton_id_in_its_url_and_body() {
     let server = mock_server().await;
     let benchmark_id = Uuid::from_u128(7);
@@ -635,7 +701,7 @@ async fn benchmark_update_uses_the_singleton_id_in_its_url_and_body() {
         .mount(&server)
         .await;
     Mock::given(method("PUT"))
-        .and(path(format!("{BENCHMARKS_PATH}/{benchmark_id}")))
+        .and(path(format!("{BENCHMARKS_UPDATE_PATH}/{benchmark_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
             "id": benchmark_id,
             "reportingPeriodId": reporting_period_id,
@@ -692,7 +758,7 @@ async fn benchmark_update_uses_the_singleton_id_in_its_url_and_body() {
         [
             format!("GET {IDENTITY_PATH}"),
             format!("GET {BENCHMARKS_PATH}"),
-            format!("PUT {BENCHMARKS_PATH}/{benchmark_id}")
+            format!("PUT {BENCHMARKS_UPDATE_PATH}/{benchmark_id}")
         ]
     );
     let requests = server
@@ -701,7 +767,7 @@ async fn benchmark_update_uses_the_singleton_id_in_its_url_and_body() {
         .expect("mock server records requests");
     let put = requests
         .iter()
-        .find(|request| request.url.path() == format!("{BENCHMARKS_PATH}/{benchmark_id}"))
+        .find(|request| request.url.path() == format!("{BENCHMARKS_UPDATE_PATH}/{benchmark_id}"))
         .expect("benchmark update request");
     let body: serde_json::Value =
         serde_json::from_slice(&put.body).expect("benchmark update body is JSON");
@@ -2346,4 +2412,200 @@ async fn a_run_without_the_environment_credentials_needs_the_profiles_file() {
         "{error}"
     );
     assert_eq!(terminal.statuses(), []);
+}
+
+#[tokio::test]
+async fn status_commands_list_the_three_company_collections() {
+    let id = Uuid::from_u128(1);
+    for (command, endpoint, item) in [
+        (
+            "list",
+            "/api/statuses/v1/statuses",
+            serde_json::json!({"id":id,"name":"Complete","description":"Done","statusGroupId":id,"queryId":id,"isAchieved":true,"position":0}),
+        ),
+        (
+            "list-groups",
+            "/api/statuses/v1/status-groups",
+            serde_json::json!({"id":id,"name":"Group","statusSetId":null,"warnings":0,"position":1}),
+        ),
+        (
+            "list-sets",
+            "/api/statuses/v1/status-sets",
+            serde_json::json!({"id":id,"name":"Set","reportingPeriodId":null,"warnings":2,"position":0}),
+        ),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method("GET"))
+            .and(path(endpoint))
+            .and(wiremock::matchers::header(
+                "x-cad-company-id",
+                COMPANY_ID.to_string(),
+            ))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(serde_json::json!([item.clone()])),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "status",
+                command,
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await
+        .expect("status command succeeds");
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            serde_json::json!([item])
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [format!("GET {IDENTITY_PATH}"), format!("GET {endpoint}")]
+        );
+    }
+}
+
+#[tokio::test]
+async fn status_tree_resolves_three_requests_as_json_and_a_readable_table() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(1);
+    for (endpoint, item) in [
+        (
+            "/api/statuses/v1/statuses",
+            serde_json::json!({"id":id,"name":"Complete","description":"Done","statusGroupId":id,"queryId":id,"isAchieved":true,"position":0}),
+        ),
+        (
+            "/api/statuses/v1/status-groups",
+            serde_json::json!({"id":id,"name":"Group","statusSetId":id,"warnings":0,"position":0}),
+        ),
+        (
+            "/api/statuses/v1/status-sets",
+            serde_json::json!({"id":id,"name":"Set","reportingPeriodId":null,"warnings":0,"position":0}),
+        ),
+    ] {
+        Mock::given(method("GET"))
+            .and(path(endpoint))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([item])))
+            .expect(2)
+            .mount(&server)
+            .await;
+    }
+    let json_terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "status",
+            "tree",
+        ],
+        &credentials(),
+        &json_terminal,
+    )
+    .await
+    .unwrap();
+    let value: serde_json::Value = serde_json::from_str(&json_terminal.stdout()).unwrap();
+    assert_eq!(
+        value["sets"][0]["groups"][0]["statuses"][0]["name"],
+        "Complete"
+    );
+    Mock::given(method("GET"))
+        .and(path(COMPANIES_PATH))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(serde_json::json!([{
+                "id": COMPANY_ID, "name": "Acme", "displayName": null,
+                "createdAt": "2026-01-01T00:00:00Z", "isConsultingCompany": false,
+                "isDemoCompany": false, "availableClientCompanies": null, "companyStatus": "ACTIVE"
+            }])),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    let table_terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "status",
+            "tree",
+        ],
+        &credentials(),
+        &table_terminal,
+    )
+    .await
+    .unwrap();
+    let table = table_terminal.stdout();
+    assert!(table.contains("Set") && table.contains("Group") && table.contains("Complete"));
+    assert!(table.contains("Done"));
+    let header = table.lines().next().expect("table header");
+    let company_heading = header.find("Status Acme").expect("company heading");
+    let ok_heading = header.find("OK?").expect("status indicator heading");
+    assert!(company_heading < ok_heading);
+    assert!(
+        table
+            .lines()
+            .any(|line| line.contains("Complete") && line.contains("OK"))
+    );
+    assert_eq!(
+        value["sets"][0]["groups"][0]["statuses"][0]["isAchieved"],
+        true
+    );
+    assert!(table.contains("+-- Group"));
+    assert!(
+        table.contains("    +-- Complete"),
+        "status should be indented below its group: {table}"
+    );
+}
+
+#[tokio::test]
+async fn status_tree_returns_no_partial_result_if_one_request_fails() {
+    let server = mock_server().await;
+    for endpoint in [
+        "/api/statuses/v1/statuses",
+        "/api/statuses/v1/status-groups",
+    ] {
+        Mock::given(method("GET"))
+            .and(path(endpoint))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([])))
+            .mount(&server)
+            .await;
+    }
+    Mock::given(method("GET"))
+        .and(path("/api/statuses/v1/status-sets"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&server)
+        .await;
+    let terminal = FakeTerminal::default();
+    let result = run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "status",
+            "tree",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await;
+    assert!(result.is_err());
+    assert_eq!(terminal.stdout(), "");
 }

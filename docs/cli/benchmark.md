@@ -11,7 +11,7 @@ cad-cli benchmark [OPTIONS] <COMMAND>
 | Command | Description |
 |---|---|
 | [`read`](#cad-cli-benchmark-read) | Read and return the company's benchmark |
-| [`create`](#cad-cli-benchmark-create) | Create or initialize the company benchmark from JSON --input <file\|-> and return it |
+| [`create`](#cad-cli-benchmark-create) | Initialize or update the company benchmark from JSON --input <file\|-> and return it. Initialization can succeed even if applying the input fails |
 | [`update`](#cad-cli-benchmark-update) | Update the company benchmark from JSON --input <file\|-> and return it |
 
 Every command also accepts the [global options](README.md#global-options).
@@ -40,7 +40,7 @@ cad-cli --output json benchmark read
 
 ## cad-cli benchmark create
 
-Create or initialize the company benchmark from JSON --input <file|-> and return it.
+Initialize or update the company benchmark from JSON --input <file|-> and return it. Initialization can succeed even if applying the input fails.
 
 ```console
 cad-cli benchmark create [OPTIONS] --input <INPUT>

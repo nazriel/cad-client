@@ -14,6 +14,7 @@ pub mod organizational_unit;
 pub mod report;
 pub mod reporting_period;
 pub mod schema;
+pub mod status;
 pub mod update;
 pub mod r#use;
 
@@ -95,6 +96,8 @@ pub enum Command {
     CustomOption(custom_option::Group),
     /// Create and inspect generated reports.
     Report(report::Group),
+    /// List company statuses, status groups and status sets.
+    Status(status::Group),
     /// Print a machine-readable schema for a CLI resource.
     Schema(schema::Group),
     /// Print a shell completion script that also completes IDs from the platform.
@@ -153,6 +156,7 @@ impl Command {
             Self::CustomField(group) => Invocation::Online(OnlineCommand::CustomField(group)),
             Self::CustomOption(group) => Invocation::Online(OnlineCommand::CustomOption(group)),
             Self::Report(group) => Invocation::Online(OnlineCommand::Report(group)),
+            Self::Status(group) => Invocation::Online(OnlineCommand::Status(group)),
             Self::Schema(group) => Invocation::Offline(OfflineCommand::Schema(group)),
             Self::Completions(args) => Invocation::Offline(OfflineCommand::Completions(args)),
             Self::Man => Invocation::Offline(OfflineCommand::Man),
@@ -234,11 +238,21 @@ pub(crate) enum OnlineCommand {
     CustomField(custom_field::Group),
     CustomOption(custom_option::Group),
     Report(report::Group),
+    Status(status::Group),
 }
 
 impl OnlineCommand {
     /// Whether the command acts on a company, and so is refused when none is
     /// selected. The session-level groups work on whatever the key can reach.
+    pub(crate) const fn is_status_tree(&self) -> bool {
+        matches!(
+            self,
+            Self::Status(status::Group {
+                command: status::Command::Tree
+            })
+        )
+    }
+
     pub(crate) const fn needs_company(&self) -> bool {
         !matches!(self, Self::Company(_) | Self::CompanyTemplate(_))
     }
@@ -269,6 +283,7 @@ impl OnlineCommand {
             Self::CustomField(group) => group.run(context, platform.scoped()?.client()).await,
             Self::CustomOption(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Report(group) => group.run(context, &platform.scoped()?).await,
+            Self::Status(group) => group.run(platform.scoped()?.client()).await,
         }
     }
 }

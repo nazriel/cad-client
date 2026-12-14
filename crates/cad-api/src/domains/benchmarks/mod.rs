@@ -18,7 +18,8 @@ use crate::{
     protocol::RequestSpec,
 };
 
-const BENCHMARKS_PATH: &str = "/api/benchmarks/v1/benchmarks";
+const BENCHMARKS_PATH: &str = "/api/benchmarks/v2/benchmarks";
+const BENCHMARKS_UPDATE_PATH: &str = "/api/benchmarks/v1/benchmarks";
 
 pub use enums::{HighLevelSectorCode, Location, LowLevelSectorCode, SectorGroup};
 
@@ -84,12 +85,16 @@ struct BenchmarkUpdate<'a> {
 
 mod requests {
     use super::{
-        BENCHMARKS_PATH, Benchmark, BenchmarkId, BenchmarkInput, BenchmarkUpdate, Method,
-        RequestSpec,
+        BENCHMARKS_PATH, BENCHMARKS_UPDATE_PATH, Benchmark, BenchmarkId, BenchmarkInput,
+        BenchmarkUpdate, Method, RequestSpec,
     };
 
     pub(super) fn get_benchmark() -> RequestSpec<(), Vec<Benchmark>> {
         RequestSpec::new(Method::GET, BENCHMARKS_PATH, None, None)
+    }
+
+    pub(super) fn create() -> RequestSpec<(), Benchmark> {
+        RequestSpec::new(Method::POST, BENCHMARKS_PATH, None, None)
     }
 
     pub(super) fn put(
@@ -98,7 +103,7 @@ mod requests {
     ) -> RequestSpec<BenchmarkUpdate<'_>, Benchmark> {
         RequestSpec::new(
             Method::PUT,
-            format!("{BENCHMARKS_PATH}/{id}"),
+            format!("{BENCHMARKS_UPDATE_PATH}/{id}"),
             None,
             Some(BenchmarkUpdate { id, input }),
         )
@@ -128,16 +133,16 @@ impl<'client> Benchmarks<'client> {
 
     /// Creates or initializes the selected company's benchmark.
     ///
-    /// CAD exposes creation through its singleton collection plus the
-    /// ID-addressed update endpoint. The collection's array response is hidden
-    /// from callers.
+    /// CAD initializes a benchmark, then the SDK updates it with the supplied
+    /// fields. The initialization can succeed even if the update fails.
     ///
     /// # Errors
     ///
     /// Returns an error when CAD returns anything other than one benchmark, or
     /// for transport, protocol, authentication, or API failures.
     pub async fn create(&self, input: &BenchmarkInput) -> Result<Benchmark> {
-        self.put_current(input).await
+        let benchmark = self.core.execute(requests::create()).await?;
+        self.core.execute(requests::put(benchmark.id, input)).await
     }
 
     /// Updates the selected company's benchmark.

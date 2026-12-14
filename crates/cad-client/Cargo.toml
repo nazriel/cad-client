@@ -15,6 +15,10 @@ path = "src/lib.rs"
 name = "cad-cli"
 path = "src/bin/cad-cli.rs"
 
+[[example]]
+name = "openapi-sync"
+test = true
+
 [dependencies]
 cad-api = { path = "../cad-api" }
 clap.workspace = true

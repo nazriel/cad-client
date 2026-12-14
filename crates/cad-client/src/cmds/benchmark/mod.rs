@@ -51,7 +51,8 @@ pub(crate) enum Command {
     /// Read and return the company's benchmark.
     #[command(after_help = help::examples(READ_EXAMPLES))]
     Read,
-    /// Create or initialize the company benchmark from JSON --input <file|-> and return it.
+    /// Initialize or update the company benchmark from JSON --input <file|-> and return it.
+    /// Initialization can succeed even if applying the input fails.
     #[command(after_help = help::examples(CREATE_EXAMPLES))]
     Create(InputArgs),
     /// Update the company benchmark from JSON --input <file|-> and return it.
@@ -92,7 +93,13 @@ pub(crate) fn schema() -> Value {
                 "mutates": false,
                 "output": output
             },
-            "create": write_command_schema(&input, &output),
+            "create": {
+                "mutates": true,
+                "input": input,
+                "inputTransport": {"argument": "--input", "accepts": ["file", "stdin"]},
+                "output": output,
+                "description": "Initializes the benchmark, then applies the input. Initialization may succeed even if the update fails; an existing benchmark is updated."
+            },
             "update": write_command_schema(&input, &output)
         },
         "$defs": definitions,
@@ -163,37 +170,4 @@ impl Group {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::schema;
-
-    #[test]
-    fn schema_describes_the_id_free_cli_contract() {
-        let schema = schema();
-
-        assert_eq!(schema["resource"], "benchmark");
-        assert_eq!(schema["cardinality"], "singleton");
-        assert_eq!(schema["serverManagedFields"], serde_json::json!(["id"]));
-        let input = &schema["commands"]["update"]["input"];
-        assert!(input["properties"].get("id").is_none());
-        assert!(
-            !input["required"]
-                .as_array()
-                .expect("required fields")
-                .contains(&serde_json::json!("id"))
-        );
-        assert_eq!(
-            schema["commands"]["update"]["inputTransport"]["argument"],
-            "--input"
-        );
-        assert_eq!(schema["$defs"]["Location"]["enum"][0], "WORLD");
-        assert_eq!(
-            input["properties"]["location"]["anyOf"][0]["$ref"],
-            "#/$defs/Location"
-        );
-        assert!(
-            schema["commands"]["read"]["output"]["properties"]
-                .get("id")
-                .is_some()
-        );
-    }
-}
+mod tests;

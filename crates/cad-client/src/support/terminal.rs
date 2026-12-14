@@ -109,6 +109,13 @@ pub(crate) trait Terminal: Send + Sync {
     /// Writes command data to stdout in the selected presentation format.
     fn write_output(&self, value: &Value, format: OutputFormat) -> Result<(), CliError>;
 
+    /// Writes a table with explicitly ordered columns.
+    fn write_ordered_table(&self, value: &Value, columns: &[&str]) -> Result<(), CliError> {
+        let mut bytes = Vec::new();
+        crate::output::write_ordered_table(value, &mut bytes, TableStyle::PLAIN, columns)?;
+        self.write_bytes(&bytes)
+    }
+
     /// Writes bytes to stdout that are already in their final form, such as a
     /// generated completion script or manual page.
     fn write_bytes(&self, bytes: &[u8]) -> Result<(), CliError>;
@@ -243,6 +250,11 @@ impl Terminal for ProcessTerminal {
     fn write_output(&self, value: &Value, format: OutputFormat) -> Result<(), CliError> {
         let stdout = std::io::stdout();
         crate::output::write_styled(value, format, &mut stdout.lock(), TableStyle::detect())
+    }
+
+    fn write_ordered_table(&self, value: &Value, columns: &[&str]) -> Result<(), CliError> {
+        let stdout = std::io::stdout();
+        crate::output::write_ordered_table(value, &mut stdout.lock(), TableStyle::detect(), columns)
     }
 
     fn write_bytes(&self, bytes: &[u8]) -> Result<(), CliError> {

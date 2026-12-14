@@ -17,6 +17,7 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`company-template`](#cad-cli-schema-company-template) | Print the CLI schema for reusable session-level company templates |
 | [`benchmark`](#cad-cli-schema-benchmark) | Print the CLI schema for the singleton company benchmark |
 | [`reporting-period`](#cad-cli-schema-reporting-period) | Print the CLI schema for company reporting periods |
+| [`status`](#cad-cli-schema-status) | Print the CLI schema for company statuses |
 | [`organizational-unit`](#cad-cli-schema-organizational-unit) | Print the CLI schema for company organizational units |
 
 Every command also accepts the [global options](README.md#global-options).
@@ -131,6 +132,22 @@ Print the reporting-period command contract:
 
 ```console
 cad-cli schema reporting-period
+```
+
+## cad-cli schema status
+
+Print the CLI schema for company statuses.
+
+```console
+cad-cli schema status [OPTIONS]
+```
+
+### Examples
+
+Print the status command contract:
+
+```console
+cad-cli schema status
 ```
 
 ## cad-cli schema organizational-unit

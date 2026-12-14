@@ -1,8 +1,10 @@
 # API coverage
 
-Status values: `implemented` is part of this PoC; `deferred` is intentionally
-outside it. All paths below are relative to the selected application origin and
-appear in its published OpenAPI document.
+This historical PoC inventory is incomplete. For the current contract and
+operation-level review status, run the report described in
+[OpenAPI synchronization](openapi-sync.md). Status values: `implemented` is
+part of this PoC; `deferred` is intentionally outside it; `blocked` needs
+contract clarification. Paths are relative to the selected application origin.
 
 | # | Capability | Method | Path | Status |
 |---:|---|---|---|---|
@@ -34,7 +36,9 @@ appear in its published OpenAPI document.
 | 26 | List reports | GET | `/api/reports/v1/reports` | implemented |
 | 27 | Get report progress | GET | `/api/reports/v1/reports/{id}` | implemented |
 | 28 | Create report | POST | `/api/reports/v1/reports` | implemented |
-| 29 | Read company benchmark | GET | `/api/benchmarks/v1/benchmarks` | implemented |
+| 29 | Read company benchmark | GET | `/api/benchmarks/v2/benchmarks` | implemented |
 | 30 | Write company benchmark | PUT | `/api/benchmarks/v1/benchmarks/{id}` | implemented |
+| 31 | Initialize company benchmark | POST | `/api/benchmarks/v2/benchmarks` | implemented |
+| 32 | Query benchmark results | QUERY | `/api/benchmarks/v2/benchmark-results` | blocked |
 
-Routes not listed here are not implemented.
+Routes not listed here may still be implemented; consult the generated report.

@@ -2,7 +2,9 @@ use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::io::{IsTerminal, Write};
 
-use comfy_table::{Attribute, Cell, ColumnConstraint, ContentArrangement, Table, Width, presets};
+use comfy_table::{
+    Attribute, Cell, Color, ColumnConstraint, ContentArrangement, Table, Width, presets,
+};
 use serde::Serialize;
 use serde_json::{Map, Value};
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
@@ -91,7 +93,7 @@ pub(crate) fn write_styled<T: Serialize>(
             writeln!(destination)?;
         }
         OutputFormat::Jsonl => write_jsonl(&value, destination)?,
-        OutputFormat::Table => write_table(&value, destination, style)?,
+        OutputFormat::Table => write_table(&value, destination, style, &[])?,
     }
     Ok(())
 }
@@ -153,10 +155,20 @@ fn write_jsonl(value: &Value, destination: &mut dyn Write) -> Result<(), CliErro
     Ok(())
 }
 
+pub(crate) fn write_ordered_table(
+    value: &Value,
+    destination: &mut dyn Write,
+    style: TableStyle,
+    columns: &[&str],
+) -> Result<(), CliError> {
+    write_table(value, destination, style, columns)
+}
+
 fn write_table(
     value: &Value,
     destination: &mut dyn Write,
     style: TableStyle,
+    columns: &[&str],
 ) -> Result<(), CliError> {
     let rows: Vec<Map<String, Value>> = match value {
         Value::Array(items) => items.iter().map(as_row).collect(),
@@ -169,21 +181,33 @@ fn write_table(
 
     // Sorted keys give the same column order for every payload, so a script
     // that reads a column by position keeps working across runs.
-    let headers: Vec<String> = rows
+    let mut headers: Vec<String> = rows
         .iter()
         .flat_map(|row| row.keys().cloned())
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect();
+    headers.sort_by_key(|header| {
+        (
+            columns
+                .iter()
+                .position(|column| *column == header)
+                .unwrap_or(usize::MAX),
+            header.clone(),
+        )
+    });
 
     let mut table = Table::new();
-    table.load_style(if style.width.is_some() {
+    table.load_style(if style.width.is_some() && !columns.is_empty() {
+        presets::UTF8_FULL_CONDENSED.with_rounded_corners()
+    } else if style.width.is_some() {
         presets::UTF8_FULL.with_rounded_corners()
     } else {
         // The plain preset is borderless, so it has no corners to round.
         presets::ASCII_NO_BORDERS
     });
     if style.colour {
+        table.enforce_styling();
         table.set_header(
             headers
                 .iter()
@@ -195,11 +219,23 @@ fn write_table(
         table.set_header(headers.iter().map(Cell::new));
     }
     for row in &rows {
-        table.add_row(
-            headers
-                .iter()
-                .map(|header| cell(row.get(header).unwrap_or(&Value::Null))),
-        );
+        table.add_row(headers.iter().map(|header| {
+            let value = row.get(header).unwrap_or(&Value::Null);
+            if !columns.is_empty() && header == "OK?" {
+                let (symbol, color) = match value.as_str() {
+                    Some("ok") => (if style.width.is_some() { "✓" } else { "OK" }, Color::Green),
+                    Some("not-ok") => (if style.width.is_some() { "✗" } else { "X" }, Color::Red),
+                    _ => return Cell::new("-"),
+                };
+                if style.colour {
+                    Cell::new(symbol).fg(color)
+                } else {
+                    Cell::new(symbol)
+                }
+            } else {
+                Cell::new(cell(value))
+            }
+        }));
     }
 
     if let Some(width) = style.width {
@@ -367,6 +403,39 @@ mod tests {
                 "decoration must never reach a machine-readable format"
             );
         }
+    }
+
+    #[test]
+    fn ordered_status_table_colours_symbols_only_when_enabled() {
+        let value = serde_json::json!([
+            {"tree": "First", "OK?": "ok"},
+            {"tree": "Second", "OK?": "not-ok"}
+        ]);
+        let mut bytes = Vec::new();
+        super::write_ordered_table(
+            &value,
+            &mut bytes,
+            TableStyle {
+                width: Some(80),
+                colour: true,
+            },
+            &["tree", "OK?"],
+        )
+        .unwrap();
+        let coloured = String::from_utf8(bytes).unwrap();
+        assert!(coloured.contains("✓") && coloured.contains("✗"));
+        if std::env::var_os("NO_COLOR").is_none() {
+            assert!(
+                coloured.contains("\u{1b}[38;5;10m") && coloured.contains("\u{1b}[38;5;9m"),
+                "{coloured:?}"
+            );
+        }
+        let mut bytes = Vec::new();
+        super::write_ordered_table(&value, &mut bytes, TableStyle::PLAIN, &["tree", "OK?"])
+            .unwrap();
+        let plain = String::from_utf8(bytes).unwrap();
+        assert!(plain.contains("OK") && plain.contains('X'));
+        assert!(!plain.contains('\u{1b}'));
     }
 
     #[test]
