@@ -4,6 +4,62 @@
       "status": "review",
       "note": "Existing coverage document: List companies; verify SDK and CLI mapping against the pinned contract."
     },
+    "GET /api/activities/v1/activity-categories": {
+      "status": "supported",
+      "sdk": "ActivityCategories::list",
+      "cli": "activity-category list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d4bb104223f7b48369039d47fc9b2415c94d47f210538c704aac2b13dddcff92"
+    },
+    "DELETE /api/activities/v1/activity-categories/{activity_category_id}": {
+      "status": "supported",
+      "sdk": "ActivityCategories::delete",
+      "cli": "activity-category delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "e5b0716af2e2bfe4b2ed66a0eabfde275638cef809c566533063648298b1b395"
+    },
+    "PUT /api/activities/v1/activity-categories/{activity_category_id}": {
+      "status": "supported",
+      "sdk": "ActivityCategories::update",
+      "cli": "activity-category update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "bdb840392505290e9ebe1467d976fc84f99c0aaf42363badf85e6e0d66d1f668"
+    },
+    "POST /api/activities/v1/activity-categories/{activity_category_id}/duplicate": {
+      "status": "supported",
+      "sdk": "ActivityCategories::duplicate",
+      "cli": "activity-category duplicate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "796812ec0e73c5422a6896232ae3e69b281e592062a00cd1dfc3a8f01036f9be"
+    },
+    "GET /api/activities/v1/activity-groups": {
+      "status": "supported",
+      "sdk": "ActivityGroups::list",
+      "cli": "activity-group list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "f09ff2fd94158c0401c3c5c0b32f303436fcad8d929e6234cc324c41e1b9bbcf"
+    },
+    "POST /api/activities/v1/activity-groups": {
+      "status": "supported",
+      "sdk": "ActivityGroups::create",
+      "cli": "activity-group create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "19bd5158f437384b2ac3df1ddd599c4369e26599ebc31345841745f830647e5a"
+    },
+    "DELETE /api/activities/v1/activity-groups/{activity_group_id}": {
+      "status": "supported",
+      "sdk": "ActivityGroups::delete",
+      "cli": "activity-group delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "6037ceb6b10e7b3539bf47c0297eaf3b4414539996c559a1bc015583913e6c84"
+    },
+    "PUT /api/activities/v1/activity-groups/{activity_group_id}": {
+      "status": "supported",
+      "sdk": "ActivityGroups::update",
+      "cli": "activity-group update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "7dd3d97c508a33d227fc412cb5a416ad00a2268ce4cffebc99e1f68149eacb3a"
+    },
     "GET /api/auth/v2/machine/identity": {
       "status": "review",
       "note": "Existing coverage document: Machine identity; verify SDK and CLI mapping against the pinned contract."

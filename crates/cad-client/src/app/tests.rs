@@ -2988,3 +2988,142 @@ async fn tags_commands_use_expected_routes_and_wire_bodies() {
         );
     }
 }
+
+#[tokio::test]
+async fn activity_read_delete_and_duplicate_commands_match_the_contract() {
+    let id = Uuid::from_u128(10);
+    let id_text = id.to_string();
+    let group =
+        serde_json::json!({"id":id,"position":0,"name":"Scope 1","description":"Direct emissions"});
+    let category = serde_json::json!({"id":id,"name":"Fuel","description":"Fuel use","inclusionCriteria":"Included","exclusionCriteria":"Excluded","activityCategoryType":"STATIONARY_COMBUSTION","activityGroupId":id,"position":0,"isIncluded":true,"isDefault":false,"ghgScopeType":"SCOPE_1","ghg_protocol_reference":"Scope 1","iso_14064_reference":"6.3.1"});
+    let mut counted = category.clone();
+    counted["countMeasurements"] = serde_json::json!(4);
+    counted["countActiveMeasurements"] = serde_json::json!(3);
+    counted["countDraftMeasurements"] = serde_json::json!(1);
+    for (group_name, command, http_method, endpoint, payload) in [
+        (
+            "activity-category",
+            "list",
+            "GET",
+            ACTIVITY_CATEGORIES_PATH.to_owned(),
+            serde_json::json!([counted]),
+        ),
+        (
+            "activity-category",
+            "duplicate",
+            "POST",
+            format!("{ACTIVITY_CATEGORIES_PATH}/{id}/duplicate"),
+            category,
+        ),
+        (
+            "activity-category",
+            "delete",
+            "DELETE",
+            format!("{ACTIVITY_CATEGORIES_PATH}/{id}"),
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "activity-group",
+            "list",
+            "GET",
+            ACTIVITY_GROUPS_PATH.to_owned(),
+            serde_json::json!([group]),
+        ),
+        (
+            "activity-group",
+            "delete",
+            "DELETE",
+            format!("{ACTIVITY_GROUPS_PATH}/{id}"),
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method(http_method))
+            .and(path(&endpoint))
+            .and(wiremock::matchers::header(
+                "x-cad-company-id",
+                COMPANY_ID.to_string(),
+            ))
+            .respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            group_name,
+            command,
+        ];
+        if command != "list" {
+            args.push(&id_text);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{group_name} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn activity_group_update_sends_matching_path_and_body_ids() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(10);
+    let endpoint = format!("{ACTIVITY_GROUPS_PATH}/{id}");
+    let input = serde_json::json!({"position":0,"name":"Scope 1","description":"Direct emissions"});
+    let response =
+        serde_json::json!({"id":id,"position":0,"name":"Scope 1","description":"Direct emissions"});
+    Mock::given(method("PUT"))
+        .and(path(&endpoint))
+        .and(body_json(response.clone()))
+        .respond_with(ResponseTemplate::new(200).set_body_json(response.clone()))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("group.json");
+    std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "activity-group",
+            "update",
+            &id.to_string(),
+            "--input",
+            file.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+        response
+    );
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}"), format!("PUT {endpoint}")]
+    );
+}
