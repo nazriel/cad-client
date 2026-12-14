@@ -292,7 +292,7 @@ backend = "core:rust"
 specifiers = ["1.99.1"]
 
 [tools.rust.options]
-components = "clippy,rustfmt"
+components = "clippy,rust-src,rustfmt"
 profile = "minimal"
 
 [[tools.shellcheck]]
