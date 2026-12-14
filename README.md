@@ -345,6 +345,8 @@ same in the terminal.
 | [`activity-category`](docs/cli/activity-category.md) | Manage the company's activity categories |
 | [`activity-group`](docs/cli/activity-group.md) | Manage the company's activity groups |
 | [`benchmark`](docs/cli/benchmark.md) | Read and update the company benchmark |
+| [`business-metric`](docs/cli/business-metric.md) | Manage business metrics |
+| [`business-metric-value`](docs/cli/business-metric-value.md) | Manage business metric values |
 | [`company`](docs/cli/company.md) | Inspect and create companies available to the current API key |
 | [`company-template`](docs/cli/company-template.md) | Inspect reusable company templates available to the current API key |
 | [`reporting-period`](docs/cli/reporting-period.md) | Manage reporting periods and duplication jobs |
@@ -594,6 +596,27 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 `warnings (API value)` shows the raw integer on set and group rows. A dash means
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
+
+## Business metrics
+
+Business metric definitions and their values have separate command groups and
+offline schemas:
+
+```console
+cad-cli schema business-metric
+cad-cli schema business-metric-value
+cad-cli --output json business-metric list
+cad-cli --output json business-metric-value list --page 1 --limit 25
+```
+
+Both groups support `get`, `create`, `update`, and `delete`. Writes accept an
+ID-free JSON object via `--input`; metric names and value descriptions are
+limited to 128 characters. Metric-value dates use `YYYY-MM-DD`, and the date
+granularity is `YEAR`, `MONTH`, or `DAY`. Value lists support `--page`,
+`--limit` (up to 250), and the platform's `--order` expression. Values also
+support `duplicate` and `set-status` with `draft`, `active`, or `deleted`.
+Delete commands and the `deleted` status ask for confirmation unless `--yes`
+is supplied.
 
 ## Simulations
 

@@ -107,3 +107,5 @@ identifier!(
     "A simulation manipulation identifier."
 );
 identifier!(SimulationResultId, "A simulation result identifier.");
+identifier!(BusinessMetricId, "A business metric identifier.");
+identifier!(BusinessMetricValueId, "A business metric value identifier.");

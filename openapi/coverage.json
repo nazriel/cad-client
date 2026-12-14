@@ -93,6 +93,90 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "57cdb59ebd6241c6fc8e7c509949523ec17d885fd9e318529e126973dbf6ba2d"
     },
+    "GET /api/business-metrics/v1/business-metric-values": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::list",
+      "cli": "business-metric-value list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "0e30536e7cbf2c74fb006478c43edb7e13a944920162a09b1cdafddc949b319e"
+    },
+    "POST /api/business-metrics/v1/business-metric-values": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::create",
+      "cli": "business-metric-value create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "8e990c916f7da44927b4bead3d0bd595c752acaa95d6bc3f6295eb99349caf84"
+    },
+    "DELETE /api/business-metrics/v1/business-metric-values/{business_metric_value_id}": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::delete",
+      "cli": "business-metric-value delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "b87dc1c9119ec78ffa422d0e139a08819809efc73dd63a8a80368fcc88902251"
+    },
+    "GET /api/business-metrics/v1/business-metric-values/{business_metric_value_id}": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::get",
+      "cli": "business-metric-value get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d747cc41dcf1b731f80053a252dbf8d4cc050fc353761a4e4ffd22f2887f7ab2"
+    },
+    "PUT /api/business-metrics/v1/business-metric-values/{business_metric_value_id}": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::update",
+      "cli": "business-metric-value update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d1296764e3119e0d588d711f2b83ddc6d78f4f7032a28afc0347a0f66e08a229"
+    },
+    "POST /api/business-metrics/v1/business-metric-values/{business_metric_value_id}/duplicate": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::duplicate",
+      "cli": "business-metric-value duplicate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d0c4264658bf5eb7d7ec11aca74040ee05fc47759d8eea22d3b61f27a0a8d09d"
+    },
+    "PUT /api/business-metrics/v1/business-metric-values/{business_metric_value_id}/status": {
+      "status": "supported",
+      "sdk": "BusinessMetricValues::set_status",
+      "cli": "business-metric-value set-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "ec672490c8773538aa7be397f594ec93c7e557a353e03f88b6fc8a1b103d6cd4"
+    },
+    "GET /api/business-metrics/v1/business-metrics": {
+      "status": "supported",
+      "sdk": "BusinessMetrics::list",
+      "cli": "business-metric list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d9142d84da2a0a901932d06a3a09a8786d87f8cbec4afc4a5b31a92c2f65dc4d"
+    },
+    "POST /api/business-metrics/v1/business-metrics": {
+      "status": "supported",
+      "sdk": "BusinessMetrics::create",
+      "cli": "business-metric create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "14ba7c562369eb6a33425f18f373905cfa199e96a8b49f3f377bf9b987226175"
+    },
+    "DELETE /api/business-metrics/v1/business-metrics/{business_metric_id}": {
+      "status": "supported",
+      "sdk": "BusinessMetrics::delete",
+      "cli": "business-metric delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "6e2e9851ca9ac2b8554c19f44cbc24c905add9e7ed50310843ce5fba112f35d1"
+    },
+    "GET /api/business-metrics/v1/business-metrics/{business_metric_id}": {
+      "status": "supported",
+      "sdk": "BusinessMetrics::get",
+      "cli": "business-metric get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "75b30b9c0f56cd325e8c55768047055b098232a9c3974c797dfee9aa52b52d2a"
+    },
+    "PUT /api/business-metrics/v1/business-metrics/{business_metric_id}": {
+      "status": "supported",
+      "sdk": "BusinessMetrics::update",
+      "cli": "business-metric update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "172aa64aeba8b48283efad1bb951288bccac13410e4509a6b8bf6b9bab5567d7"
+    },
     "POST /api/documents/v1/pre-signed-write": {
       "status": "review",
       "note": "Existing coverage document: Prepare document upload; verify SDK and CLI mapping against the pinned contract."

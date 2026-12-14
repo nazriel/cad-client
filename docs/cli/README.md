@@ -16,6 +16,8 @@ cad-cli [OPTIONS] <COMMAND>
 | [`activity-category`](activity-category.md) | Manage the company's activity categories |
 | [`activity-group`](activity-group.md) | Manage the company's activity groups |
 | [`benchmark`](benchmark.md) | Read and update the company benchmark |
+| [`business-metric`](business-metric.md) | Manage business metrics |
+| [`business-metric-value`](business-metric-value.md) | Manage business metric values |
 | [`company`](company.md) | Inspect and create companies available to the current API key |
 | [`company-template`](company-template.md) | Inspect reusable company templates available to the current API key |
 | [`reporting-period`](reporting-period.md) | Manage reporting periods and duplication jobs |

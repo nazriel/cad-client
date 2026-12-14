@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.3** contract: **77 of 324**
+This snapshot summarizes the pinned **v2026.11.3** contract: **89 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(23.8%). Counts are operations (HTTP method and path), not distinct paths.
+(27.5%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -36,8 +36,8 @@ current operation-level status and drift.
 | `/api/bulk-matching/` | documents | 1 | 0/1 (0.0%) | — |
 | `/api/bulk-matching/` | matching-requests | 8 | 0/8 (0.0%) | — |
 | `/api/bulk-matching/` | matching-results | 4 | 0/4 (0.0%) | — |
-| `/api/business-metrics/` | business-metric-values | 7 | 0/7 (0.0%) | — |
-| `/api/business-metrics/` | business-metrics | 5 | 0/5 (0.0%) | — |
+| `/api/business-metrics/` | business-metric-values | 7 | 7/7 (100.0%) | v2026.11.3 |
+| `/api/business-metrics/` | business-metrics | 5 | 5/5 (100.0%) | v2026.11.3 |
 | `/api/comments/` | comments | 7 | 0/7 (0.0%) | — |
 | `/api/documents/` | documents | 5 | 0/5 (0.0%) | — |
 | `/api/documents/` | pre-signed-write | 1 | 0/1 (0.0%) | — |

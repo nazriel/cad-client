@@ -18,6 +18,8 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`custom-field`](#cad-cli-schema-custom-field) | Print the CLI schema for custom fields |
 | [`custom-option`](#cad-cli-schema-custom-option) | Print the CLI schema for custom options |
 | [`benchmark`](#cad-cli-schema-benchmark) | Print the CLI schema for the singleton company benchmark |
+| [`business-metric`](#cad-cli-schema-business-metric) | Print the CLI schema for business metrics |
+| [`business-metric-value`](#cad-cli-schema-business-metric-value) | Print the CLI schema for business metric values |
 | [`reporting-period`](#cad-cli-schema-reporting-period) | Print the CLI schema for company reporting periods |
 | [`target`](#cad-cli-schema-target) | Print the CLI schema for company targets |
 | [`target-set`](#cad-cli-schema-target-set) | Print the CLI schema for the company target set |
@@ -161,6 +163,38 @@ Save the benchmark command contract for an automation or LLM client:
 
 ```console
 cad-cli schema benchmark > benchmark-cli-schema.json
+```
+
+## cad-cli schema business-metric
+
+Print the CLI schema for business metrics.
+
+```console
+cad-cli schema business-metric [OPTIONS]
+```
+
+### Examples
+
+Print the business-metric command contract:
+
+```console
+cad-cli schema business-metric
+```
+
+## cad-cli schema business-metric-value
+
+Print the CLI schema for business metric values.
+
+```console
+cad-cli schema business-metric-value [OPTIONS]
+```
+
+### Examples
+
+Print the business-metric-value command contract:
+
+```console
+cad-cli schema business-metric-value
 ```
 
 ## cad-cli schema reporting-period

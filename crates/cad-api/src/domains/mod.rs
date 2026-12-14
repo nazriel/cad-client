@@ -8,6 +8,7 @@
 
 pub mod activities;
 pub mod benchmarks;
+pub mod business_metrics;
 pub mod companies;
 pub mod company_templates;
 pub mod documents;

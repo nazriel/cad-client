@@ -3806,3 +3806,156 @@ async fn simulation_deleted_status_requires_confirmation() {
         [format!("GET {IDENTITY_PATH}")]
     );
 }
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the complete business-metrics HTTP contract.
+async fn business_metric_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(111);
+    let id_text = id.to_string();
+    let metric =
+        serde_json::json!({"id":id,"name":"Revenue","unitId":null,"hasBusinessMetricValues":true});
+    let metric_input = serde_json::json!({"name":"Revenue","unitId":null});
+    let metric_wire = serde_json::json!({"id":id,"name":"Revenue","unitId":null});
+    let value = serde_json::json!({"id":id,"startDate":"2026-01-01","endDate":"2026-12-31","showAsRange":true,"dateGranularity":"YEAR","businessMetricId":id,"reportingPeriodId":id,"organizationalUnitId":id,"value":42.0,"description":"Total"});
+    let mut value_input = value.clone();
+    value_input.as_object_mut().unwrap().remove("id");
+    for (group, root, item, input, update_body, commands) in [
+        (
+            "business-metric",
+            "/api/business-metrics/v1/business-metrics",
+            metric.clone(),
+            metric_input,
+            metric_wire,
+            vec!["list", "get", "create", "update", "delete"],
+        ),
+        (
+            "business-metric-value",
+            "/api/business-metrics/v1/business-metric-values",
+            value.clone(),
+            value_input,
+            value.clone(),
+            vec![
+                "list",
+                "get",
+                "create",
+                "update",
+                "delete",
+                "duplicate",
+                "set-status",
+            ],
+        ),
+    ] {
+        for command in commands {
+            let server = mock_server().await;
+            let endpoint = match command {
+                "list" | "create" => root.to_owned(),
+                "duplicate" => format!("{root}/{id}/duplicate"),
+                "set-status" => format!("{root}/{id}/status"),
+                _ => format!("{root}/{id}"),
+            };
+            let http_method = match command {
+                "list" | "get" => "GET",
+                "create" | "duplicate" => "POST",
+                "update" | "set-status" => "PUT",
+                _ => "DELETE",
+            };
+            let payload = match command {
+                "list" if group == "business-metric-value" => {
+                    serde_json::json!({"total":1,"items":[item.clone()],"page":2,"limit":100})
+                }
+                "list" => serde_json::json!([item.clone()]),
+                "delete" => serde_json::json!({"id":id,"msg":"deleted"}),
+                _ => item.clone(),
+            };
+            let expected = match command {
+                "create" => Some(input.clone()),
+                "update" => Some(update_body.clone()),
+                "set-status" => Some(serde_json::json!({"status":"ACTIVE"})),
+                _ => None,
+            };
+            let mut mock = Mock::given(method(http_method)).and(path(&endpoint)).and(
+                wiremock::matchers::header("x-cad-company-id", COMPANY_ID.to_string()),
+            );
+            if command == "list" && group == "business-metric-value" {
+                mock = mock
+                    .and(wiremock::matchers::query_param("page", "2"))
+                    .and(wiremock::matchers::query_param("limit", "100"))
+                    .and(wiremock::matchers::query_param("order", "name"));
+            }
+            if let Some(expected) = expected {
+                mock = mock.and(body_json(expected));
+            }
+            mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+                .expect(1)
+                .mount(&server)
+                .await;
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("input.json");
+            std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+            let uri = server.uri();
+            let mut args = vec![
+                "cad-cli",
+                "--server-url",
+                &uri,
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "--yes",
+                group,
+                command,
+            ];
+            if !["list", "create"].contains(&command) {
+                args.push(&id_text);
+            }
+            if ["create", "update"].contains(&command) {
+                args.extend(["--input", file.to_str().unwrap()]);
+            }
+            if command == "list" && group == "business-metric-value" {
+                args.extend(["--page", "2", "--limit", "100", "--order", "name"]);
+            }
+            if command == "set-status" {
+                args.push("active");
+            }
+            let terminal = FakeTerminal::default();
+            run_cli(&args, &credentials(), &terminal).await.unwrap();
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+                payload,
+                "{group} {command}"
+            );
+            assert_eq!(
+                request_paths(&server).await,
+                [
+                    format!("GET {IDENTITY_PATH}"),
+                    format!("{http_method} {endpoint}")
+                ]
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn business_metric_value_deleted_status_requires_confirmation() {
+    let server = mock_server().await;
+    let terminal = FakeTerminal::default();
+    let result = run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "business-metric-value",
+            "set-status",
+            &Uuid::nil().to_string(),
+            "deleted",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await;
+    assert!(matches!(result, Err(CliError::Input(_))));
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}")]
+    );
+}

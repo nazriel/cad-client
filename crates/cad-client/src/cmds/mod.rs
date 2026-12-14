@@ -3,6 +3,8 @@
 pub mod activity_category;
 pub mod activity_group;
 pub mod benchmark;
+pub mod business_metric;
+pub mod business_metric_value;
 pub mod company;
 pub mod company_template;
 pub mod custom_field;
@@ -89,6 +91,10 @@ pub enum Command {
     ActivityGroup(activity_group::Group),
     /// Read and update the company benchmark.
     Benchmark(benchmark::Group),
+    /// Manage business metrics.
+    BusinessMetric(business_metric::Group),
+    /// Manage business metric values.
+    BusinessMetricValue(business_metric_value::Group),
     /// Inspect and create companies available to the current API key.
     Company(company::Group),
     /// Inspect reusable company templates available to the current API key.
@@ -174,6 +180,10 @@ impl Command {
             }
             Self::ActivityGroup(group) => Invocation::Online(OnlineCommand::ActivityGroup(group)),
             Self::Benchmark(group) => Invocation::Online(OnlineCommand::Benchmark(group)),
+            Self::BusinessMetric(group) => Invocation::Online(OnlineCommand::BusinessMetric(group)),
+            Self::BusinessMetricValue(group) => {
+                Invocation::Online(OnlineCommand::BusinessMetricValue(group))
+            }
             Self::Company(group) => Invocation::Online(OnlineCommand::Company(group)),
             Self::CompanyTemplate(group) => {
                 Invocation::Online(OnlineCommand::CompanyTemplate(group))
@@ -279,6 +289,8 @@ pub(crate) enum OnlineCommand {
     ActivityCategory(activity_category::Group),
     ActivityGroup(activity_group::Group),
     Benchmark(benchmark::Group),
+    BusinessMetric(business_metric::Group),
+    BusinessMetricValue(business_metric_value::Group),
     Company(company::Group),
     CompanyTemplate(company_template::Group),
     ReportingPeriod(reporting_period::Group),
@@ -327,6 +339,10 @@ impl OnlineCommand {
             Self::ActivityCategory(group) => group.run(context, platform.scoped()?.client()).await,
             Self::ActivityGroup(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Benchmark(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::BusinessMetric(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::BusinessMetricValue(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
             // Session-level commands neither prompt nor read local input, so
             // they ignore the [`CommandContext`].
             Self::Company(group) => group.run(context, platform.connected()).await,

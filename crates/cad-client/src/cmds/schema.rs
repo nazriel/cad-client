@@ -30,6 +30,14 @@ const BENCHMARK_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema benchmark > benchmark-cli-schema.json",
     "Save the benchmark command contract for an automation or LLM client",
 )];
+const BUSINESS_METRIC_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema business-metric",
+    "Print the business-metric command contract",
+)];
+const BUSINESS_METRIC_VALUE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema business-metric-value",
+    "Print the business-metric-value command contract",
+)];
 
 const ACTIVITY_CATEGORY_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema activity-category",
@@ -145,6 +153,12 @@ enum Command {
     /// Print the CLI schema for the singleton company benchmark.
     #[command(after_help = help::examples(BENCHMARK_EXAMPLES))]
     Benchmark,
+    /// Print the CLI schema for business metrics.
+    #[command(after_help=help::examples(BUSINESS_METRIC_EXAMPLES))]
+    BusinessMetric,
+    /// Print the CLI schema for business metric values.
+    #[command(after_help=help::examples(BUSINESS_METRIC_VALUE_EXAMPLES))]
+    BusinessMetricValue,
     /// Print the CLI schema for company reporting periods.
     #[command(after_help = help::examples(REPORTING_PERIOD_EXAMPLES))]
     ReportingPeriod,
@@ -212,6 +226,8 @@ impl Group {
             Command::CustomField => super::custom_field::schema(),
             Command::CustomOption => super::custom_option::schema(),
             Command::Benchmark => super::benchmark::schema(),
+            Command::BusinessMetric => super::business_metric::schema(),
+            Command::BusinessMetricValue => super::business_metric_value::schema(),
             Command::ReportingPeriod => super::reporting_period::schema(),
             Command::OrganizationalUnit => super::organizational_unit::schema(),
         };
@@ -253,6 +269,12 @@ fn list_schema() -> Value {
             "name": "benchmark",
             "cardinality": "singleton",
             "commands": ["read", "create", "update"]
+        }, {
+            "name": "business-metric", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete"]
+        }, {
+            "name": "business-metric-value", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "duplicate", "set-status"]
         }, {
             "name": "reporting-period",
             "cardinality": "collection",

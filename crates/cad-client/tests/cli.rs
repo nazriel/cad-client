@@ -1559,3 +1559,19 @@ fn simulation_resource_schemas_work_offline() {
         assert_eq!(schema["commands"]["set-status"]["mutates"], true);
     }
 }
+
+#[test]
+fn business_metric_schemas_work_offline() {
+    for resource in ["business-metric", "business-metric-value"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}
