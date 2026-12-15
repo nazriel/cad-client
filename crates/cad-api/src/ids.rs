@@ -138,3 +138,6 @@ identifier!(EmissionFactorId, "An emission-factor identifier.");
 identifier!(FormulaId, "A formula identifier.");
 identifier!(FormulaTermValueId, "A formula-term value identifier.");
 identifier!(SelectionId, "A selection identifier.");
+
+identifier!(MatchingRequestId, "A bulk matching request identifier.");
+identifier!(MatchingResultId, "A bulk matching result identifier.");

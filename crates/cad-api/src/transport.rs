@@ -174,6 +174,24 @@ impl ClientCore {
         decode_json_response(response).await
     }
 
+    pub(crate) async fn execute_bytes<B: Serialize>(
+        &self,
+        request: RequestSpec<B, Vec<u8>>,
+    ) -> Result<Vec<u8>> {
+        let response = self
+            .transport
+            .request_from_spec(request, &self.credentials, self.company_id)?
+            .send()
+            .await
+            .map_err(Error::transport)?;
+        let status = response.status();
+        let bytes = response.bytes().await.map_err(Error::transport)?;
+        if !status.is_success() {
+            return Err(Error::from_api_response(status.as_u16(), &bytes));
+        }
+        Ok(bytes.to_vec())
+    }
+
     pub(crate) async fn identity_for_company(
         &self,
         company_id: CompanyId,

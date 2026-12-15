@@ -51,6 +51,9 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`location`](#cad-cli-schema-location) | Print the CLI schema for location lookup |
 | [`emission-keyword`](#cad-cli-schema-emission-keyword) | Print the emission keyword schema |
 | [`emission-factor`](#cad-cli-schema-emission-factor) | Print the emission factor schema |
+| [`matching-request`](#cad-cli-schema-matching-request) | Print matching request schema |
+| [`matching-result`](#cad-cli-schema-matching-result) | Print matching result schema |
+| [`matching-document`](#cad-cli-schema-matching-document) | Print matching document schema |
 | [`emission-attribute`](#cad-cli-schema-emission-attribute) | Print the emission attribute schema |
 | [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
 | [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
@@ -719,6 +722,54 @@ Print the factor contract:
 
 ```console
 cad-cli schema emission-factor
+```
+
+## cad-cli schema matching-request
+
+Print matching request schema.
+
+```console
+cad-cli schema matching-request [OPTIONS]
+```
+
+### Examples
+
+Print the matching request contract:
+
+```console
+cad-cli schema matching-request
+```
+
+## cad-cli schema matching-result
+
+Print matching result schema.
+
+```console
+cad-cli schema matching-result [OPTIONS]
+```
+
+### Examples
+
+Print the matching result contract:
+
+```console
+cad-cli schema matching-result
+```
+
+## cad-cli schema matching-document
+
+Print matching document schema.
+
+```console
+cad-cli schema matching-document [OPTIONS]
+```
+
+### Examples
+
+Print the matching document contract:
+
+```console
+cad-cli schema matching-document
 ```
 
 ## cad-cli schema emission-attribute

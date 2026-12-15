@@ -5280,3 +5280,185 @@ async fn emission_keyword_and_attribute_queries_use_category_and_filters() {
     assert_eq!(query.get("keyword_equals").unwrap(), "Flights - long-haul");
     assert_eq!(query.get("datasetVersionId_equals").unwrap(), version);
 }
+
+#[tokio::test]
+async fn matching_request_create_and_start_use_typed_contract() {
+    let server = mock_server().await;
+    let id = "00000000-0000-0000-0000-000000000001";
+    let document = "00000000-0000-0000-0000-000000000002";
+    let response = serde_json::json!({"id":id,"createdOn":"2026-01-01T00:00:00Z","userId":id,"status":"DRAFT","linesCount":null,"stage":"FILE_UPLOADED","fileMetadata":null,"documentId":document,"companyId":id,"sheetName":null,"sheetRange":null,"datasetIds":[]});
+    Mock::given(method("POST"))
+        .and(path("/api/bulk-matching/v1/matching-requests"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(&response))
+        .mount(&server)
+        .await;
+    let start = format!("/api/bulk-matching/v1/matching-requests/{id}/start");
+    Mock::given(method("POST"))
+        .and(path(&start))
+        .respond_with(ResponseTemplate::new(202).set_body_json(&response))
+        .mount(&server)
+        .await;
+    let tmp = tempfile::tempdir().unwrap();
+    let input = tmp.path().join("request.json");
+    std::fs::write(&input, format!(r#"{{"documentId":"{document}"}}"#)).unwrap();
+    let input = input.to_str().unwrap();
+    let uri = server.uri();
+    for args in [
+        vec!["matching-request", "create", "--input", input],
+        vec!["matching-request", "start", id],
+    ] {
+        let mut argv = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+        ];
+        argv.extend(args);
+        let terminal = FakeTerminal::default();
+        run_cli(&argv, &credentials(), &terminal).await.unwrap();
+        let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+        assert_eq!(output["id"], id);
+    }
+    let requests = server.received_requests().await.unwrap();
+    let created = requests
+        .iter()
+        .find(|r| r.url.path() == "/api/bulk-matching/v1/matching-requests")
+        .unwrap();
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&created.body).unwrap(),
+        serde_json::json!({"documentId":document})
+    );
+    let started = requests.iter().find(|r| r.url.path() == start).unwrap();
+    assert_eq!(started.body, [] as [u8; 0]);
+}
+
+#[tokio::test]
+async fn matching_export_writes_bytes_without_overwriting_existing_file() {
+    let server = mock_server().await;
+    let id = "00000000-0000-0000-0000-000000000001";
+    let route = format!("/api/bulk-matching/v1/matching-requests/{id}/export");
+    Mock::given(method("GET"))
+        .and(path(&route))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(b"xlsx-data".to_vec()))
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("output.xlsx");
+    let uri = server.uri();
+    let args = [
+        "cad-cli",
+        "--server-url",
+        &uri,
+        "--allow-insecure-http",
+        "--output",
+        "json",
+        "matching-request",
+        "export",
+        id,
+        "--out",
+        file.to_str().unwrap(),
+    ];
+    let terminal = FakeTerminal::default();
+    run_cli(&args, &credentials(), &terminal).await.unwrap();
+    assert_eq!(std::fs::read(&file).unwrap(), b"xlsx-data");
+    std::fs::write(&file, b"keep").unwrap();
+    assert!(
+        run_cli(&args, &credentials(), &FakeTerminal::default())
+            .await
+            .is_err()
+    );
+    assert_eq!(std::fs::read(&file).unwrap(), b"keep");
+}
+
+#[tokio::test]
+async fn matching_result_status_uses_request_body_and_reports_count() {
+    let server = mock_server().await;
+    let route = "/api/bulk-matching/v1/matching-results/status";
+    Mock::given(method("PUT"))
+        .and(path(route))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(serde_json::json!({"updatedCount":1})),
+        )
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("status.json");
+    std::fs::write(
+        &input,
+        r#"{"resultIds":["00000000-0000-0000-0000-000000000001"],"status":"ACTIVE"}"#,
+    )
+    .unwrap();
+    let uri = server.uri();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "matching-result",
+            "set-status",
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output["updatedCount"], 1);
+    let requests = server.received_requests().await.unwrap();
+    let request = requests.iter().find(|r| r.url.path() == route).unwrap();
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&request.body).unwrap()["status"],
+        "ACTIVE"
+    );
+}
+
+#[tokio::test]
+async fn matching_document_preview_passes_sheet_and_range() {
+    let server = mock_server().await;
+    let id = "00000000-0000-0000-0000-000000000001";
+    let route = format!("/api/bulk-matching/v1/documents/{id}/preview");
+    let body = serde_json::json!({"documentId":id,"sheets":[],"sheetName":"Flights","range":"A1:B2","headers":["Flight"],"previewRowsHead":[{"Flight":"BRU"}],"previewRowsTail":[],"total":1,"dataTypes":{"Flight":"string"}});
+    Mock::given(method("GET"))
+        .and(path(&route))
+        .respond_with(ResponseTemplate::new(200).set_body_json(&body))
+        .mount(&server)
+        .await;
+    let uri = server.uri();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "matching-document",
+            "preview",
+            id,
+            "--sheet-name",
+            "Flights",
+            "--range",
+            "A1:B2",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output["previewRowsHead"][0]["Flight"], "BRU");
+    let requests = server.received_requests().await.unwrap();
+    let req = requests.iter().find(|r| r.url.path() == route).unwrap();
+    let query: std::collections::HashMap<_, _> = req.url.query_pairs().collect();
+    assert_eq!(query.get("sheetName").unwrap(), "Flights");
+    assert_eq!(query.get("range").unwrap(), "A1:B2");
+}

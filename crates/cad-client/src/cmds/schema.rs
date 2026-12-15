@@ -214,6 +214,18 @@ const INVENTORY_LINE_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema inventory-line",
     "Print the inventory-line schema",
 )];
+const MATCHING_REQUEST_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema matching-request",
+    "Print the matching request contract",
+)];
+const MATCHING_RESULT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema matching-result",
+    "Print the matching result contract",
+)];
+const MATCHING_DOCUMENT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema matching-document",
+    "Print the matching document contract",
+)];
 const EMISSION_FACTOR_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema emission-factor",
     "Print the factor contract",
@@ -364,6 +376,15 @@ enum Command {
     /// Print the emission factor schema.
     #[command(after_help = help::examples(EMISSION_FACTOR_EXAMPLES))]
     EmissionFactor,
+    /// Print matching request schema.
+    #[command(after_help=help::examples(MATCHING_REQUEST_EXAMPLES))]
+    MatchingRequest,
+    /// Print matching result schema.
+    #[command(after_help=help::examples(MATCHING_RESULT_EXAMPLES))]
+    MatchingResult,
+    /// Print matching document schema.
+    #[command(after_help=help::examples(MATCHING_DOCUMENT_EXAMPLES))]
+    MatchingDocument,
     /// Print the emission attribute schema.
     #[command(after_help = help::examples(EMISSION_ATTRIBUTE_EXAMPLES))]
     EmissionAttribute,
@@ -410,6 +431,9 @@ impl Group {
             Command::Location => super::location::schema(),
             Command::EmissionKeyword => super::emission_keyword::schema(),
             Command::EmissionFactor => super::emission_factor::schema(),
+            Command::MatchingRequest => super::matching_request::schema(),
+            Command::MatchingResult => super::matching_result::schema(),
+            Command::MatchingDocument => super::matching_document::schema(),
             Command::EmissionAttribute => super::emission_attribute::schema(),
             Command::Formula => super::formula::schema(),
             Command::InventoryLine => super::inventory_line::schema(),
@@ -587,6 +611,12 @@ fn list_schema() -> Value {
             "name": "inventory-line",
             "cardinality": "collection",
             "commands": ["list", "get", "create", "patch", "delete", "reactivate", "duplicate", "remove-status", "patch-batch", "set-status", "emission-details", "lifecycle-cache", "counts"]
+        }, {
+            "name": "matching-request", "cardinality": "collection", "commands": ["list","get","create","patch","tracking","inspect","start","export"]
+        }, {
+            "name": "matching-result", "cardinality": "collection", "commands": ["list","get","patch","set-status"]
+        }, {
+            "name": "matching-document", "cardinality": "lookup", "commands": ["preview"]
         }, {
             "name": "emission-factor", "cardinality": "collection", "commands": ["list"]
         }, {

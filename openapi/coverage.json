@@ -93,6 +93,97 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "57cdb59ebd6241c6fc8e7c509949523ec17d885fd9e318529e126973dbf6ba2d"
     },
+    "GET /api/bulk-matching/v1/documents/{document_id}/preview": {
+      "status": "supported",
+      "sdk": "BulkMatching::preview",
+      "cli": "matching-document preview",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "18284347cc80bb16bff885ccb9cc4c3e925cca7ef6c3f5cba57b512d35404d9b"
+    },
+    "GET /api/bulk-matching/v1/matching-requests": {
+      "status": "supported",
+      "sdk": "BulkMatching::list_requests",
+      "cli": "matching-request list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "9fd85829919309464a6b882a5a35fd33094432864acd6c0400b7e7f4f186dfbe"
+    },
+    "POST /api/bulk-matching/v1/matching-requests": {
+      "status": "supported",
+      "sdk": "BulkMatching::create_request",
+      "cli": "matching-request create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "967ffcc51068492a1d407d1f89929bb22e560c53405fc1ac9300863b6adb308d"
+    },
+    "GET /api/bulk-matching/v1/matching-requests/{request_id}": {
+      "status": "supported",
+      "sdk": "BulkMatching::get_request",
+      "cli": "matching-request get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "c7cf91c00ab14804113b89de2c32f3ae5589cbd00b83d3416065163792d0d6b1"
+    },
+    "PATCH /api/bulk-matching/v1/matching-requests/{request_id}": {
+      "status": "supported",
+      "sdk": "BulkMatching::update_request",
+      "cli": "matching-request patch",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "a0361a9c81afece375909bc327fc3979c03bd2d0e97cfce5e5ed8a206f961e11"
+    },
+    "GET /api/bulk-matching/v1/matching-requests/{request_id}/export": {
+      "status": "supported",
+      "sdk": "BulkMatching::export",
+      "cli": "matching-request export",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "805769a69cf659932b677b3e6cbaeb27561f04430735af44e32602da9deb4b24"
+    },
+    "POST /api/bulk-matching/v1/matching-requests/{request_id}/inspect": {
+      "status": "supported",
+      "sdk": "BulkMatching::inspect",
+      "cli": "matching-request inspect",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "a7ba5c1b155ab42e73aeb55fad11da9530b09b960657b2f09a69ddb740dc7b86"
+    },
+    "POST /api/bulk-matching/v1/matching-requests/{request_id}/start": {
+      "status": "supported",
+      "sdk": "BulkMatching::start",
+      "cli": "matching-request start",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "2e9a6ef6dde20fbdee3c68d3b03f9d6ab2ef5d6c3b50adf3081d472b1aff4451"
+    },
+    "GET /api/bulk-matching/v1/matching-requests/{request_id}/tracking": {
+      "status": "supported",
+      "sdk": "BulkMatching::tracking",
+      "cli": "matching-request tracking",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "92b83032cbfa2b4932c5aed5073947c4c2cb8a07281942f108f5e218d76ed721"
+    },
+    "GET /api/bulk-matching/v1/matching-results": {
+      "status": "supported",
+      "sdk": "BulkMatching::list_results",
+      "cli": "matching-result list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "acd6c3c66a6c83aa975bc839e34b3e4acd8fb2c001e362eb3c7d59f1f2cf34c5"
+    },
+    "PATCH /api/bulk-matching/v1/matching-results": {
+      "status": "supported",
+      "sdk": "BulkMatching::update_results",
+      "cli": "matching-result patch",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "ac18cedd0be7fcda6a06802b31b31a3edeabdd54f6d7acf1f8e09de9cbed959e"
+    },
+    "PUT /api/bulk-matching/v1/matching-results/status": {
+      "status": "supported",
+      "sdk": "BulkMatching::set_result_status",
+      "cli": "matching-result set-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "120f255aa17a346fa3c3d82e1dfe93f6282f4c37a0d7563e6e669e9dcb81ee32"
+    },
+    "GET /api/bulk-matching/v1/matching-results/{result_id}": {
+      "status": "supported",
+      "sdk": "BulkMatching::get_result",
+      "cli": "matching-result get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "4a3548e51503b7bb043e7f60f32bcbb01edd41e5602ece6d55138db9890d489c"
+    },
     "GET /api/business-metrics/v1/business-metric-values": {
       "status": "supported",
       "sdk": "BusinessMetricValues::list",
