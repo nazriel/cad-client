@@ -450,13 +450,103 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "fb80e04b4a675f6f27d0a66bb8152810216aa3f8289806b1cf543b33e12e41cf"
     },
+    "GET /api/measurements/v1/formulas": {
+      "status": "supported",
+      "sdk": "InventoryLines::formulas",
+      "cli": "formula list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "182dd69c031509a74fc49db4ddcb1e65d13df21b5d5e9fe4ba2ff91dd58ce9c7"
+    },
     "GET /api/measurements/v1/inventory-lines": {
-      "status": "review",
-      "note": "Existing coverage document: List inventory lines; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "InventoryLines::list",
+      "cli": "inventory-line list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "dc5cb0672e975687e81177cf63d9d99a6b485952b74bfdf508d62685b8f8fc6a"
+    },
+    "PATCH /api/measurements/v1/inventory-lines": {
+      "status": "supported",
+      "sdk": "InventoryLines::patch_batch",
+      "cli": "inventory-line patch-batch",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "ff8466e3206431858b5b84dbbfd4fcce9ea7929c0caa0984351d1bf3b3f29246"
     },
     "POST /api/measurements/v1/inventory-lines": {
-      "status": "review",
-      "note": "Existing coverage document: Create inventory line; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "InventoryLines::create",
+      "cli": "inventory-line create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "db42ca62cd15733b1c75dd0a68c9386f7cde1c6dbba8c6e0649dd13ff70b7152"
+    },
+    "POST /api/measurements/v1/inventory-lines/count-attachments-comments": {
+      "status": "supported",
+      "sdk": "InventoryLines::counts",
+      "cli": "inventory-line counts",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "b05f3db1869b3bc015479145d1101e5a663bd613ef0c37c444578408520e3e25"
+    },
+    "DELETE /api/measurements/v1/inventory-lines/{measurement_id}": {
+      "status": "supported",
+      "sdk": "InventoryLines::delete",
+      "cli": "inventory-line delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "9efd6e4aa163b4ab9415c4b385cdb0baadf4b8b3de4b3c9d67d45231e5bb9397"
+    },
+    "GET /api/measurements/v1/inventory-lines/{measurement_id}": {
+      "status": "supported",
+      "sdk": "InventoryLines::get",
+      "cli": "inventory-line get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "60d2e022550ea0f073c2205d15cd97c0f899c052bb06baf6fd8594d0d84e0d82"
+    },
+    "PATCH /api/measurements/v1/inventory-lines/{measurement_id}": {
+      "status": "supported",
+      "sdk": "InventoryLines::patch",
+      "cli": "inventory-line patch",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "902a20f99d4f4a4a12300d0f8683b23fec254f02471b02a732343342a5baf093"
+    },
+    "POST /api/measurements/v1/inventory-lines/{measurement_id}/duplicate": {
+      "status": "supported",
+      "sdk": "InventoryLines::duplicate",
+      "cli": "inventory-line duplicate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "4014b1170d2e8188ce2b2719249417500942de497023953fad9d06cce747b5b2"
+    },
+    "GET /api/measurements/v1/inventory-lines/{measurement_id}/emission-details": {
+      "status": "supported",
+      "sdk": "InventoryLines::emission_details",
+      "cli": "inventory-line emission-details",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "1a3145b385d8630670bbf50f1e5e150bed4b1236d01401199c898398b04f230f"
+    },
+    "GET /api/measurements/v1/inventory-lines/{measurement_id}/lifecycle-cache": {
+      "status": "supported",
+      "sdk": "InventoryLines::lifecycle_cache",
+      "cli": "inventory-line lifecycle-cache",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "91d656edccf1abb4b038a3d905787fd7068181b1a8f65282fa28b6bbd4849cfe"
+    },
+    "PATCH /api/measurements/v1/inventory-lines/{measurement_id}/reactivate": {
+      "status": "supported",
+      "sdk": "InventoryLines::reactivate",
+      "cli": "inventory-line reactivate",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "187fb7c3c1f7c98310f545b39b12f1933a9652781c18b70bea2ba9f1fa1d2cfe"
+    },
+    "PUT /api/measurements/v1/inventory-lines/{measurement_id}/remove-status": {
+      "status": "supported",
+      "sdk": "InventoryLines::remove_status",
+      "cli": "inventory-line remove-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "ca355d2e5c72611773980ba0e59feb304816ae2dd1bfa4987c1328884502745d"
+    },
+    "POST /api/measurements/v2/inventory-lines/update-status": {
+      "status": "supported",
+      "sdk": "InventoryLines::update_status",
+      "cli": "inventory-line set-status",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "52dbe75941e4202c7d5f3a47ad93d9b9054b38d7385147b65d2e0b20d5e1ab89"
     },
     "GET /api/organizational-units/v1/organizational-units": {
       "status": "supported",
