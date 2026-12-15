@@ -120,9 +120,11 @@ pub struct InventoryLineCreate {
     pub show_as_range: bool,
     /// `startDate`.
     #[serde(rename = "startDate")]
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub start_date: Date,
     /// `endDate`.
     #[serde(rename = "endDate")]
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub end_date: Date,
     /// `keyword`.
     #[serde(rename = "keyword")]
@@ -575,9 +577,11 @@ pub struct Measurement {
     pub show_as_range: bool,
     /// `startDate`.
     #[serde(rename = "startDate")]
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub start_date: Date,
     /// `endDate`.
     #[serde(rename = "endDate")]
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub end_date: Date,
     /// `keyword`.
     #[serde(rename = "keyword")]
@@ -652,9 +656,11 @@ pub struct MeasurementWithProps {
     pub show_as_range: bool,
     /// `startDate`.
     #[serde(rename = "startDate")]
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub start_date: Date,
     /// `endDate`.
     #[serde(rename = "endDate")]
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub end_date: Date,
     /// `keyword`.
     #[serde(rename = "keyword")]
@@ -796,6 +802,7 @@ pub struct MeasurementWithProps {
     pub is_preferred_source: bool,
     /// `createdAt`.
     #[serde(rename = "createdAt")]
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub created_at: Timestamp,
 }
 
