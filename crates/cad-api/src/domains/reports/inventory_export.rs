@@ -49,8 +49,10 @@ pub struct InventoryExportRow {
     /// Inventory-line description.
     pub description: String,
     /// Inclusive first day.
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub start_date: Date,
     /// Inclusive last day.
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub end_date: Date,
     /// Remaining platform-defined export columns.
     #[serde(flatten)]

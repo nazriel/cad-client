@@ -63,8 +63,10 @@ macro_rules! metric_value_fields {
         #[serde(rename_all="camelCase" $($extra)*)]
         pub struct $name {
             /// Inclusive first day.
+            #[schemars(schema_with = "crate::temporal_schema::date")]
             pub start_date:Date,
             /// Inclusive last day.
+            #[schemars(schema_with = "crate::temporal_schema::date")]
             pub end_date:Date,
             /// Whether displayed as a range.
             pub show_as_range:bool,
@@ -92,8 +94,10 @@ pub struct BusinessMetricValue {
     #[schemars(with = "String")]
     pub id: BusinessMetricValueId,
     /// Inclusive first day.
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub start_date: Date,
     /// Inclusive last day.
+    #[schemars(schema_with = "crate::temporal_schema::date")]
     pub end_date: Date,
     /// Whether displayed as a range.
     pub show_as_range: bool,

@@ -191,6 +191,7 @@ pub struct Report {
     /// JSON version.
     pub json_version: i64,
     /// Creation timestamp.
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub created_on: Timestamp,
     /// Creator's first name.
     pub creator_first_name: Option<String>,
