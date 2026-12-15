@@ -10,10 +10,114 @@ cad-cli document [OPTIONS] <COMMAND>
 
 | Command | Description |
 |---|---|
+| [`get`](#cad-cli-document-get) | Get document metadata by ID |
+| [`list`](#cad-cli-document-list) | List documents for a record from JSON --input <file\|-> |
+| [`link`](#cad-cli-document-link) | Link a document to records from JSON --input <file\|-> |
+| [`unlink`](#cad-cli-document-unlink) | Unlink a document from records after confirmation; this can delete the document |
 | [`upload`](#cad-cli-document-upload) | Stream a local file to CAD object storage |
 | [`download`](#cad-cli-document-download) | Download a document using a presigned storage URL |
 
 Every command also accepts the [global options](README.md#global-options).
+
+## cad-cli document get
+
+Get document metadata by ID.
+
+```console
+cad-cli document get [OPTIONS] <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Examples
+
+Read document metadata:
+
+```console
+cad-cli --output json document get 00000000-0000-0000-0000-000000000001
+```
+
+## cad-cli document list
+
+List documents for a record from JSON --input <file|->.
+
+```console
+cad-cli document list [OPTIONS] --input <INPUT>
+```
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+List documents attached to a record:
+
+```console
+cad-cli --output json document list --input record.json
+```
+
+## cad-cli document link
+
+Link a document to records from JSON --input <file|->.
+
+```console
+cad-cli document link [OPTIONS] --input <INPUT> <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+Link a document to records:
+
+```console
+cad-cli --output json document link 00000000-0000-0000-0000-000000000001 --input records.json
+```
+
+## cad-cli document unlink
+
+Unlink a document from records after confirmation; this can delete the document.
+
+```console
+cad-cli document unlink [OPTIONS] --input <INPUT> <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+Unlink a document from records:
+
+```console
+cad-cli --output json document unlink 00000000-0000-0000-0000-000000000001 --input records.json --yes
+```
 
 ## cad-cli document upload
 

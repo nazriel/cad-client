@@ -125,3 +125,6 @@ identifier!(RiskUnitId, "A risk-unit identifier.");
 identifier!(RiskResultId, "A risk-result identifier.");
 identifier!(SystemThemeId, "A system-theme identifier.");
 identifier!(ImageId, "An image identifier.");
+
+identifier!(CommentId, "A comment identifier.");
+identifier!(RecordId, "A record identifier.");

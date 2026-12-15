@@ -44,6 +44,8 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`risk-result`](#cad-cli-schema-risk-result) | Print the CLI schema for risk-result |
 | [`system-theme`](#cad-cli-schema-system-theme) | Print the CLI schema for system-theme |
 | [`theme`](#cad-cli-schema-theme) | Print the CLI schema for theme |
+| [`comment`](#cad-cli-schema-comment) | Print the CLI schema for comments |
+| [`document`](#cad-cli-schema-document) | Print the CLI schema for documents |
 | [`location`](#cad-cli-schema-location) | Print the CLI schema for location lookup |
 | [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
 | [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
@@ -600,6 +602,38 @@ Print the theme schema:
 
 ```console
 cad-cli schema theme
+```
+
+## cad-cli schema comment
+
+Print the CLI schema for comments.
+
+```console
+cad-cli schema comment [OPTIONS]
+```
+
+### Examples
+
+Print the comment schema:
+
+```console
+cad-cli schema comment
+```
+
+## cad-cli schema document
+
+Print the CLI schema for documents.
+
+```console
+cad-cli schema document [OPTIONS]
+```
+
+### Examples
+
+Print the document schema:
+
+```console
+cad-cli schema document
 ```
 
 ## cad-cli schema location

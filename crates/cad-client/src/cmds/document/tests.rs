@@ -152,3 +152,13 @@ async fn an_existing_target_is_refused_without_force() {
     assert!(error.to_string().contains("--force"));
     assert_eq!(std::fs::read(&out).expect("destination"), b"previous");
 }
+
+#[test]
+fn schema_describes_unlink_and_its_confirmation() {
+    let schema = super::schema();
+    assert_eq!(schema["commands"]["unlink"]["confirmationRequired"], true);
+    assert_eq!(
+        schema["commands"]["link"]["input"]["properties"]["recordIds"]["minItems"],
+        1
+    );
+}

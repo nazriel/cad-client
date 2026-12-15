@@ -177,6 +177,90 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "172aa64aeba8b48283efad1bb951288bccac13410e4509a6b8bf6b9bab5567d7"
     },
+    "DELETE /api/comments/v2/comments": {
+      "status": "supported",
+      "sdk": "Comments::delete_record",
+      "cli": "comment delete-record",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "93c590b107a58995752ba0dba8e342d0b12105bbd482813aff357490bc25d523"
+    },
+    "GET /api/comments/v2/comments": {
+      "status": "supported",
+      "sdk": "Comments::read_record",
+      "cli": "comment read-record",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "946aae00f28241d20b36c0bb05de860fd1fb9150845bc59d17c60b3a15a29257"
+    },
+    "POST /api/comments/v2/comments": {
+      "status": "supported",
+      "sdk": "Comments::create",
+      "cli": "comment create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "3997b83efe882b2f1f9a6497a36477884cf66a1e8b0b994f8e591f25279ff72c"
+    },
+    "POST /api/comments/v2/comments/batch": {
+      "status": "supported",
+      "sdk": "Comments::create_batch",
+      "cli": "comment create-batch",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "15c7b62a5bf0c6d8b6f6349dafc12882d0f84eee8b58f06ce36ba2a8a9447e4b"
+    },
+    "DELETE /api/comments/v2/comments/{comment_id}": {
+      "status": "supported",
+      "sdk": "Comments::delete",
+      "cli": "comment delete",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "5b9fbfe75f7fcd396ff326d198f4d5820411f531df0ae88d44cc3bfbb193436a"
+    },
+    "GET /api/comments/v2/comments/{comment_id}": {
+      "status": "supported",
+      "sdk": "Comments::get",
+      "cli": "comment get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "9e6418adf50c2dea5e0066aeb04d865a2d70491cf3d690ad263c3063800a7603"
+    },
+    "PATCH /api/comments/v2/comments/{comment_id}": {
+      "status": "supported",
+      "sdk": "Comments::update",
+      "cli": "comment update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "e2203e23c013edb714a7f87475617f823502a64505daf4310d148ac8cd878490"
+    },
+    "GET /api/documents/v1/documents/{document_id}": {
+      "status": "supported",
+      "sdk": "Documents::get",
+      "cli": "document get",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "7d43df4300a17b6b0fa7f1af5d0905df8cf039ed52c0a69c7be6959e601aad65"
+    },
+    "GET /api/documents/v1/documents/{document_id}/pre-signed-read": {
+      "status": "supported",
+      "sdk": "Documents::prepare_download and Documents::download_file",
+      "cli": "document download",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "2baf262ac9a3cda6607dd952e1c56211cdf10e05d830e42c19fc50921f64f183"
+    },
+    "POST /api/documents/v1/documents/{document_id}/unlink-records": {
+      "status": "supported",
+      "sdk": "Documents::unlink",
+      "cli": "document unlink",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "dd7350aa5f2b87d106dc64a251e2326f6755204c392bdbdb79bef6c5009d0d80"
+    },
+    "GET /api/documents/v2/documents": {
+      "status": "supported",
+      "sdk": "Documents::list",
+      "cli": "document list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "c75c642e7ddfaee902a5101027d2a7104f2a9043e4fa45c925d954527e66b909"
+    },
+    "POST /api/documents/v2/documents/{document_id}/link-records": {
+      "status": "supported",
+      "sdk": "Documents::link",
+      "cli": "document link",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "96422798419577eef803a97f111931582a60f05afe6d49430e461088e9d9f65b"
+    },
     "POST /api/documents/v2/pre-signed-write": {
       "status": "supported",
       "sdk": "Documents::prepare_upload and Documents::upload_file",

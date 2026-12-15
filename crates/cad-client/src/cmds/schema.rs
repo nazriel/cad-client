@@ -198,6 +198,14 @@ const THEME_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema theme",
     "Print the theme schema",
 )];
+const COMMENT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema comment",
+    "Print the comment schema",
+)];
+const DOCUMENT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema document",
+    "Print the document schema",
+)];
 const LOCATION_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema location",
     "Print the location lookup contract",
@@ -315,6 +323,12 @@ enum Command {
     /// Print the CLI schema for theme.
     #[command(after_help = help::examples(THEME_EXAMPLES))]
     Theme,
+    /// Print the CLI schema for comments.
+    #[command(after_help = help::examples(COMMENT_EXAMPLES))]
+    Comment,
+    /// Print the CLI schema for documents.
+    #[command(after_help = help::examples(DOCUMENT_EXAMPLES))]
+    Document,
     /// Print the CLI schema for location lookup.
     #[command(after_help = help::examples(LOCATION_EXAMPLES))]
     Location,
@@ -359,6 +373,8 @@ impl Group {
             Command::Unit => super::unit::schema(),
             Command::UnitClass => super::unit_class::schema(),
             Command::Location => super::location::schema(),
+            Command::Comment => super::comment::schema(),
+            Command::Document => super::document::schema(),
             Command::RiskUnit => super::risk_unit::schema(),
             Command::RiskResult => super::risk_result::schema(),
             Command::SystemTheme => super::system_theme::schema(),
@@ -515,6 +531,14 @@ fn list_schema() -> Value {
             "name": "theme",
             "cardinality": "singleton",
             "commands": ["read"]
+        }, {
+            "name": "comment",
+            "cardinality": "collection",
+            "commands": ["get", "read-record", "create", "create-batch", "update", "delete", "delete-record"]
+        }, {
+            "name": "document",
+            "cardinality": "collection",
+            "commands": ["get", "list", "link", "unlink", "upload", "download"]
         }, {
             "name": "location",
             "cardinality": "lookup",

@@ -5004,3 +5004,94 @@ async fn system_theme_update_uses_path_id_in_wire_body() {
     assert!(sent["logo"].is_null());
     assert!(sent.get("invertLogoColors").is_none());
 }
+
+#[tokio::test]
+async fn comment_read_record_maps_no_content_to_json_null() {
+    let server = mock_server().await;
+    Mock::given(method("GET"))
+        .and(path("/api/comments/v2/comments"))
+        .respond_with(ResponseTemplate::new(204))
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("record.json");
+    std::fs::write(
+        &input,
+        r#"{"recordId":"00000000-0000-0000-0000-000000000001","recordModel":"RISK_UNIT"}"#,
+    )
+    .unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "comment",
+            "read-record",
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("empty comment succeeds");
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert!(output.is_null());
+    let requests = server.received_requests().await.unwrap();
+    let request = requests
+        .iter()
+        .find(|r| r.url.path() == "/api/comments/v2/comments")
+        .unwrap();
+    assert!(
+        request
+            .url
+            .query_pairs()
+            .any(|(k, v)| k == "recordModel" && v == "RISK_UNIT")
+    );
+}
+
+#[tokio::test]
+async fn document_link_sends_record_batch_to_v2_route() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(201);
+    let record = Uuid::from_u128(202);
+    let route = format!("/api/documents/v2/documents/{id}/link-records");
+    Mock::given(method("POST")).and(path(route.clone())).respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"id":id,"isReadonly":false,"fileName":"evidence.pdf","mimetype":"application/pdf","contentLength":10}))).mount(&server).await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("records.json");
+    std::fs::write(
+        &input,
+        serde_json::to_vec(&serde_json::json!({"recordIds":[record],"recordModel":"RISK_UNIT"}))
+            .unwrap(),
+    )
+    .unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "document",
+            "link",
+            &id.to_string(),
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("document link succeeds");
+    let requests = server.received_requests().await.unwrap();
+    let request = requests.iter().find(|r| r.url.path() == route).unwrap();
+    let sent: serde_json::Value = serde_json::from_slice(&request.body).unwrap();
+    assert_eq!(sent["recordIds"][0], record.to_string());
+    assert_eq!(sent["recordModel"], "RISK_UNIT");
+}

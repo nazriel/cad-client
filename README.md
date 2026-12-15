@@ -353,6 +353,7 @@ same in the terminal.
 | [`inventory-line`](docs/cli/inventory-line.md) | Read and mutate inventory lines |
 | [`inventory-export`](docs/cli/inventory-export.md) | Fetch cursor-paginated inventory exports |
 | [`import`](docs/cli/import.md) | Manage import records and processing status |
+| [`comment`](docs/cli/comment.md) | Manage record comments |
 | [`risk-unit`](docs/cli/risk-unit.md) | Manage risk-unit |
 | [`risk-result`](docs/cli/risk-result.md) | Manage risk-result |
 | [`system-theme`](docs/cli/system-theme.md) | Manage system-theme |
