@@ -1452,5 +1452,161 @@ fn status_schema_needs_no_credentials_or_server() {
         .clone();
     let schema: serde_json::Value = serde_json::from_slice(&output).expect("schema output is JSON");
     assert_eq!(schema["resource"], "status");
-    assert_eq!(schema["commands"]["list-groups"]["mutates"], false);
+    assert_eq!(schema["commands"]["list"]["mutates"], false);
+    for resource in ["status-group", "status-set"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value =
+            serde_json::from_slice(&output).expect("schema output is JSON");
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}
+
+#[test]
+fn target_schema_needs_no_credentials_or_server() {
+    let output = cad_cli()
+        .args(["schema", "target"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).expect("schema output is JSON");
+    assert_eq!(schema["resource"], "target");
+    assert_eq!(schema["commands"]["update"]["mutates"], true);
+    let output = cad_cli()
+        .args(["schema", "target-set"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).expect("schema output is JSON");
+    assert_eq!(schema["resource"], "target-set");
+    assert_eq!(schema["commands"]["create"]["mutates"], true);
+}
+
+#[test]
+fn tag_resource_schemas_work_offline() {
+    for resource in ["custom-field", "custom-option"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value =
+            serde_json::from_slice(&output).expect("schema output is JSON");
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}
+
+#[test]
+fn unit_and_uncertainty_schemas_work_offline() {
+    for resource in ["unit", "unit-class", "uncertainty"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value =
+            serde_json::from_slice(&output).expect("schema output is JSON");
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}
+
+#[test]
+fn simulation_schema_works_offline() {
+    let output = cad_cli()
+        .args(["schema", "simulation"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(schema["resource"], "simulation");
+    assert_eq!(schema["commands"]["results"]["options"][1]["maximum"], 1000);
+}
+
+#[test]
+fn simulation_resource_schemas_work_offline() {
+    for resource in [
+        "simulation-group",
+        "simulation-action",
+        "simulation-manipulation",
+    ] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["set-status"]["mutates"], true);
+    }
+}
+
+#[test]
+fn business_metric_schemas_work_offline() {
+    for resource in ["business-metric", "business-metric-value"] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+        assert_eq!(schema["commands"]["list"]["mutates"], false);
+    }
+}
+
+#[test]
+fn report_schema_works_offline() {
+    let output = cad_cli()
+        .args(["schema", "report"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(schema["resource"], "report");
+}
+
+#[test]
+fn report_catalog_schemas_work_offline() {
+    for resource in [
+        "disclosure",
+        "disclosure-response",
+        "report-file",
+        "report-template",
+        "report-theme",
+        "inventory-export",
+    ] {
+        let output = cad_cli()
+            .args(["schema", resource])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let schema: serde_json::Value = serde_json::from_slice(&output).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
 }

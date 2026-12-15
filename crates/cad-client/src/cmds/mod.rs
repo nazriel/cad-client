@@ -3,18 +3,37 @@
 pub mod activity_category;
 pub mod activity_group;
 pub mod benchmark;
+pub mod business_metric;
+pub mod business_metric_value;
 pub mod company;
 pub mod company_template;
 pub mod custom_field;
 pub mod custom_option;
+pub mod disclosure;
+pub mod disclosure_response;
 pub mod document;
 pub mod generate;
+pub mod inventory_export;
 pub mod inventory_line;
 pub mod organizational_unit;
 pub mod report;
+pub mod report_file;
+pub mod report_template;
+pub mod report_theme;
 pub mod reporting_period;
 pub mod schema;
+pub mod simulation;
+pub mod simulation_action;
+pub mod simulation_group;
+pub mod simulation_manipulation;
 pub mod status;
+pub mod status_group;
+pub mod status_set;
+pub mod target;
+pub mod target_set;
+pub mod uncertainty;
+pub mod unit;
+pub mod unit_class;
 pub mod update;
 pub mod r#use;
 
@@ -78,6 +97,10 @@ pub enum Command {
     ActivityGroup(activity_group::Group),
     /// Read and update the company benchmark.
     Benchmark(benchmark::Group),
+    /// Manage business metrics.
+    BusinessMetric(business_metric::Group),
+    /// Manage business metric values.
+    BusinessMetricValue(business_metric_value::Group),
     /// Inspect and create companies available to the current API key.
     Company(company::Group),
     /// Inspect reusable company templates available to the current API key.
@@ -86,6 +109,8 @@ pub enum Command {
     ReportingPeriod(reporting_period::Group),
     /// Read and mutate inventory lines.
     InventoryLine(inventory_line::Group),
+    /// Fetch cursor-paginated inventory exports.
+    InventoryExport(inventory_export::Group),
     /// Manage the company's organizational units.
     OrganizationalUnit(organizational_unit::Group),
     /// Upload and download supporting documents.
@@ -96,8 +121,40 @@ pub enum Command {
     CustomOption(custom_option::Group),
     /// Create and inspect generated reports.
     Report(report::Group),
-    /// List company statuses, status groups and status sets.
+    /// List report disclosures.
+    Disclosure(disclosure::Group),
+    /// Manage disclosure responses.
+    DisclosureResponse(disclosure_response::Group),
+    /// List report files and obtain download URLs.
+    ReportFile(report_file::Group),
+    /// List report templates.
+    ReportTemplate(report_template::Group),
+    /// Manage report themes.
+    ReportTheme(report_theme::Group),
+    /// List company statuses and view their hierarchy.
     Status(status::Group),
+    /// Manage simulations and inspect their results.
+    Simulation(simulation::Group),
+    /// Manage simulation actions and templates.
+    SimulationAction(simulation_action::Group),
+    /// Manage simulation groups.
+    SimulationGroup(simulation_group::Group),
+    /// Manage simulation manipulations.
+    SimulationManipulation(simulation_manipulation::Group),
+    /// List company status groups.
+    StatusGroup(status_group::Group),
+    /// List company status sets.
+    StatusSet(status_set::Group),
+    /// Manage individual company targets.
+    Target(target::Group),
+    /// Manage the company's target set.
+    TargetSet(target_set::Group),
+    /// Manage measurement units.
+    Unit(unit::Group),
+    /// List unit classes.
+    UnitClass(unit_class::Group),
+    /// List uncertainty classifications.
+    Uncertainty(uncertainty::Group),
     /// Print a machine-readable schema for a CLI resource.
     Schema(schema::Group),
     /// Print a shell completion script that also completes IDs from the platform.
@@ -141,6 +198,10 @@ impl Command {
             }
             Self::ActivityGroup(group) => Invocation::Online(OnlineCommand::ActivityGroup(group)),
             Self::Benchmark(group) => Invocation::Online(OnlineCommand::Benchmark(group)),
+            Self::BusinessMetric(group) => Invocation::Online(OnlineCommand::BusinessMetric(group)),
+            Self::BusinessMetricValue(group) => {
+                Invocation::Online(OnlineCommand::BusinessMetricValue(group))
+            }
             Self::Company(group) => Invocation::Online(OnlineCommand::Company(group)),
             Self::CompanyTemplate(group) => {
                 Invocation::Online(OnlineCommand::CompanyTemplate(group))
@@ -149,6 +210,9 @@ impl Command {
                 Invocation::Online(OnlineCommand::ReportingPeriod(group))
             }
             Self::InventoryLine(group) => Invocation::Online(OnlineCommand::InventoryLine(group)),
+            Self::InventoryExport(group) => {
+                Invocation::Online(OnlineCommand::InventoryExport(group))
+            }
             Self::OrganizationalUnit(group) => {
                 Invocation::Online(OnlineCommand::OrganizationalUnit(group))
             }
@@ -156,7 +220,31 @@ impl Command {
             Self::CustomField(group) => Invocation::Online(OnlineCommand::CustomField(group)),
             Self::CustomOption(group) => Invocation::Online(OnlineCommand::CustomOption(group)),
             Self::Report(group) => Invocation::Online(OnlineCommand::Report(group)),
+            Self::Disclosure(group) => Invocation::Online(OnlineCommand::Disclosure(group)),
+            Self::DisclosureResponse(group) => {
+                Invocation::Online(OnlineCommand::DisclosureResponse(group))
+            }
+            Self::ReportFile(group) => Invocation::Online(OnlineCommand::ReportFile(group)),
+            Self::ReportTemplate(group) => Invocation::Online(OnlineCommand::ReportTemplate(group)),
+            Self::ReportTheme(group) => Invocation::Online(OnlineCommand::ReportTheme(group)),
             Self::Status(group) => Invocation::Online(OnlineCommand::Status(group)),
+            Self::Simulation(group) => Invocation::Online(OnlineCommand::Simulation(group)),
+            Self::SimulationAction(group) => {
+                Invocation::Online(OnlineCommand::SimulationAction(group))
+            }
+            Self::SimulationGroup(group) => {
+                Invocation::Online(OnlineCommand::SimulationGroup(group))
+            }
+            Self::SimulationManipulation(group) => {
+                Invocation::Online(OnlineCommand::SimulationManipulation(group))
+            }
+            Self::StatusGroup(group) => Invocation::Online(OnlineCommand::StatusGroup(group)),
+            Self::StatusSet(group) => Invocation::Online(OnlineCommand::StatusSet(group)),
+            Self::Target(group) => Invocation::Online(OnlineCommand::Target(group)),
+            Self::TargetSet(group) => Invocation::Online(OnlineCommand::TargetSet(group)),
+            Self::Unit(group) => Invocation::Online(OnlineCommand::Unit(group)),
+            Self::UnitClass(group) => Invocation::Online(OnlineCommand::UnitClass(group)),
+            Self::Uncertainty(group) => Invocation::Online(OnlineCommand::Uncertainty(group)),
             Self::Schema(group) => Invocation::Offline(OfflineCommand::Schema(group)),
             Self::Completions(args) => Invocation::Offline(OfflineCommand::Completions(args)),
             Self::Man => Invocation::Offline(OfflineCommand::Man),
@@ -229,16 +317,35 @@ pub(crate) enum OnlineCommand {
     ActivityCategory(activity_category::Group),
     ActivityGroup(activity_group::Group),
     Benchmark(benchmark::Group),
+    BusinessMetric(business_metric::Group),
+    BusinessMetricValue(business_metric_value::Group),
     Company(company::Group),
     CompanyTemplate(company_template::Group),
     ReportingPeriod(reporting_period::Group),
     InventoryLine(inventory_line::Group),
+    InventoryExport(inventory_export::Group),
     OrganizationalUnit(organizational_unit::Group),
     Document(document::Group),
     CustomField(custom_field::Group),
     CustomOption(custom_option::Group),
     Report(report::Group),
+    Disclosure(disclosure::Group),
+    DisclosureResponse(disclosure_response::Group),
+    ReportFile(report_file::Group),
+    ReportTemplate(report_template::Group),
+    ReportTheme(report_theme::Group),
     Status(status::Group),
+    Simulation(simulation::Group),
+    SimulationAction(simulation_action::Group),
+    SimulationGroup(simulation_group::Group),
+    SimulationManipulation(simulation_manipulation::Group),
+    StatusGroup(status_group::Group),
+    StatusSet(status_set::Group),
+    Target(target::Group),
+    TargetSet(target_set::Group),
+    Unit(unit::Group),
+    UnitClass(unit_class::Group),
+    Uncertainty(uncertainty::Group),
 }
 
 impl OnlineCommand {
@@ -266,12 +373,17 @@ impl OnlineCommand {
             Self::ActivityCategory(group) => group.run(context, platform.scoped()?.client()).await,
             Self::ActivityGroup(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Benchmark(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::BusinessMetric(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::BusinessMetricValue(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
             // Session-level commands neither prompt nor read local input, so
             // they ignore the [`CommandContext`].
             Self::Company(group) => group.run(context, platform.connected()).await,
             Self::CompanyTemplate(group) => group.run(platform.connected()).await,
             Self::ReportingPeriod(group) => group.run(context, &platform.scoped()?).await,
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
             Self::OrganizationalUnit(group) => {
                 group.run(context, platform.scoped()?.client()).await
             }
@@ -283,7 +395,27 @@ impl OnlineCommand {
             Self::CustomField(group) => group.run(context, platform.scoped()?.client()).await,
             Self::CustomOption(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Report(group) => group.run(context, &platform.scoped()?).await,
+            Self::Disclosure(group) => group.run(platform.scoped()?.client()).await,
+            Self::DisclosureResponse(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
+            Self::ReportFile(group) => group.run(platform.scoped()?.client()).await,
+            Self::ReportTemplate(group) => group.run(platform.scoped()?.client()).await,
+            Self::ReportTheme(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Status(group) => group.run(platform.scoped()?.client()).await,
+            Self::Simulation(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::SimulationAction(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::SimulationGroup(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::SimulationManipulation(group) => {
+                group.run(context, platform.scoped()?.client()).await
+            }
+            Self::StatusGroup(group) => group.run(platform.scoped()?.client()).await,
+            Self::StatusSet(group) => group.run(platform.scoped()?.client()).await,
+            Self::Target(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::TargetSet(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::Unit(group) => group.run(context, platform.scoped()?.client()).await,
+            Self::UnitClass(group) => group.run(platform.scoped()?.client()).await,
+            Self::Uncertainty(group) => group.run(platform.scoped()?.client()).await,
         }
     }
 }

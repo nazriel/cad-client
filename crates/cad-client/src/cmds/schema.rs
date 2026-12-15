@@ -30,6 +30,14 @@ const BENCHMARK_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema benchmark > benchmark-cli-schema.json",
     "Save the benchmark command contract for an automation or LLM client",
 )];
+const BUSINESS_METRIC_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema business-metric",
+    "Print the business-metric command contract",
+)];
+const BUSINESS_METRIC_VALUE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema business-metric-value",
+    "Print the business-metric-value command contract",
+)];
 
 const ACTIVITY_CATEGORY_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema activity-category",
@@ -50,10 +58,46 @@ const COMPANY_TEMPLATE_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema company-template",
     "Print the company-template command contract",
 )];
+const CUSTOM_FIELD_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema custom-field",
+    "Print the custom-field command contract",
+)];
+const CUSTOM_OPTION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema custom-option",
+    "Print the custom-option command contract",
+)];
 
 const REPORTING_PERIOD_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema reporting-period",
     "Print the reporting-period command contract",
+)];
+const REPORT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report",
+    "Print the report command contract",
+)];
+const DISCLOSURE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema disclosure",
+    "Print the disclosure command contract",
+)];
+const DISCLOSURE_RESPONSE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema disclosure-response",
+    "Print the disclosure-response command contract",
+)];
+const REPORT_FILE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report-file",
+    "Print the report-file command contract",
+)];
+const REPORT_TEMPLATE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report-template",
+    "Print the report-template command contract",
+)];
+const REPORT_THEME_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema report-theme",
+    "Print the report-theme command contract",
+)];
+const INVENTORY_EXPORT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema inventory-export",
+    "Print the inventory-export command contract",
 )];
 
 const ORGANIZATIONAL_UNIT_EXAMPLES: &[Example] = &[Example::new(
@@ -64,6 +108,51 @@ const ORGANIZATIONAL_UNIT_EXAMPLES: &[Example] = &[Example::new(
 const STATUS_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema status",
     "Print the status command contract",
+)];
+const SIMULATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation",
+    "Print the simulation command contract",
+)];
+const SIM_ACTION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation-action",
+    "Print the simulation-action command contract",
+)];
+const SIM_GROUP_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation-group",
+    "Print the simulation-group command contract",
+)];
+const SIM_MANIPULATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema simulation-manipulation",
+    "Print the simulation-manipulation command contract",
+)];
+const STATUS_GROUP_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema status-group",
+    "Print the status-group command contract",
+)];
+const STATUS_SET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema status-set",
+    "Print the status-set command contract",
+)];
+
+const TARGET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema target",
+    "Print the target command contract",
+)];
+const TARGET_SET_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema target-set",
+    "Print the target-set command contract",
+)];
+const UNIT_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema unit",
+    "Print the unit command contract",
+)];
+const UNIT_CLASS_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema unit-class",
+    "Print the unit-class command contract",
+)];
+const UNCERTAINTY_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema uncertainty",
+    "Print the uncertainty command contract",
 )];
 
 #[derive(Debug, Subcommand)]
@@ -83,15 +172,81 @@ enum Command {
     /// Print the CLI schema for reusable session-level company templates.
     #[command(after_help = help::examples(COMPANY_TEMPLATE_EXAMPLES))]
     CompanyTemplate,
+    /// Print the CLI schema for custom fields.
+    #[command(after_help = help::examples(CUSTOM_FIELD_EXAMPLES))]
+    CustomField,
+    /// Print the CLI schema for custom options.
+    #[command(after_help = help::examples(CUSTOM_OPTION_EXAMPLES))]
+    CustomOption,
     /// Print the CLI schema for the singleton company benchmark.
     #[command(after_help = help::examples(BENCHMARK_EXAMPLES))]
     Benchmark,
+    /// Print the CLI schema for business metrics.
+    #[command(after_help=help::examples(BUSINESS_METRIC_EXAMPLES))]
+    BusinessMetric,
+    /// Print the CLI schema for business metric values.
+    #[command(after_help=help::examples(BUSINESS_METRIC_VALUE_EXAMPLES))]
+    BusinessMetricValue,
     /// Print the CLI schema for company reporting periods.
     #[command(after_help = help::examples(REPORTING_PERIOD_EXAMPLES))]
     ReportingPeriod,
+    /// Print the CLI schema for reports.
+    #[command(after_help = help::examples(REPORT_EXAMPLES))]
+    Report,
+    /// Print the CLI schema for disclosures.
+    #[command(after_help=help::examples(DISCLOSURE_EXAMPLES))]
+    Disclosure,
+    /// Print the CLI schema for disclosure responses.
+    #[command(after_help=help::examples(DISCLOSURE_RESPONSE_EXAMPLES))]
+    DisclosureResponse,
+    /// Print the CLI schema for report files.
+    #[command(after_help=help::examples(REPORT_FILE_EXAMPLES))]
+    ReportFile,
+    /// Print the CLI schema for report templates.
+    #[command(after_help=help::examples(REPORT_TEMPLATE_EXAMPLES))]
+    ReportTemplate,
+    /// Print the CLI schema for report themes.
+    #[command(after_help=help::examples(REPORT_THEME_EXAMPLES))]
+    ReportTheme,
+    /// Print the CLI schema for inventory exports.
+    #[command(after_help=help::examples(INVENTORY_EXPORT_EXAMPLES))]
+    InventoryExport,
+    /// Print the CLI schema for company targets.
+    #[command(after_help = help::examples(TARGET_EXAMPLES))]
+    Target,
+    /// Print the CLI schema for the company target set.
+    #[command(after_help = help::examples(TARGET_SET_EXAMPLES))]
+    TargetSet,
+    /// Print the CLI schema for units.
+    #[command(after_help = help::examples(UNIT_EXAMPLES))]
+    Unit,
+    /// Print the CLI schema for unit classes.
+    #[command(after_help = help::examples(UNIT_CLASS_EXAMPLES))]
+    UnitClass,
+    /// Print the CLI schema for uncertainties.
+    #[command(after_help = help::examples(UNCERTAINTY_EXAMPLES))]
+    Uncertainty,
     /// Print the CLI schema for company statuses.
     #[command(after_help = help::examples(STATUS_EXAMPLES))]
     Status,
+    /// Print the CLI schema for simulations.
+    #[command(after_help = help::examples(SIMULATION_EXAMPLES))]
+    Simulation,
+    /// Print the CLI schema for simulation actions.
+    #[command(after_help=help::examples(SIM_ACTION_EXAMPLES))]
+    SimulationAction,
+    /// Print the CLI schema for simulation groups.
+    #[command(after_help=help::examples(SIM_GROUP_EXAMPLES))]
+    SimulationGroup,
+    /// Print the CLI schema for simulation manipulations.
+    #[command(after_help=help::examples(SIM_MANIPULATION_EXAMPLES))]
+    SimulationManipulation,
+    /// Print the CLI schema for company status groups.
+    #[command(after_help = help::examples(STATUS_GROUP_EXAMPLES))]
+    StatusGroup,
+    /// Print the CLI schema for company status sets.
+    #[command(after_help = help::examples(STATUS_SET_EXAMPLES))]
+    StatusSet,
     /// Print the CLI schema for company organizational units.
     #[command(after_help = help::examples(ORGANIZATIONAL_UNIT_EXAMPLES))]
     OrganizationalUnit,
@@ -101,13 +256,35 @@ impl Group {
     pub(crate) fn run(self, terminal: &dyn Terminal) -> Result<(), CliError> {
         let document = match self.command {
             Command::List => list_schema(),
+            Command::Target => super::target::schema(),
+            Command::TargetSet => super::target_set::schema(),
+            Command::Unit => super::unit::schema(),
+            Command::UnitClass => super::unit_class::schema(),
+            Command::Uncertainty => super::uncertainty::schema(),
             Command::Status => super::status::schema(),
+            Command::Simulation => super::simulation::schema(),
+            Command::SimulationAction => super::simulation_action::schema(),
+            Command::SimulationGroup => super::simulation_group::schema(),
+            Command::SimulationManipulation => super::simulation_manipulation::schema(),
+            Command::StatusGroup => super::status_group::schema(),
+            Command::StatusSet => super::status_set::schema(),
             Command::ActivityCategory => super::activity_category::schema(),
             Command::ActivityGroup => super::activity_group::schema(),
             Command::Company => super::company::schema(),
             Command::CompanyTemplate => super::company_template::schema(),
+            Command::CustomField => super::custom_field::schema(),
+            Command::CustomOption => super::custom_option::schema(),
             Command::Benchmark => super::benchmark::schema(),
+            Command::BusinessMetric => super::business_metric::schema(),
+            Command::BusinessMetricValue => super::business_metric_value::schema(),
             Command::ReportingPeriod => super::reporting_period::schema(),
+            Command::Report => super::report::schema(),
+            Command::Disclosure => super::disclosure::schema(),
+            Command::DisclosureResponse => super::disclosure_response::schema(),
+            Command::ReportFile => super::report_file::schema(),
+            Command::ReportTemplate => super::report_template::schema(),
+            Command::ReportTheme => super::report_theme::schema(),
+            Command::InventoryExport => super::inventory_export::schema(),
             Command::OrganizationalUnit => super::organizational_unit::schema(),
         };
         let mut bytes = serde_json::to_vec_pretty(&document)
@@ -117,6 +294,7 @@ impl Group {
     }
 }
 
+#[allow(clippy::too_many_lines)] // The registry lists every schema-enabled resource.
 fn list_schema() -> Value {
     json!({
         "schemaVersion": SCHEMA_VERSION,
@@ -137,17 +315,87 @@ fn list_schema() -> Value {
             "cardinality": "collection",
             "commands": ["list"]
         }, {
+            "name": "custom-field",
+            "cardinality": "collection",
+            "commands": ["list", "create", "replace", "delete"]
+        }, {
+            "name": "custom-option",
+            "cardinality": "collection",
+            "commands": ["list", "create", "create-batch", "replace", "delete"]
+        }, {
             "name": "benchmark",
             "cardinality": "singleton",
             "commands": ["read", "create", "update"]
+        }, {
+            "name": "business-metric", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete"]
+        }, {
+            "name": "disclosure", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "disclosure-response", "cardinality": "collection", "commands": ["list", "get", "update"]
+        }, {
+            "name": "report-file", "cardinality": "collection", "commands": ["list", "presigned-url"]
+        }, {
+            "name": "report-template", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "report-theme", "cardinality": "collection", "commands": ["list", "update"]
+        }, {
+            "name": "inventory-export", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "business-metric-value", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "duplicate", "set-status"]
         }, {
             "name": "reporting-period",
             "cardinality": "collection",
             "commands": ["list", "get", "details", "create", "update", "delete", "duplicate", "duplication-status"]
         }, {
+            "name": "report", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "presigned-url"]
+        }, {
+            "name": "target",
+            "cardinality": "collection",
+            "commands": ["list", "update"]
+        }, {
+            "name": "target-set",
+            "cardinality": "singleton",
+            "commands": ["read", "create", "update", "year-range"]
+        }, {
+            "name": "unit",
+            "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete"]
+        }, {
+            "name": "unit-class",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
+            "name": "uncertainty",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
             "name": "status",
             "cardinality": "collection",
-            "commands": ["tree", "list", "list-groups", "list-sets"]
+            "commands": ["tree", "list"]
+        }, {
+            "name": "simulation",
+            "cardinality": "collection",
+            "commands": ["list", "get", "update", "delete", "status", "results", "calculate"]
+        }, {
+            "name": "simulation-action", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "set-status", "templates"]
+        }, {
+            "name": "simulation-group", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "set-status"]
+        }, {
+            "name": "simulation-manipulation", "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "set-status"]
+        }, {
+            "name": "status-group",
+            "cardinality": "collection",
+            "commands": ["list"]
+        }, {
+            "name": "status-set",
+            "cardinality": "collection",
+            "commands": ["list"]
         }, {
             "name": "organizational-unit",
             "cardinality": "collection",

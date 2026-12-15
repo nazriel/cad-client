@@ -51,6 +51,9 @@ fn index_page(root: &Command) -> String {
     let mut page = String::new();
     let _ = writeln!(page, "# cad-cli command reference\n\n{GENERATED_NOTE}\n");
     push_paragraph(&mut page, &about(root));
+    page.push_str(
+        "See the [OpenAPI coverage overview](../openapi-overview.md) for endpoint sync status.\n\n",
+    );
     push_usage(&mut page, root);
 
     page.push_str("## Commands\n\n");

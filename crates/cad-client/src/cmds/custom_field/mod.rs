@@ -1,6 +1,9 @@
 use clap::{Args, Subcommand};
 
-use cad_api::domains::custom_fields::{CustomFieldCreate, CustomFieldReplacement};
+use cad_api::domains::DeleteResult;
+use cad_api::domains::tags::custom_fields::{
+    CustomField, CustomFieldCreate, CustomFieldReplacement,
+};
 use cad_api::ids::CustomFieldId;
 
 use cad_api::{Client, CompanyScoped};
@@ -9,6 +12,37 @@ use crate::cli::args::{IdArgs, IdInputArgs, InputArgs};
 use crate::cli::help::{self, Example};
 use crate::error::CliError;
 use crate::output::to_value;
+
+pub(crate) fn schema() -> serde_json::Value {
+    use schemars::schema_for;
+    use serde_json::{Map, Value, json};
+    let mut defs = Map::new();
+    let mut output = |schema: schemars::Schema| {
+        let mut value = serde_json::to_value(schema).expect("schema is serializable");
+        let obj = value.as_object_mut().expect("schema is an object");
+        obj.remove("$schema");
+        if let Some(Value::Object(items)) = obj.remove("$defs") {
+            for (name, def) in items {
+                if let Some(existing) = defs.insert(name.clone(), def.clone()) {
+                    assert_eq!(existing, def, "conflicting schema definition {name}");
+                }
+            }
+        }
+        value
+    };
+    let list = output(schema_for!(Vec<CustomField>));
+    let field = output(schema_for!(CustomField));
+    let create = output(schema_for!(CustomFieldCreate));
+    let replacement = output(schema_for!(CustomFieldReplacement));
+    let deleted = output(schema_for!(DeleteResult<CustomFieldId>));
+    let transport = json!({"argument":"--input", "accepts":["file","stdin"]});
+    json!({"$schema":"https://json-schema.org/draft/2020-12/schema", "schemaVersion":1, "resource":"custom-field", "cardinality":"collection", "commands":{
+        "list":{"mutates":false,"output":list},
+        "create":{"mutates":true,"input":create,"inputTransport":transport,"output":field},
+        "replace":{"mutates":true,"idArgument":"<id>","input":replacement,"inputTransport":transport,"output":field},
+        "delete":{"mutates":true,"idArgument":"<id>","confirmation":true,"output":deleted}
+    },"$defs":defs,"serverManagedFields":["id"],"examples":{"create":{"name":"Region","position":0}}})
+}
 
 #[derive(Debug, Args)]
 #[command(arg_required_else_help = true)]
@@ -85,3 +119,6 @@ impl Group {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

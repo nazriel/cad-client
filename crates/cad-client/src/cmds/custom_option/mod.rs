@@ -1,7 +1,8 @@
 use clap::{Args, Subcommand};
 
-use cad_api::domains::custom_options::{
-    CustomOptionBatch, CustomOptionCreate, CustomOptionReplacement,
+use cad_api::domains::DeleteResult;
+use cad_api::domains::tags::custom_options::{
+    CustomOption, CustomOptionBatch, CustomOptionCreate, CustomOptionReplacement,
 };
 use cad_api::ids::{CustomFieldId, CustomOptionId};
 
@@ -11,6 +12,40 @@ use crate::cli::args::{IdArgs, IdInputArgs, InputArgs};
 use crate::cli::help::{self, Example};
 use crate::error::CliError;
 use crate::output::to_value;
+
+pub(crate) fn schema() -> serde_json::Value {
+    use schemars::schema_for;
+    use serde_json::{Map, Value, json};
+    let mut defs = Map::new();
+    let mut output = |schema: schemars::Schema| {
+        let mut value = serde_json::to_value(schema).expect("schema is serializable");
+        let obj = value.as_object_mut().expect("schema is an object");
+        obj.remove("$schema");
+        if let Some(Value::Object(items)) = obj.remove("$defs") {
+            for (name, def) in items {
+                if let Some(existing) = defs.insert(name.clone(), def.clone()) {
+                    assert_eq!(existing, def, "conflicting schema definition {name}");
+                }
+            }
+        }
+        value
+    };
+    let list = output(schema_for!(Vec<CustomOption>));
+    let option = output(schema_for!(CustomOption));
+    let create = output(schema_for!(CustomOptionCreate));
+    let replacement = output(schema_for!(CustomOptionReplacement));
+    let mut batch = output(schema_for!(Vec<CustomOptionCreate>));
+    batch["maxItems"] = json!(CustomOptionBatch::MAX_SIZE);
+    let deleted = output(schema_for!(DeleteResult<CustomOptionId>));
+    let transport = json!({"argument":"--input", "accepts":["file","stdin"]});
+    json!({"$schema":"https://json-schema.org/draft/2020-12/schema", "schemaVersion":1, "resource":"custom-option", "cardinality":"collection", "commands":{
+        "list":{"mutates":false,"filter":{"argument":"--field-id","applied":"locally"},"output":list},
+        "create":{"mutates":true,"input":create,"inputTransport":transport,"output":option},
+        "create-batch":{"mutates":true,"input":batch,"inputTransport":transport,"output":list},
+        "replace":{"mutates":true,"idArgument":"<id>","input":replacement,"inputTransport":transport,"output":option},
+        "delete":{"mutates":true,"idArgument":"<id>","confirmation":true,"output":deleted}
+    },"$defs":defs,"serverManagedFields":["id"],"examples":{"create":{"value":"North","fieldId":"00000000-0000-0000-0000-000000000001","position":0}}})
+}
 
 #[derive(Debug, Args)]
 #[command(arg_required_else_help = true)]
@@ -116,3 +151,6 @@ impl Group {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

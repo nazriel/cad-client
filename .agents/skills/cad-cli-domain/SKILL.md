@@ -102,6 +102,13 @@ Avoid adding commands merely because CRUD is conventional. For example, do not a
 
 ### 3. Implement request recipes in `cad-api`
 
+Group SDK resources by the platform API domain in their URL. For example,
+`/api/tags/` fields and options belong under `domains/tags/`, with named
+resource submodules when they need separate models and request recipes. This
+does not require combining their CLI groups. Keep each resource's tests beside
+its implementation, and preserve existing public SDK paths when moving modules
+unless a breaking change is intended.
+
 New or materially changed SDK domains use `domains/<plural>/mod.rs` as the
 public entry point. It owns the scoped handle, normalized route constants, and
 private request recipes; add `#[cfg(test)] mod tests;` for the sibling
@@ -120,6 +127,15 @@ Keep HTTP details in a private `requests` module beside the handle:
 Use public rustdoc for every public `Result` method, including an `# Errors` section. Do not leak API credentials, request URLs, or storage URLs through error messages or debug output.
 
 ### 4. Add CLI commands
+
+Choose CLI groups by the distinct resources users work with, even when the API
+and SDK put those resources in one domain. For example, expose `status`,
+`status-group`, and `status-set`, or `target` and `target-set`, as separate
+groups with their own schemas, help, tests, and generated documentation. They
+may use the same SDK handle. Keep cross-resource workflows under the group that
+best describes their result (such as `status tree`) and map every operation
+they call in `openapi/coverage.json`. When splitting existing commands, update
+their mappings and all command references together.
 
 New or materially changed CLI groups use
 `crates/cad-client/src/cmds/<singular>/mod.rs`. Keep command-local and schema

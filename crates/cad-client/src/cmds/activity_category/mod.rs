@@ -1,7 +1,7 @@
 //! Company activity-category commands.
 
 use cad_api::domains::DeleteResult;
-use cad_api::domains::activity_categories::{
+use cad_api::domains::activities::activity_categories::{
     ActivityCategory, ActivityCategoryUpdate, ActivityCategoryWithMeasurementCounts,
 };
 use cad_api::ids::ActivityCategoryId;

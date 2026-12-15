@@ -44,7 +44,14 @@ hooks {
   ["pre-commit"] {
     fix = true
     stash = "git"
-    steps = linters
+    steps {
+      ...linters
+      ["openapi-overview"] {
+        check = "cargo run --locked -q -p cad-client --example openapi-sync -- overview --check"
+        fix = "mise run docs:openapi && git add -- docs/openapi-overview.md"
+        exclusive = true
+      }
+    }
   }
   ["pre-push"] {
     steps {
@@ -57,7 +64,13 @@ hooks {
     }
   }
   ["check"] {
-    steps = linters
+    steps {
+      ...linters
+      ["openapi-overview"] {
+        check = "cargo run --locked -q -p cad-client --example openapi-sync -- overview --check"
+        exclusive = true
+      }
+    }
   }
   ["fix"] {
     fix = true

@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod tests;
 
-use cad_api::domains::custom_options::CustomOption;
+use cad_api::domains::tags::custom_options::CustomOption;
 use cad_api::ids::CustomFieldId;
 
 pub(crate) fn prepare(

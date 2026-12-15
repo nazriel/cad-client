@@ -25,6 +25,13 @@ must turn protocol details into domain semantics. For example, a singleton
 endpoint that serializes as a one-element array remains an implementation
 detail; the public SDK method returns one resource or a protocol error.
 
+Group related SDK resources under the platform API domain in their URL. For
+example, `/api/tags/` fields and options belong under `domains/tags/`, even
+though they expose distinct resource handles. Use named submodules when the
+resources have separate models and request recipes; keep each resource's tests
+beside its implementation. Preserve existing public SDK paths when moving
+modules unless a breaking change is intended.
+
 ### `cad-client`: application-facing CLI
 
 `cad-client` owns the executable experience:
@@ -41,6 +48,17 @@ A command invokes typed SDK handles rather than using `reqwest`, route strings,
 or wire-level request structs. A command returns `serde_json::Value`; output
 formatting is centralized. Stdout contains only the requested artifact or data,
 while errors, logs, prompts, status, and progress use stderr.
+
+Organize CLI groups around the resources users work with, even when the API
+and SDK group several related resources in one domain. Give each distinct
+resource its own singular command group, offline schema, tests, and generated
+reference: for example, `status`, `status-group`, and `status-set`, or
+`target` and `target-set`. The groups may call the same SDK handle; this does
+not require splitting the SDK domain. Put a workflow that combines resources
+under the group that best describes its result, such as `status tree`, and
+record every API operation it uses in the coverage mapping. When splitting an
+existing group, update its schemas, examples, documentation, tests, and
+coverage mappings together.
 
 ### Self-update: the one non-platform HTTP client
 

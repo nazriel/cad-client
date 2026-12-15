@@ -6,6 +6,12 @@ API key in both the SDK and CLI. The published
 source. The synchronization tool is for development; the delivered CLI never
 loads the OpenAPI document.
 
+See the [coverage overview](openapi-overview.md) for a snapshot by URL module
+and resource. Run `mise run docs:openapi` to regenerate it. The pre-commit
+hook regenerates and stages it from the staged baseline and coverage manifest;
+`mise run lint` checks that the overview is current. The pinned snapshot is
+downloaded if it is not already available locally.
+
 ## Check for changes
 
 ```sh
@@ -72,6 +78,9 @@ Path Item methods. The inventory recognizes it explicitly; its request details
 must be verified before implementation.
 
 `openapi/coverage.json` maps normalized `METHOD /api/path` keys to entries:
+Keep entries sorted by URL, then method. For supported entries, list fields in
+the order `status`, `sdk`, `cli`, `syncedVersion`, `contractSha256`; review and
+blocked entries use `status` followed by `note`. A test checks this layout.
 
 - `supported`: include non-empty `sdk` and `cli` descriptions identifying the
   implementation; verify request/model and CLI behavior with tests. After

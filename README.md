@@ -9,7 +9,8 @@ The workspace contains exactly two packages:
 
 ## Development
 
-For the API contract inventory and update workflow, see [OpenAPI synchronization](docs/openapi-sync.md).
+For the API contract inventory and update workflow, see [OpenAPI synchronization](docs/openapi-sync.md)
+and the [OpenAPI coverage overview](docs/openapi-overview.md).
 
 [mise](https://mise.jdx.dev/) pins every tool in `mise.toml`: Rust 1.99.1,
 [mr boxington](https://mr-boxington.jdx.dev/) (`mbx`), which caches Cargo
@@ -344,16 +345,35 @@ same in the terminal.
 | [`activity-category`](docs/cli/activity-category.md) | Manage the company's activity categories |
 | [`activity-group`](docs/cli/activity-group.md) | Manage the company's activity groups |
 | [`benchmark`](docs/cli/benchmark.md) | Read and update the company benchmark |
+| [`business-metric`](docs/cli/business-metric.md) | Manage business metrics |
+| [`business-metric-value`](docs/cli/business-metric-value.md) | Manage business metric values |
 | [`company`](docs/cli/company.md) | Inspect and create companies available to the current API key |
 | [`company-template`](docs/cli/company-template.md) | Inspect reusable company templates available to the current API key |
 | [`reporting-period`](docs/cli/reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](docs/cli/inventory-line.md) | Read and mutate inventory lines |
+| [`inventory-export`](docs/cli/inventory-export.md) | Fetch cursor-paginated inventory exports |
 | [`organizational-unit`](docs/cli/organizational-unit.md) | Manage the company's organizational units |
 | [`document`](docs/cli/document.md) | Upload and download supporting documents |
 | [`custom-field`](docs/cli/custom-field.md) | Manage custom fields |
 | [`custom-option`](docs/cli/custom-option.md) | Manage options belonging to custom fields |
 | [`report`](docs/cli/report.md) | Create and inspect generated reports |
-| [`status`](docs/cli/status.md) | List company statuses, status groups and status sets |
+| [`disclosure`](docs/cli/disclosure.md) | List report disclosures |
+| [`disclosure-response`](docs/cli/disclosure-response.md) | Manage disclosure responses |
+| [`report-file`](docs/cli/report-file.md) | List report files and obtain download URLs |
+| [`report-template`](docs/cli/report-template.md) | List report templates |
+| [`report-theme`](docs/cli/report-theme.md) | Manage report themes |
+| [`status`](docs/cli/status.md) | List company statuses and view their hierarchy |
+| [`simulation`](docs/cli/simulation.md) | Manage simulations and inspect their results |
+| [`simulation-action`](docs/cli/simulation-action.md) | Manage simulation actions and templates |
+| [`simulation-group`](docs/cli/simulation-group.md) | Manage simulation groups |
+| [`simulation-manipulation`](docs/cli/simulation-manipulation.md) | Manage simulation manipulations |
+| [`status-group`](docs/cli/status-group.md) | List company status groups |
+| [`status-set`](docs/cli/status-set.md) | List company status sets |
+| [`target`](docs/cli/target.md) | Manage individual company targets |
+| [`target-set`](docs/cli/target-set.md) | Manage the company's target set |
+| [`unit`](docs/cli/unit.md) | Manage measurement units |
+| [`unit-class`](docs/cli/unit-class.md) | List unit classes |
+| [`uncertainty`](docs/cli/uncertainty.md) | List uncertainty classifications |
 | [`schema`](docs/cli/schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](docs/cli/completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](docs/cli/man.md) | Print the manual page in roff format |
@@ -527,6 +547,38 @@ copy job; its input extends the create object with `duplicatedReportingPeriodId`
 and the required booleans `duplicateEntries`, `duplicateNotes`, and
 `duplicateAttachments`. Poll an existing job with `duplication-status <id>`.
 
+## Targets
+
+The company has one target set. Inspect its contract and read it or its targets:
+
+```console
+cad-cli schema target
+cad-cli schema target-set
+cad-cli --output json target-set read
+cad-cli --output json target list
+cad-cli --output json target-set year-range
+```
+
+Initialize the default set with `target-set create`; the server rejects creation
+when a set already exists. Update the set without supplying its server-owned ID,
+or update an individual target using its ID from `target list`:
+
+```console
+cad-cli --output json target-set update --input target-set.json
+cad-cli --output json target update 00000000-0000-0000-0000-000000000001 --input target.json
+```
+
+For example, `target.json` can contain:
+
+```json
+{"targetMetric":"PERCENT_REDUCTION_PER_YEAR","targetValue":3.0}
+```
+
+Use `cad-cli schema target-set` for the target-set input fields and enum values.
+The read, list, range, and target-set update workflows require exactly one existing set;
+they do not create one implicitly. JSON inputs can be read from stdin with
+`--input -`.
+
 ## Statuses
 
 List the selected company's statuses, status groups, or status sets:
@@ -535,9 +587,11 @@ List the selected company's statuses, status groups, or status sets:
 cad-cli status tree
 cad-cli --output json status tree
 cad-cli --output json status list
-cad-cli --output json status list-groups
-cad-cli --output json status list-sets
+cad-cli --output json status-group list
+cad-cli --output json status-set list
 cad-cli schema status
+cad-cli schema status-group
+cad-cli schema status-set
 ```
 
 These are read-only collections. `status tree` resolves sets, groups and statuses
@@ -548,6 +602,143 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 `warnings (API value)` shows the raw integer on set and group rows. A dash means
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
+
+## Reports
+
+Inspect the offline contract, list reports, or start generation:
+
+```console
+cad-cli schema report
+cad-cli --output json report list
+cad-cli --output json report create --input report.json --wait
+cad-cli --output json report get 00000000-0000-0000-0000-000000000001
+```
+
+When omitted from create input, `language` defaults to `EN_GB`. The API also
+accepts `EN` and `EN_US` among its supported languages. `report update <id>`
+accepts ID-free JSON through `--input`; `report delete <id>` asks for
+confirmation unless `--yes` is supplied.
+
+Report metadata is exposed through `disclosure`, `disclosure-response`,
+`report-template`, `report-theme`, and `report-file`. Each has an offline
+`cad-cli schema <group>` contract. A report file list takes a report ID, and
+`report-file presigned-url <file-id>` returns a temporary download URL.
+`report presigned-url <report-id> --report-type TYPE --file-type TYPE` obtains
+the corresponding report output URL. These URLs grant access to the file.
+
+`inventory-export list --input filters.json` fetches one cursor-paginated
+inventory export page. Pass the returned `nextCursor` as `cursor` to fetch the
+next page; `limit` defaults to 100 and cannot exceed 250. Export rows retain
+additional columns returned by the platform.
+
+## Business metrics
+
+Business metric definitions and their values have separate command groups and
+offline schemas:
+
+```console
+cad-cli schema business-metric
+cad-cli schema business-metric-value
+cad-cli --output json business-metric list
+cad-cli --output json business-metric-value list --page 1 --limit 25
+```
+
+Both groups support `get`, `create`, `update`, and `delete`. Writes accept an
+ID-free JSON object via `--input`; metric names and value descriptions are
+limited to 128 characters. Metric-value dates use `YYYY-MM-DD`, and the date
+granularity is `YEAR`, `MONTH`, or `DAY`. Value lists support `--page`,
+`--limit` (up to 250), and the platform's `--order` expression. Values also
+support `duplicate` and `set-status` with `draft`, `active`, or `deleted`.
+Delete commands and the `deleted` status ask for confirmation unless `--yes`
+is supplied.
+
+## Simulations
+
+Inspect the offline schema, list simulations, and request a page of results:
+
+```console
+cad-cli schema simulation
+cad-cli --output json simulation list
+cad-cli --output json simulation results 00000000-0000-0000-0000-000000000001 --page 1 --limit 100
+cad-cli --output json simulation status 00000000-0000-0000-0000-000000000001
+```
+
+Use `simulation update <id> --input FILE` to replace the settings or
+`simulation calculate <id>` to start a calculation. The published API does not
+specify the calculation response shape. `simulation delete <id>` asks for
+confirmation unless `--yes` is supplied. The contract does not expose a
+simulation-create operation.
+
+Simulation groups, actions and manipulations have separate CLI groups. List
+them with optional server-side parent filters and inspect their input schemas:
+
+```console
+cad-cli schema simulation-group
+cad-cli schema simulation-action
+cad-cli schema simulation-manipulation
+cad-cli --output json simulation-group list --simulation-id 00000000-0000-0000-0000-000000000001
+cad-cli --output json simulation-action list --group-id 00000000-0000-0000-0000-000000000002
+cad-cli --output json simulation-manipulation list --action-id 00000000-0000-0000-0000-000000000003
+cad-cli --output json simulation-action templates
+```
+
+Each group supports `get`, `create`, `update`, `delete`, and `set-status`.
+Create and update take an ID-free JSON object via `--input`; `set-status` accepts
+`draft`, `active`, or `deleted`. Deleting or setting status to `deleted` asks
+for confirmation unless `--yes` is supplied. Group and action status responses
+include affected child resources.
+
+## Units and uncertainties
+
+Inspect the offline schemas, list unit classes and uncertainty classifications,
+or find units by their exact name:
+
+```console
+cad-cli schema unit
+cad-cli schema unit-class
+cad-cli schema uncertainty
+cad-cli --output json unit-class list
+cad-cli --output json uncertainty list
+cad-cli --output json unit list --name-equals kg
+```
+
+Create or update a unit from an ID-free JSON object. `sequence` is a
+non-negative number, and `visible` is a boolean. The platform supplies the unit
+ID, unit class, company and compound reference in the response.
+
+```console
+printf '%s' '{"name":"kg","sequence":0,"visible":true}' | cad-cli --output json unit create --input -
+cad-cli --output json unit get 00000000-0000-0000-0000-000000000001
+cad-cli --output json unit update 00000000-0000-0000-0000-000000000001 --input unit.json
+```
+
+`unit delete <id>` asks for confirmation unless `--yes` is supplied.
+
+## Custom fields and options
+
+Custom fields and their selectable options are separate resources. Inspect their
+offline contracts and list the selected company's data:
+
+```console
+cad-cli schema custom-field
+cad-cli schema custom-option
+cad-cli --output json custom-field list
+cad-cli --output json custom-option list --field-id 00000000-0000-0000-0000-000000000001
+```
+
+Create or replace a field or option using JSON, for example:
+
+```console
+printf '%s' '{"name":"Region","position":0}' | cad-cli --output json custom-field create --input -
+printf '%s' '{"value":"North","fieldId":"00000000-0000-0000-0000-000000000001","position":0}' | cad-cli --output json custom-option create --input -
+```
+
+`position` is a non-negative sibling order. Field names and option values may be
+null and are limited to 128 and 1024 characters respectively. `replace` takes
+the resource ID as an argument and an ID-free JSON object. `custom-option
+create-batch --input FILE` accepts a JSON array of up to 50 options. The option
+list filter is applied locally after fetching all options. Delete commands ask
+for confirmation unless `--yes` is supplied.
 
 ## Activity categories
 

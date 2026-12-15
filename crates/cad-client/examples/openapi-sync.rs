@@ -308,6 +308,91 @@ fn report(doc: &Value, manifest: &Value) -> Result<()> {
     sync_report(doc, manifest)?;
     Ok(())
 }
+
+#[derive(Default)]
+struct OverviewRow {
+    total: usize,
+    supported: usize,
+    review: usize,
+    blocked: usize,
+    versions: BTreeSet<String>,
+}
+
+fn overview(doc: &Value, manifest: &Value) -> Result<String> {
+    use std::fmt::Write as _;
+    let ops = operations(doc)?;
+    let entries = manifest["operations"]
+        .as_object()
+        .ok_or("invalid coverage manifest")?;
+    let mut rows: BTreeMap<(String, String), OverviewRow> = BTreeMap::new();
+    for (key, _) in ops.iter().filter(|(_, op)| op.eligible) {
+        let (_, path) = key.split_once(' ').ok_or("invalid operation key")?;
+        let segments: Vec<_> = path.split('/').collect();
+        let module = segments.get(2).ok_or("missing URL module")?;
+        let resource = segments.get(4).copied().unwrap_or("(root)");
+        let domain = if resource.starts_with('{') {
+            "(parameterized paths)"
+        } else {
+            resource
+        };
+        let row = rows
+            .entry(((*module).to_owned(), domain.to_owned()))
+            .or_default();
+        row.total += 1;
+        let entry = entries.get(key);
+        match entry.and_then(|e| e["status"].as_str()) {
+            Some("supported") => {
+                row.supported += 1;
+                row.versions.insert(
+                    entry
+                        .and_then(|e| e["syncedVersion"].as_str())
+                        .unwrap_or("unpinned")
+                        .to_owned(),
+                );
+            }
+            Some("review") => row.review += 1,
+            Some("blocked") => row.blocked += 1,
+            _ => (),
+        }
+    }
+    let total: usize = rows.values().map(|r| r.total).sum();
+    let supported: usize = rows.values().map(|r| r.supported).sum();
+    let percent = if total == 0 {
+        0.0
+    } else {
+        f64::from(u32::try_from(supported)?) * 100.0 / f64::from(u32::try_from(total)?)
+    };
+    let version = doc["info"]["version"].as_str().ok_or("missing version")?;
+    let mut output = format!(
+        "# OpenAPI coverage overview\n\nThis snapshot summarizes the pinned **{version}** contract: **{supported} of {total}**\nnon-deprecated operations that accept an API key alone are marked supported\n({percent:.1}%). Counts are operations (HTTP method and path), not distinct paths.\n\n"
+    );
+    output.push_str("The URL module is the first segment after `/api/`; the domain is the first\nresource segment after the version. Domains are URL groupings, which may differ\nfrom SDK or CLI names. Parameterized paths group routes whose first resource\nsegment is a path parameter. Operations across API versions are included.\n\nCoverage is supported operations / eligible operations. `review` counts existing\nclaims awaiting verification; `blocked` counts documented blockers. Remaining\noperations are unmapped or planned. A zero supported count does not mean no code\nexists. The synced version lists the baseline against which supported operations\nwere reviewed; a dash means none in that row is marked supported. It does not\nestablish live behavior or guarantee that a fingerprint still matches a newer\nrelease. Use the [synchronization workflow](openapi-sync.md) and its report for\ncurrent operation-level status and drift.\n\n| URL module | Domain | # endpoints | Coverage | Synced version |\n| --- | --- | ---: | --- | --- |\n");
+    for ((module, domain), row) in rows {
+        let percent =
+            f64::from(u32::try_from(row.supported)?) * 100.0 / f64::from(u32::try_from(row.total)?);
+        let review = if row.review == 0 {
+            String::new()
+        } else {
+            format!("; {} review", row.review)
+        };
+        let blocked = if row.blocked == 0 {
+            String::new()
+        } else {
+            format!("; {} blocked", row.blocked)
+        };
+        let versions = if row.versions.is_empty() {
+            "—".to_owned()
+        } else {
+            row.versions.into_iter().collect::<Vec<_>>().join(", ")
+        };
+        writeln!(
+            output,
+            "| `/api/{module}/` | {domain} | {} | {}/{} ({percent:.1}%){review}{blocked} | {versions} |",
+            row.total, row.supported, row.total
+        )?;
+    }
+    Ok(output)
+}
 fn compare(old: &Value, new: &Value) -> Result<()> {
     let before = operations(old)?;
     let after = operations(new)?;
@@ -353,7 +438,7 @@ fn compare(old: &Value, new: &Value) -> Result<()> {
 async fn main() -> Result<()> {
     let command = std::env::args()
         .nth(1)
-        .ok_or("usage: openapi-sync <fetch|report|check-latest|fingerprint>")?;
+        .ok_or("usage: openapi-sync <fetch|report|check-latest|fingerprint|overview>")?;
     let meta: Baseline = serde_json::from_slice(&fs::read(root().join("openapi/baseline.json"))?)?;
     match command.as_str() {
         "fetch" => {
@@ -396,13 +481,50 @@ async fn main() -> Result<()> {
             let op = ops.get(&key).ok_or("operation not found in baseline")?;
             println!("{} {}", meta.version, fingerprint(&doc, op)?);
         }
-        _ => return Err("usage: openapi-sync <fetch|report|check-latest|fingerprint>".into()),
+        "overview" => {
+            let doc = baseline(&meta).await?;
+            let manifest =
+                serde_json::from_slice(&fs::read(root().join("openapi/coverage.json"))?)?;
+            let generated = overview(&doc, &manifest)?;
+            let path = root().join("docs/openapi-overview.md");
+            if std::env::args().nth(2).as_deref() == Some("--check") {
+                if fs::read_to_string(path).ok().as_deref() != Some(&generated) {
+                    return Err("OpenAPI overview is out of date; run mise run docs:openapi and stage docs/openapi-overview.md".into());
+                }
+            } else {
+                fs::write(path, generated)?;
+                println!("Updated docs/openapi-overview.md");
+            }
+        }
+        _ => {
+            return Err(
+                "usage: openapi-sync <fetch|report|check-latest|fingerprint|overview>".into(),
+            );
+        }
     }
     Ok(())
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn overview_groups_eligible_operations_and_records_reviewed_versions() {
+        let doc = json!({"openapi":"3.1.0", "info":{"version":"v1"}, "paths":{
+            "/things/v1/items":{"get":{"security":[{"ApiKey":[]}]},"post":{"security":[{"ApiKey":[]}]},"delete":{"deprecated":true,"security":[{"ApiKey":[]}]}},
+            "/things/v1/{id}/detail":{"get":{"security":[{"ApiKey":[]}]}}
+        }});
+        let manifest = json!({"operations":{
+            "GET /api/things/v1/items":{"status":"supported","syncedVersion":"v1"},
+            "POST /api/things/v1/items":{"status":"review"},
+            "GET /api/things/v1/{id}/detail":{"status":"blocked"}
+        }});
+        let result = overview(&doc, &manifest).unwrap();
+        assert!(result.contains("**1 of 3**"));
+        assert!(result.contains("| `/api/things/` | items | 2 | 1/2 (50.0%); 1 review | v1 |"));
+        assert!(result.contains(
+            "| `/api/things/` | (parameterized paths) | 1 | 0/1 (0.0%); 1 blocked | — |"
+        ));
+    }
     #[test]
     fn selects_latest_trusted_version() {
         let html = r#"<a href="https://assets.carbonaltdelete.eu/openapi/openapi-v2026.09.9.json"><a href="https://assets.carbonaltdelete.eu/openapi/openapi-v2026.10.1.json"><a href="https://evil.example/openapi/openapi-v9999.1.1.json">"#;

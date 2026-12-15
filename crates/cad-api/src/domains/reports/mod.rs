@@ -1,19 +1,31 @@
 //! Generated-report creation and progress inspection.
+mod catalog;
+mod inventory_export;
+pub use catalog::{
+    Disclosure, DisclosureResponse, DisclosureResponseInput, DisclosureSlug, ReportCatalog,
+    ReportDownload, ReportFile, ReportFileType, ReportTemplate, ReportTheme, ReportThemeInput,
+    ThemeImage,
+};
+pub use inventory_export::{
+    InventoryExportInput, InventoryExportPage, InventoryExportRow, InventoryExports,
+};
 
 use jiff::Timestamp;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{
     Client, CompanyScoped, Result,
     client::ClientCore,
+    domains::DeleteResult,
     ids::{OrganizationalUnitId, ReportId, ReportingPeriodId},
 };
 
 const REPORTS_PATH: &str = "/api/reports/v1/reports";
 
 /// Report formats supported by the current CAD backend.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub enum ReportType {
     /// Native Carbon+Alt+Delete report.
@@ -58,7 +70,7 @@ pub enum ReportType {
 }
 
 /// Lifecycle state used for both report data and generated files.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ReportStatus {
     /// Work is still running.
@@ -70,7 +82,7 @@ pub enum ReportStatus {
 }
 
 /// Language supported by report generation.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub enum ReportLanguage {
     /// Czech.
@@ -83,9 +95,15 @@ pub enum ReportLanguage {
     #[serde(rename = "DE")]
     De,
     /// English.
-    #[default]
     #[serde(rename = "EN")]
     En,
+    /// British English.
+    #[default]
+    #[serde(rename = "EN_GB")]
+    EnGb,
+    /// American English.
+    #[serde(rename = "EN_US")]
+    EnUs,
     /// Spanish.
     #[serde(rename = "ES")]
     Es,
@@ -110,16 +128,19 @@ pub enum ReportLanguage {
 }
 
 /// Input for creating an asynchronous report-generation job.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReportCreate {
     /// Display name of the generated report.
     pub name: String,
     /// Organizational unit used as report scope.
+    #[schemars(with = "String")]
     pub organizational_unit_id: OrganizationalUnitId,
     /// Current reporting period.
+    #[schemars(with = "String")]
     pub reporting_period_id: ReportingPeriodId,
     /// Baseline reporting period.
+    #[schemars(with = "String")]
     pub base_reporting_period_id: ReportingPeriodId,
     /// Requested report format.
     pub report_type: ReportType,
@@ -150,22 +171,27 @@ impl ReportCreate {
 }
 
 /// A report-generation record returned immediately after creation.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct Report {
     /// Stable report identifier.
+    #[schemars(with = "String")]
     pub id: ReportId,
     /// Display name, if retained by the backend.
     pub name: Option<String>,
     /// Organizational unit scope.
+    #[schemars(with = "Option<String>")]
     pub organizational_unit_id: Option<OrganizationalUnitId>,
     /// Current reporting period.
+    #[schemars(with = "Option<String>")]
     pub reporting_period_id: Option<ReportingPeriodId>,
     /// Baseline reporting period.
+    #[schemars(with = "Option<String>")]
     pub base_reporting_period_id: Option<ReportingPeriodId>,
     /// JSON version.
     pub json_version: i64,
     /// Creation timestamp.
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub created_on: Timestamp,
     /// Creator's first name.
     pub creator_first_name: Option<String>,
@@ -174,13 +200,14 @@ pub struct Report {
     /// Generation state of the underlying report data.
     pub report_status: ReportStatus,
     /// Associated snapshot, if this record was generated for a snapshot.
+    #[schemars(with = "Option<String>")]
     pub snapshot_id: Option<Uuid>,
     /// Output language.
     pub language: ReportLanguage,
 }
 
 /// Report record enriched with generated-file progress.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportWithProgress {
     /// Shared report metadata and data-generation state.
@@ -194,6 +221,30 @@ pub struct ReportWithProgress {
     pub failed_report_files: u64,
     /// Expected generated files.
     pub count_report_files: u64,
+}
+
+/// Fields accepted when updating a report.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReportUpdate {
+    /// Report name, if set.
+    pub name: Option<String>,
+    /// Organizational scope, if set.
+    #[schemars(with = "Option<String>")]
+    pub organizational_unit_id: Option<OrganizationalUnitId>,
+    /// Reporting period, if set.
+    #[schemars(with = "Option<String>")]
+    pub reporting_period_id: Option<ReportingPeriodId>,
+    /// Baseline period, if set.
+    #[schemars(with = "Option<String>")]
+    pub base_reporting_period_id: Option<ReportingPeriodId>,
+}
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ReportUpdateWire<'a> {
+    id: ReportId,
+    #[serde(flatten)]
+    input: &'a ReportUpdate,
 }
 
 impl ReportWithProgress {
@@ -216,7 +267,10 @@ impl ReportWithProgress {
 }
 
 mod requests {
-    use super::{REPORTS_PATH, Report, ReportCreate, ReportId, ReportWithProgress};
+    use super::{
+        DeleteResult, REPORTS_PATH, Report, ReportCreate, ReportId, ReportUpdate, ReportUpdateWire,
+        ReportWithProgress,
+    };
     use crate::protocol::RequestSpec;
     use reqwest::Method;
 
@@ -230,6 +284,20 @@ mod requests {
 
     pub(super) fn create(input: &ReportCreate) -> RequestSpec<&ReportCreate, Report> {
         RequestSpec::new(Method::POST, REPORTS_PATH, None, Some(input))
+    }
+    pub(super) fn update(
+        id: ReportId,
+        input: &ReportUpdate,
+    ) -> RequestSpec<ReportUpdateWire<'_>, Report> {
+        RequestSpec::new(
+            Method::PUT,
+            format!("{REPORTS_PATH}/{id}"),
+            None,
+            Some(ReportUpdateWire { id, input }),
+        )
+    }
+    pub(super) fn delete(id: ReportId) -> RequestSpec<(), DeleteResult<ReportId>> {
+        RequestSpec::new(Method::DELETE, format!("{REPORTS_PATH}/{id}"), None, None)
     }
 }
 
@@ -270,6 +338,18 @@ impl<'client> Reports<'client> {
     pub async fn create(&self, input: &ReportCreate) -> Result<Report> {
         self.core.execute(requests::create(input)).await
     }
+    /// Update a report using an ID-free input.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn update(&self, id: ReportId, input: &ReportUpdate) -> Result<Report> {
+        self.core.execute(requests::update(id, input)).await
+    }
+    /// Delete a report.
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn delete(&self, id: ReportId) -> Result<DeleteResult<ReportId>> {
+        self.core.execute(requests::delete(id)).await
+    }
 }
 
 impl Client<CompanyScoped> {
@@ -281,81 +361,4 @@ impl Client<CompanyScoped> {
 }
 
 #[cfg(test)]
-mod tests {
-    use reqwest::Method;
-    use serde_json::json;
-    use uuid::Uuid;
-
-    use crate::ids::{OrganizationalUnitId, ReportingPeriodId};
-
-    use super::{REPORTS_PATH, ReportCreate, ReportLanguage, ReportType, requests};
-
-    #[test]
-    fn request_recipes_define_the_report_http_contract_once() {
-        let list = requests::list();
-        assert_eq!(list.method, Method::GET);
-        assert_eq!(list.path, REPORTS_PATH);
-        assert!(list.query.is_none());
-        assert!(list.body.is_none());
-
-        let id = crate::ids::ReportId::from(Uuid::nil());
-        let get = requests::get(id);
-        assert_eq!(get.method, Method::GET);
-        assert_eq!(get.path, format!("{REPORTS_PATH}/{id}"));
-        assert!(get.query.is_none());
-        assert!(get.body.is_none());
-
-        let period = ReportingPeriodId::from(Uuid::nil());
-        let input = ReportCreate::new(
-            "GHG 2026",
-            OrganizationalUnitId::from(Uuid::nil()),
-            period,
-            period,
-            ReportType::GhgProtocol,
-        );
-        let create = requests::create(&input);
-        assert_eq!(create.method, Method::POST);
-        assert_eq!(create.path, REPORTS_PATH);
-        assert!(create.query.is_none());
-        assert_eq!(create.body, Some(&input));
-    }
-
-    #[test]
-    fn create_uses_exact_backend_enums_and_english_default() {
-        let period = ReportingPeriodId::from(Uuid::nil());
-        let input = ReportCreate::new(
-            "GHG 2026",
-            OrganizationalUnitId::from(Uuid::nil()),
-            period,
-            period,
-            ReportType::GhgProtocol,
-        );
-
-        assert_eq!(input.language, ReportLanguage::En);
-        assert_eq!(
-            serde_json::to_value(input).expect("serializable"),
-            json!({
-                "name": "GHG 2026",
-                "organizationalUnitId": Uuid::nil(),
-                "reportingPeriodId": Uuid::nil(),
-                "baseReportingPeriodId": Uuid::nil(),
-                "reportType": "GHG_PROTOCOL",
-                "language": "EN"
-            })
-        );
-    }
-
-    #[test]
-    fn language_defaults_when_missing_from_create_json() {
-        let input: ReportCreate = serde_json::from_value(json!({
-            "name": "CAD 2026",
-            "organizationalUnitId": Uuid::nil(),
-            "reportingPeriodId": Uuid::nil(),
-            "baseReportingPeriodId": Uuid::nil(),
-            "reportType": "CARBON_ALT_DELETE"
-        }))
-        .expect("valid create payload");
-
-        assert_eq!(input.language, ReportLanguage::En);
-    }
-}
+mod tests;

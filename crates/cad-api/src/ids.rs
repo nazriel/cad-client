@@ -86,6 +86,11 @@ identifier!(DocumentId, "A document identifier.");
 identifier!(CustomFieldId, "A custom-field identifier.");
 identifier!(CustomOptionId, "A custom-option identifier.");
 identifier!(ReportId, "A report identifier.");
+identifier!(ReportFileId, "A report file identifier.");
+identifier!(ReportTemplateId, "A report template identifier.");
+identifier!(ReportThemeId, "A report theme identifier.");
+identifier!(DisclosureId, "A disclosure identifier.");
+identifier!(DisclosureResponseId, "A disclosure response identifier.");
 identifier!(BenchmarkId, "A benchmark identifier.");
 identifier!(
     OrganizationalUnitId,
@@ -94,3 +99,18 @@ identifier!(
 identifier!(StatusId, "A status identifier.");
 identifier!(StatusGroupId, "A status-group identifier.");
 identifier!(StatusSetId, "A status-set identifier.");
+identifier!(TargetId, "A target identifier.");
+identifier!(TargetSetId, "A target-set identifier.");
+identifier!(UnitId, "A measurement-unit identifier.");
+identifier!(UnitClassId, "A unit-class identifier.");
+identifier!(UncertaintyId, "An uncertainty identifier.");
+identifier!(SimulationId, "A simulation identifier.");
+identifier!(SimulationActionId, "A simulation action identifier.");
+identifier!(SimulationGroupId, "A simulation group identifier.");
+identifier!(
+    SimulationManipulationId,
+    "A simulation manipulation identifier."
+);
+identifier!(SimulationResultId, "A simulation result identifier.");
+identifier!(BusinessMetricId, "A business metric identifier.");
+identifier!(BusinessMetricValueId, "A business metric value identifier.");

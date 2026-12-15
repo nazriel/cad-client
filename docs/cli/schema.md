@@ -15,9 +15,31 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`activity-group`](#cad-cli-schema-activity-group) | Print the CLI schema for company activity groups |
 | [`company`](#cad-cli-schema-company) | Print the CLI schema for session-level companies |
 | [`company-template`](#cad-cli-schema-company-template) | Print the CLI schema for reusable session-level company templates |
+| [`custom-field`](#cad-cli-schema-custom-field) | Print the CLI schema for custom fields |
+| [`custom-option`](#cad-cli-schema-custom-option) | Print the CLI schema for custom options |
 | [`benchmark`](#cad-cli-schema-benchmark) | Print the CLI schema for the singleton company benchmark |
+| [`business-metric`](#cad-cli-schema-business-metric) | Print the CLI schema for business metrics |
+| [`business-metric-value`](#cad-cli-schema-business-metric-value) | Print the CLI schema for business metric values |
 | [`reporting-period`](#cad-cli-schema-reporting-period) | Print the CLI schema for company reporting periods |
+| [`report`](#cad-cli-schema-report) | Print the CLI schema for reports |
+| [`disclosure`](#cad-cli-schema-disclosure) | Print the CLI schema for disclosures |
+| [`disclosure-response`](#cad-cli-schema-disclosure-response) | Print the CLI schema for disclosure responses |
+| [`report-file`](#cad-cli-schema-report-file) | Print the CLI schema for report files |
+| [`report-template`](#cad-cli-schema-report-template) | Print the CLI schema for report templates |
+| [`report-theme`](#cad-cli-schema-report-theme) | Print the CLI schema for report themes |
+| [`inventory-export`](#cad-cli-schema-inventory-export) | Print the CLI schema for inventory exports |
+| [`target`](#cad-cli-schema-target) | Print the CLI schema for company targets |
+| [`target-set`](#cad-cli-schema-target-set) | Print the CLI schema for the company target set |
+| [`unit`](#cad-cli-schema-unit) | Print the CLI schema for units |
+| [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
+| [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
 | [`status`](#cad-cli-schema-status) | Print the CLI schema for company statuses |
+| [`simulation`](#cad-cli-schema-simulation) | Print the CLI schema for simulations |
+| [`simulation-action`](#cad-cli-schema-simulation-action) | Print the CLI schema for simulation actions |
+| [`simulation-group`](#cad-cli-schema-simulation-group) | Print the CLI schema for simulation groups |
+| [`simulation-manipulation`](#cad-cli-schema-simulation-manipulation) | Print the CLI schema for simulation manipulations |
+| [`status-group`](#cad-cli-schema-status-group) | Print the CLI schema for company status groups |
+| [`status-set`](#cad-cli-schema-status-set) | Print the CLI schema for company status sets |
 | [`organizational-unit`](#cad-cli-schema-organizational-unit) | Print the CLI schema for company organizational units |
 
 Every command also accepts the [global options](README.md#global-options).
@@ -102,6 +124,38 @@ Print the company-template command contract:
 cad-cli schema company-template
 ```
 
+## cad-cli schema custom-field
+
+Print the CLI schema for custom fields.
+
+```console
+cad-cli schema custom-field [OPTIONS]
+```
+
+### Examples
+
+Print the custom-field command contract:
+
+```console
+cad-cli schema custom-field
+```
+
+## cad-cli schema custom-option
+
+Print the CLI schema for custom options.
+
+```console
+cad-cli schema custom-option [OPTIONS]
+```
+
+### Examples
+
+Print the custom-option command contract:
+
+```console
+cad-cli schema custom-option
+```
+
 ## cad-cli schema benchmark
 
 Print the CLI schema for the singleton company benchmark.
@@ -116,6 +170,38 @@ Save the benchmark command contract for an automation or LLM client:
 
 ```console
 cad-cli schema benchmark > benchmark-cli-schema.json
+```
+
+## cad-cli schema business-metric
+
+Print the CLI schema for business metrics.
+
+```console
+cad-cli schema business-metric [OPTIONS]
+```
+
+### Examples
+
+Print the business-metric command contract:
+
+```console
+cad-cli schema business-metric
+```
+
+## cad-cli schema business-metric-value
+
+Print the CLI schema for business metric values.
+
+```console
+cad-cli schema business-metric-value [OPTIONS]
+```
+
+### Examples
+
+Print the business-metric-value command contract:
+
+```console
+cad-cli schema business-metric-value
 ```
 
 ## cad-cli schema reporting-period
@@ -134,6 +220,198 @@ Print the reporting-period command contract:
 cad-cli schema reporting-period
 ```
 
+## cad-cli schema report
+
+Print the CLI schema for reports.
+
+```console
+cad-cli schema report [OPTIONS]
+```
+
+### Examples
+
+Print the report command contract:
+
+```console
+cad-cli schema report
+```
+
+## cad-cli schema disclosure
+
+Print the CLI schema for disclosures.
+
+```console
+cad-cli schema disclosure [OPTIONS]
+```
+
+### Examples
+
+Print the disclosure command contract:
+
+```console
+cad-cli schema disclosure
+```
+
+## cad-cli schema disclosure-response
+
+Print the CLI schema for disclosure responses.
+
+```console
+cad-cli schema disclosure-response [OPTIONS]
+```
+
+### Examples
+
+Print the disclosure-response command contract:
+
+```console
+cad-cli schema disclosure-response
+```
+
+## cad-cli schema report-file
+
+Print the CLI schema for report files.
+
+```console
+cad-cli schema report-file [OPTIONS]
+```
+
+### Examples
+
+Print the report-file command contract:
+
+```console
+cad-cli schema report-file
+```
+
+## cad-cli schema report-template
+
+Print the CLI schema for report templates.
+
+```console
+cad-cli schema report-template [OPTIONS]
+```
+
+### Examples
+
+Print the report-template command contract:
+
+```console
+cad-cli schema report-template
+```
+
+## cad-cli schema report-theme
+
+Print the CLI schema for report themes.
+
+```console
+cad-cli schema report-theme [OPTIONS]
+```
+
+### Examples
+
+Print the report-theme command contract:
+
+```console
+cad-cli schema report-theme
+```
+
+## cad-cli schema inventory-export
+
+Print the CLI schema for inventory exports.
+
+```console
+cad-cli schema inventory-export [OPTIONS]
+```
+
+### Examples
+
+Print the inventory-export command contract:
+
+```console
+cad-cli schema inventory-export
+```
+
+## cad-cli schema target
+
+Print the CLI schema for company targets.
+
+```console
+cad-cli schema target [OPTIONS]
+```
+
+### Examples
+
+Print the target command contract:
+
+```console
+cad-cli schema target
+```
+
+## cad-cli schema target-set
+
+Print the CLI schema for the company target set.
+
+```console
+cad-cli schema target-set [OPTIONS]
+```
+
+### Examples
+
+Print the target-set command contract:
+
+```console
+cad-cli schema target-set
+```
+
+## cad-cli schema unit
+
+Print the CLI schema for units.
+
+```console
+cad-cli schema unit [OPTIONS]
+```
+
+### Examples
+
+Print the unit command contract:
+
+```console
+cad-cli schema unit
+```
+
+## cad-cli schema unit-class
+
+Print the CLI schema for unit classes.
+
+```console
+cad-cli schema unit-class [OPTIONS]
+```
+
+### Examples
+
+Print the unit-class command contract:
+
+```console
+cad-cli schema unit-class
+```
+
+## cad-cli schema uncertainty
+
+Print the CLI schema for uncertainties.
+
+```console
+cad-cli schema uncertainty [OPTIONS]
+```
+
+### Examples
+
+Print the uncertainty command contract:
+
+```console
+cad-cli schema uncertainty
+```
+
 ## cad-cli schema status
 
 Print the CLI schema for company statuses.
@@ -148,6 +426,102 @@ Print the status command contract:
 
 ```console
 cad-cli schema status
+```
+
+## cad-cli schema simulation
+
+Print the CLI schema for simulations.
+
+```console
+cad-cli schema simulation [OPTIONS]
+```
+
+### Examples
+
+Print the simulation command contract:
+
+```console
+cad-cli schema simulation
+```
+
+## cad-cli schema simulation-action
+
+Print the CLI schema for simulation actions.
+
+```console
+cad-cli schema simulation-action [OPTIONS]
+```
+
+### Examples
+
+Print the simulation-action command contract:
+
+```console
+cad-cli schema simulation-action
+```
+
+## cad-cli schema simulation-group
+
+Print the CLI schema for simulation groups.
+
+```console
+cad-cli schema simulation-group [OPTIONS]
+```
+
+### Examples
+
+Print the simulation-group command contract:
+
+```console
+cad-cli schema simulation-group
+```
+
+## cad-cli schema simulation-manipulation
+
+Print the CLI schema for simulation manipulations.
+
+```console
+cad-cli schema simulation-manipulation [OPTIONS]
+```
+
+### Examples
+
+Print the simulation-manipulation command contract:
+
+```console
+cad-cli schema simulation-manipulation
+```
+
+## cad-cli schema status-group
+
+Print the CLI schema for company status groups.
+
+```console
+cad-cli schema status-group [OPTIONS]
+```
+
+### Examples
+
+Print the status-group command contract:
+
+```console
+cad-cli schema status-group
+```
+
+## cad-cli schema status-set
+
+Print the CLI schema for company status sets.
+
+```console
+cad-cli schema status-set [OPTIONS]
+```
+
+### Examples
+
+Print the status-set command contract:
+
+```console
+cad-cli schema status-set
 ```
 
 ## cad-cli schema organizational-unit

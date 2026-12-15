@@ -2419,17 +2419,17 @@ async fn status_commands_list_the_three_company_collections() {
     let id = Uuid::from_u128(1);
     for (command, endpoint, item) in [
         (
-            "list",
+            "status",
             "/api/statuses/v1/statuses",
             serde_json::json!({"id":id,"name":"Complete","description":"Done","statusGroupId":id,"queryId":id,"isAchieved":true,"position":0}),
         ),
         (
-            "list-groups",
+            "status-group",
             "/api/statuses/v1/status-groups",
             serde_json::json!({"id":id,"name":"Group","statusSetId":null,"warnings":0,"position":1}),
         ),
         (
-            "list-sets",
+            "status-set",
             "/api/statuses/v1/status-sets",
             serde_json::json!({"id":id,"name":"Set","reportingPeriodId":null,"warnings":2,"position":0}),
         ),
@@ -2456,8 +2456,8 @@ async fn status_commands_list_the_three_company_collections() {
                 "--allow-insecure-http",
                 "--output",
                 "json",
-                "status",
                 command,
+                "list",
             ],
             &credentials(),
             &terminal,
@@ -2608,4 +2608,1651 @@ async fn status_tree_returns_no_partial_result_if_one_request_fails() {
     .await;
     assert!(result.is_err());
     assert_eq!(terminal.stdout(), "");
+}
+
+fn target_set_fixture() -> serde_json::Value {
+    serde_json::json!({"id":Uuid::from_u128(71),"companySize":"SME","targetType":"CUSTOM","targetTerm":"NEAR_TERM","reportingPeriodId":null,"targetYear":2030,"position":0,"baseYear":2020,"baseYearTotalEmissions":100.0,"targetYearTotalEmissions":50.0,"reductionPercentage":50.0})
+}
+
+fn target_fixture() -> serde_json::Value {
+    serde_json::json!({"id":Uuid::from_u128(72),"targetMetric":"PERCENT_REDUCTION_PER_YEAR","targetValue":3.0,"name":"Scope 1","targetSetId":Uuid::from_u128(71),"baseYearTotalEmissions":100.0,"reductionPercentage":50.0,"targetYearTotalEmissions":50.0,"position":0})
+}
+
+#[tokio::test]
+async fn target_reads_and_create_use_current_routes() {
+    for (command, endpoint, payload, expected) in [
+        (
+            "read",
+            "/api/targets/v2/target-sets",
+            serde_json::json!([target_set_fixture()]),
+            target_set_fixture(),
+        ),
+        (
+            "create",
+            "/api/targets/v1/target-sets",
+            target_set_fixture(),
+            target_set_fixture(),
+        ),
+    ] {
+        let server = mock_server().await;
+        let method_name = if command == "create" { "POST" } else { "GET" };
+        Mock::given(method(method_name))
+            .and(path(endpoint))
+            .respond_with(
+                ResponseTemplate::new(if command == "create" { 201 } else { 200 })
+                    .set_body_json(payload),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "target-set",
+                command,
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            expected
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{method_name} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn target_list_and_year_range_resolve_the_singleton_set() {
+    for (command, suffix, payload) in [
+        ("list", "targets", serde_json::json!([target_fixture()])),
+        (
+            "year-range",
+            "target-year-range",
+            serde_json::json!({"minYear":2025,"maxYear":2050}),
+        ),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method("GET"))
+            .and(path("/api/targets/v2/target-sets"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(serde_json::json!([target_set_fixture()])),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        let endpoint = format!(
+            "/api/targets/v1/target-sets/{}/{suffix}",
+            Uuid::from_u128(71)
+        );
+        Mock::given(method("GET"))
+            .and(path(&endpoint))
+            .respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                if command == "list" {
+                    "target"
+                } else {
+                    "target-set"
+                },
+                command,
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                "GET /api/targets/v2/target-sets".into(),
+                format!("GET {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn target_updates_put_ids_in_url_and_body() {
+    for is_set in [true, false] {
+        let server = mock_server().await;
+        let id = Uuid::from_u128(if is_set { 71 } else { 72 });
+        if is_set {
+            Mock::given(method("GET"))
+                .and(path("/api/targets/v2/target-sets"))
+                .respond_with(
+                    ResponseTemplate::new(200)
+                        .set_body_json(serde_json::json!([target_set_fixture()])),
+                )
+                .expect(1)
+                .mount(&server)
+                .await;
+        }
+        let endpoint = if is_set {
+            format!("/api/targets/v1/target-sets/{id}")
+        } else {
+            format!("/api/targets/v1/target/{id}")
+        };
+        let input = if is_set {
+            serde_json::json!({"companySize":"SME","targetType":"CUSTOM","targetTerm":"NEAR_TERM","reportingPeriodId":null,"targetYear":2030,"position":0})
+        } else {
+            serde_json::json!({"targetMetric":"PERCENT_REDUCTION_PER_YEAR","targetValue":3.0})
+        };
+        let mut wire = input.clone();
+        wire["id"] = serde_json::json!(id);
+        Mock::given(method("PUT"))
+            .and(path(&endpoint))
+            .and(body_json(wire))
+            .respond_with(ResponseTemplate::new(200).set_body_json(if is_set {
+                target_set_fixture()
+            } else {
+                target_fixture()
+            }))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("input.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let id_text = id.to_string();
+        let server_uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &server_uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            if is_set { "target-set" } else { "target" },
+            "update",
+        ];
+        if !is_set {
+            args.push(&id_text);
+        }
+        args.extend(["--input", file.to_str().unwrap()]);
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap()["id"],
+            id_text
+        );
+    }
+}
+
+#[tokio::test]
+async fn target_set_read_rejects_empty_or_ambiguous_collections() {
+    for payload in [
+        serde_json::json!([]),
+        serde_json::json!([target_set_fixture(), target_set_fixture()]),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method("GET"))
+            .and(path("/api/targets/v2/target-sets"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(payload))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let terminal = FakeTerminal::default();
+        let result = run_cli(
+            &[
+                "cad-cli",
+                "--server-url",
+                &server.uri(),
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "target-set",
+                "read",
+            ],
+            &credentials(),
+            &terminal,
+        )
+        .await;
+        assert!(result.is_err());
+        assert_eq!(terminal.stdout(), "");
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // The table covers the complete tags request contract.
+async fn tags_commands_use_expected_routes_and_wire_bodies() {
+    let id = Uuid::from_u128(71);
+    let id_text = id.to_string();
+    let field = serde_json::json!({"id":id,"name":"Region","position":0});
+    let option = serde_json::json!({"id":id,"value":"North","fieldId":id,"position":0});
+    let field_input = serde_json::json!({"name":"Region","position":0});
+    let option_input = serde_json::json!({"value":"North","fieldId":id,"position":0});
+    for (group, command, http_method, endpoint, input, wire, response) in [
+        (
+            "custom-field",
+            "list",
+            "GET",
+            "/api/tags/v1/fields".to_owned(),
+            None,
+            None,
+            serde_json::json!([field.clone()]),
+        ),
+        (
+            "custom-field",
+            "create",
+            "POST",
+            "/api/tags/v1/fields".to_owned(),
+            Some(field_input.clone()),
+            Some(field_input.clone()),
+            field.clone(),
+        ),
+        (
+            "custom-field",
+            "replace",
+            "PUT",
+            format!("/api/tags/v1/fields/{id}"),
+            Some(field_input.clone()),
+            Some(field.clone()),
+            field.clone(),
+        ),
+        (
+            "custom-field",
+            "delete",
+            "DELETE",
+            format!("/api/tags/v1/fields/{id}"),
+            None,
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "custom-option",
+            "list",
+            "GET",
+            "/api/tags/v1/options".to_owned(),
+            None,
+            None,
+            serde_json::json!([option.clone()]),
+        ),
+        (
+            "custom-option",
+            "create",
+            "POST",
+            "/api/tags/v1/options".to_owned(),
+            Some(option_input.clone()),
+            Some(option_input.clone()),
+            option.clone(),
+        ),
+        (
+            "custom-option",
+            "create-batch",
+            "POST",
+            "/api/tags/v1/options/batch".to_owned(),
+            Some(serde_json::json!([option_input.clone()])),
+            Some(serde_json::json!({"options":[option_input.clone()]})),
+            serde_json::json!([option.clone()]),
+        ),
+        (
+            "custom-option",
+            "replace",
+            "PUT",
+            format!("/api/tags/v1/options/{id}"),
+            Some(option_input.clone()),
+            Some(option.clone()),
+            option.clone(),
+        ),
+        (
+            "custom-option",
+            "delete",
+            "DELETE",
+            format!("/api/tags/v1/options/{id}"),
+            None,
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if let Some(body) = wire {
+            mock = mock.and(body_json(body));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(response.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("input.json");
+        if let Some(body) = &input {
+            std::fs::write(&file, serde_json::to_vec(body).unwrap()).unwrap();
+        }
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            group,
+            command,
+        ];
+        if command == "replace" || command == "delete" {
+            args.push(&id_text);
+        }
+        if input.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            response,
+            "{group} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn activity_read_delete_and_duplicate_commands_match_the_contract() {
+    let id = Uuid::from_u128(10);
+    let id_text = id.to_string();
+    let group =
+        serde_json::json!({"id":id,"position":0,"name":"Scope 1","description":"Direct emissions"});
+    let category = serde_json::json!({"id":id,"name":"Fuel","description":"Fuel use","inclusionCriteria":"Included","exclusionCriteria":"Excluded","activityCategoryType":"STATIONARY_COMBUSTION","activityGroupId":id,"position":0,"isIncluded":true,"isDefault":false,"ghgScopeType":"SCOPE_1","ghg_protocol_reference":"Scope 1","iso_14064_reference":"6.3.1"});
+    let mut counted = category.clone();
+    counted["countMeasurements"] = serde_json::json!(4);
+    counted["countActiveMeasurements"] = serde_json::json!(3);
+    counted["countDraftMeasurements"] = serde_json::json!(1);
+    for (group_name, command, http_method, endpoint, payload) in [
+        (
+            "activity-category",
+            "list",
+            "GET",
+            ACTIVITY_CATEGORIES_PATH.to_owned(),
+            serde_json::json!([counted]),
+        ),
+        (
+            "activity-category",
+            "duplicate",
+            "POST",
+            format!("{ACTIVITY_CATEGORIES_PATH}/{id}/duplicate"),
+            category,
+        ),
+        (
+            "activity-category",
+            "delete",
+            "DELETE",
+            format!("{ACTIVITY_CATEGORIES_PATH}/{id}"),
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "activity-group",
+            "list",
+            "GET",
+            ACTIVITY_GROUPS_PATH.to_owned(),
+            serde_json::json!([group]),
+        ),
+        (
+            "activity-group",
+            "delete",
+            "DELETE",
+            format!("{ACTIVITY_GROUPS_PATH}/{id}"),
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        Mock::given(method(http_method))
+            .and(path(&endpoint))
+            .and(wiremock::matchers::header(
+                "x-cad-company-id",
+                COMPANY_ID.to_string(),
+            ))
+            .respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            group_name,
+            command,
+        ];
+        if command != "list" {
+            args.push(&id_text);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{group_name} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+async fn activity_group_update_sends_matching_path_and_body_ids() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(10);
+    let endpoint = format!("{ACTIVITY_GROUPS_PATH}/{id}");
+    let input = serde_json::json!({"position":0,"name":"Scope 1","description":"Direct emissions"});
+    let response =
+        serde_json::json!({"id":id,"position":0,"name":"Scope 1","description":"Direct emissions"});
+    Mock::given(method("PUT"))
+        .and(path(&endpoint))
+        .and(body_json(response.clone()))
+        .respond_with(ResponseTemplate::new(200).set_body_json(response.clone()))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("group.json");
+    std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "activity-group",
+            "update",
+            &id.to_string(),
+            "--input",
+            file.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+        response
+    );
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}"), format!("PUT {endpoint}")]
+    );
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers every unit and uncertainty API route.
+async fn unit_and_uncertainty_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(61);
+    let id_text = id.to_string();
+    let unit = serde_json::json!({"id":id,"name":"kg","sequence":0.5,"visible":true,"unitClassId":id,"companyId":null,"compoundReference":null});
+    let input = serde_json::json!({"name":"kg","sequence":0.5,"visible":true});
+    let wire = serde_json::json!({"id":id,"name":"kg","sequence":0.5,"visible":true});
+    let class = serde_json::json!({"id":id,"name":"Weight","sequence":1.0,"slug":"WEIGHT"});
+    let uncertainty = serde_json::json!({"id":id,"name":"Estimated","lowerBoundPercentage":-10,"upperBoundPercentage":10,"lnSqGsd":0.5,"field":"volume","modelType":"MEASUREMENT"});
+    for (group, command, http_method, endpoint, body, payload) in [
+        (
+            "unit",
+            "list",
+            "GET",
+            "/api/units/v1/units".to_owned(),
+            None,
+            serde_json::json!([unit.clone()]),
+        ),
+        (
+            "unit",
+            "get",
+            "GET",
+            format!("/api/units/v1/units/{id}"),
+            None,
+            unit.clone(),
+        ),
+        (
+            "unit",
+            "create",
+            "POST",
+            "/api/units/v1/units".to_owned(),
+            Some(input.clone()),
+            unit.clone(),
+        ),
+        (
+            "unit",
+            "update",
+            "PUT",
+            format!("/api/units/v1/units/{id}"),
+            Some(wire.clone()),
+            unit.clone(),
+        ),
+        (
+            "unit",
+            "delete",
+            "DELETE",
+            format!("/api/units/v1/units/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "unit-class",
+            "list",
+            "GET",
+            "/api/units/v1/unit-classes".to_owned(),
+            None,
+            serde_json::json!([class]),
+        ),
+        (
+            "uncertainty",
+            "list",
+            "GET",
+            "/api/uncertainties/v1/uncertainties".to_owned(),
+            None,
+            serde_json::json!([uncertainty]),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if command == "list" && group == "unit" {
+            mock = mock.and(wiremock::matchers::query_param("name_equals", "kg"));
+        }
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("unit.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            group,
+            command,
+        ];
+        if ["get", "update", "delete"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if group == "unit" && command == "list" {
+            args.extend(["--name-equals", "kg"]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{group} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the complete reporting-period HTTP contract.
+async fn reporting_period_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(81);
+    let id_text = id.to_string();
+    let period = serde_json::json!({"id":id,"description":"Fiscal year","shortName":"FY26","startDate":"2026-01-01","endDate":"2026-12-31","isLocked":false});
+    let input = serde_json::json!({"description":"Fiscal year","shortName":"FY26","startDate":"2026-01-01","endDate":"2026-12-31","isLocked":false});
+    let duplicate = serde_json::json!({"description":"Fiscal year","shortName":"FY26","startDate":"2026-01-01","endDate":"2026-12-31","isLocked":false,"duplicatedReportingPeriodId":id,"duplicateEntries":true,"duplicateNotes":false,"duplicateAttachments":true});
+    let status = serde_json::json!({"id":id,"origReportingPeriodId":id,"newReportingPeriodId":null,"countMeasurementsTotal":5,"countMeasurementsDone":2,"progress":0.4,"sharedTaskStatus":"ONGOING","sharedTaskStatusUpdatedOn":"2026-01-01T00:00:00Z"});
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            REPORTING_PERIODS_PATH.to_owned(),
+            None,
+            serde_json::json!([period.clone()]),
+        ),
+        (
+            "get",
+            "GET",
+            format!("{REPORTING_PERIODS_PATH}/{id}"),
+            None,
+            period.clone(),
+        ),
+        (
+            "details",
+            "GET",
+            format!("{REPORTING_PERIODS_PATH}/{id}/details"),
+            None,
+            serde_json::json!({"countMeasurements":3,"totalEmissionsInKg":null}),
+        ),
+        (
+            "create",
+            "POST",
+            REPORTING_PERIODS_PATH.to_owned(),
+            Some(input.clone()),
+            period.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{REPORTING_PERIODS_PATH}/{id}"),
+            Some(period.clone()),
+            period.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{REPORTING_PERIODS_PATH}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "duplicate",
+            "POST",
+            format!("{REPORTING_PERIODS_PATH}/duplicate"),
+            Some(duplicate.clone()),
+            status.clone(),
+        ),
+        (
+            "duplication-status",
+            "GET",
+            format!("/api/reporting-periods/v1/duplication-status/{id}"),
+            None,
+            status.clone(),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("period.json");
+        let input_value = if command == "duplicate" {
+            &duplicate
+        } else {
+            &input
+        };
+        std::fs::write(&file, serde_json::to_vec(input_value).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "reporting-period",
+            command,
+        ];
+        if ["get", "details", "update", "delete", "duplication-status"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the organizational-unit API contract.
+async fn organizational_unit_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(91);
+    let id_text = id.to_string();
+    let unit = serde_json::json!({"id":id,"name":"Operations","position":0,"parentId":id});
+    let input = serde_json::json!({"name":"Operations","position":0,"parentId":id});
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            ORGANIZATIONAL_UNITS_PATH.to_owned(),
+            None,
+            serde_json::json!([unit.clone()]),
+        ),
+        (
+            "get",
+            "GET",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}"),
+            None,
+            unit.clone(),
+        ),
+        (
+            "create",
+            "POST",
+            ORGANIZATIONAL_UNITS_PATH.to_owned(),
+            Some(input.clone()),
+            unit.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}"),
+            Some(unit.clone()),
+            unit.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        (
+            "count-entries",
+            "GET",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}/count-entries"),
+            None,
+            serde_json::json!({"count":3}),
+        ),
+        (
+            "duplicate",
+            "POST",
+            format!("{ORGANIZATIONAL_UNITS_PATH}/{id}/duplicate"),
+            None,
+            serde_json::json!([unit.clone()]),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if command == "duplicate" {
+            mock = mock.and(wiremock::matchers::query_param("include_children", "true"));
+        }
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("unit.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "organizational-unit",
+            command,
+        ];
+        if !["list", "create"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if command == "duplicate" {
+            args.push("--include-children");
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the simulation endpoints and result paging.
+async fn simulation_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(101);
+    let id_text = id.to_string();
+    let simulation = serde_json::json!({"id":id,"description":"Plan","reportingPeriodId":id,"startYear":2025,"endYear":2030,"position":0});
+    let input = serde_json::json!({"description":"Plan","reportingPeriodId":id,"startYear":2025,"endYear":2030,"position":0});
+    let status = serde_json::json!({"msg":"running","taskId":"task-1","taskStatus":"STARTED"});
+    let results = serde_json::json!({"total":1,"items":[{"id":id,"simulationId":id,"actionId":null,"activityCategoryId":id,"activityGroupId":id,"organizationUnitId":null,"year":2030,"valueCo2eq":42.0}],"page":2,"limit":100});
+    let root = "/api/simulations/v1/simulations";
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            root.to_owned(),
+            None,
+            serde_json::json!([simulation.clone()]),
+        ),
+        (
+            "get",
+            "GET",
+            format!("{root}/{id}"),
+            None,
+            simulation.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{root}/{id}"),
+            Some(simulation.clone()),
+            simulation.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{root}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+        ("status", "GET", format!("{root}/{id}/status"), None, status),
+        (
+            "results",
+            "GET",
+            format!("{root}/{id}/results"),
+            None,
+            results,
+        ),
+        (
+            "calculate",
+            "PUT",
+            format!("{root}/{id}/calculate"),
+            None,
+            serde_json::json!({"message":"queued"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if command == "results" {
+            mock = mock
+                .and(wiremock::matchers::query_param("page", "2"))
+                .and(wiremock::matchers::query_param("limit", "100"));
+        }
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("simulation.json");
+        std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "simulation",
+            command,
+        ];
+        if command != "list" {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if command == "results" {
+            args.extend(["--page", "2", "--limit", "100"]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Verifies the related simulation-resource routes together.
+async fn simulation_resources_follow_the_wire_contract() {
+    let id = Uuid::from_u128(102);
+    let id_text = id.to_string();
+    let group = serde_json::json!({"id":id,"simulationId":id,"description":"Group","position":0});
+    let action = serde_json::json!({"id":id,"groupId":id,"description":"Action","isActive":true,"startYear":2025,"endYear":2030,"organizationUnitId":id,"activityCategoryId":null,"position":0});
+    let manipulation = serde_json::json!({"id":id,"description":"Change","actionId":id,"startYear":2025,"endYear":2030,"value":1.5,"manipulationType":"ABSOLUTE_CHANGE_PER_YEAR","organizationUnitId":id,"activityCategoryId":null,"position":0});
+    for (group_name, resource, item) in [
+        ("simulation-group", "groups", group.clone()),
+        ("simulation-action", "actions", action.clone()),
+        (
+            "simulation-manipulation",
+            "manipulations",
+            manipulation.clone(),
+        ),
+    ] {
+        let mut input = item.clone();
+        input.as_object_mut().unwrap().remove("id");
+        for command in ["list", "get", "create", "update", "delete", "set-status"] {
+            let server = mock_server().await;
+            let root = format!("/api/simulations/v1/{resource}");
+            let endpoint = match command {
+                "list" | "create" => root.clone(),
+                "set-status" => format!("{root}/{id}/status"),
+                _ => format!("{root}/{id}"),
+            };
+            let http_method = match command {
+                "list" | "get" => "GET",
+                "create" => "POST",
+                "update" => "PUT",
+                "delete" => "DELETE",
+                _ => "PATCH",
+            };
+            let status_result = match group_name {
+                "simulation-group" => {
+                    serde_json::json!({"group":group,"actions":[action],"manipulations":[manipulation]})
+                }
+                "simulation-action" => {
+                    serde_json::json!({"action":action,"manipulations":[manipulation]})
+                }
+                _ => manipulation.clone(),
+            };
+            let payload = match command {
+                "list" => serde_json::json!([item]),
+                "delete" => serde_json::json!({"id":id,"msg":"deleted"}),
+                "set-status" => status_result,
+                _ => item.clone(),
+            };
+            let expected_body = match command {
+                "create" => Some(input.clone()),
+                "update" => Some(item.clone()),
+                "set-status" => Some(serde_json::json!({"status":"ACTIVE"})),
+                _ => None,
+            };
+            let mut mock = Mock::given(method(http_method)).and(path(&endpoint)).and(
+                wiremock::matchers::header("x-cad-company-id", COMPANY_ID.to_string()),
+            );
+            if command == "list" {
+                mock = mock.and(wiremock::matchers::query_param(
+                    "simulationId_equals",
+                    id_text.as_str(),
+                ));
+                if group_name != "simulation-group" {
+                    mock = mock.and(wiremock::matchers::query_param(
+                        "groupId_equals",
+                        id_text.as_str(),
+                    ));
+                }
+                if group_name == "simulation-manipulation" {
+                    mock = mock.and(wiremock::matchers::query_param(
+                        "actionId_equals",
+                        id_text.as_str(),
+                    ));
+                }
+            }
+            if let Some(body) = expected_body {
+                mock = mock.and(body_json(body));
+            }
+            mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+                .expect(1)
+                .mount(&server)
+                .await;
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("input.json");
+            std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+            let uri = server.uri();
+            let mut args = vec![
+                "cad-cli",
+                "--server-url",
+                &uri,
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "--yes",
+                group_name,
+                command,
+            ];
+            if !["list", "create"].contains(&command) {
+                args.push(&id_text);
+            }
+            if ["create", "update"].contains(&command) {
+                args.extend(["--input", file.to_str().unwrap()]);
+            }
+            if command == "list" {
+                args.extend(["--simulation-id", &id_text]);
+                if group_name != "simulation-group" {
+                    args.extend(["--group-id", &id_text]);
+                }
+                if group_name == "simulation-manipulation" {
+                    args.extend(["--action-id", &id_text]);
+                }
+            }
+            if command == "set-status" {
+                args.push("active");
+            }
+            let terminal = FakeTerminal::default();
+            run_cli(&args, &credentials(), &terminal).await.unwrap();
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+                payload,
+                "{group_name} {command}"
+            );
+            assert_eq!(
+                request_paths(&server).await,
+                [
+                    format!("GET {IDENTITY_PATH}"),
+                    format!("{http_method} {endpoint}")
+                ]
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn simulation_action_templates_return_typed_template_collections() {
+    let server = mock_server().await;
+    let endpoint = "/api/simulations/v1/actions/templates";
+    let payload = serde_json::json!({"actions":[],"manipulations":[]});
+    Mock::given(method("GET"))
+        .and(path(endpoint))
+        .respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "simulation-action",
+            "templates",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+        payload
+    );
+}
+
+#[tokio::test]
+async fn simulation_deleted_status_requires_confirmation() {
+    let server = mock_server().await;
+    let terminal = FakeTerminal::default();
+    let result = run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "simulation-action",
+            "set-status",
+            &Uuid::nil().to_string(),
+            "deleted",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await;
+    assert!(matches!(result, Err(CliError::Input(_))));
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}")]
+    );
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the complete business-metrics HTTP contract.
+async fn business_metric_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(111);
+    let id_text = id.to_string();
+    let metric =
+        serde_json::json!({"id":id,"name":"Revenue","unitId":null,"hasBusinessMetricValues":true});
+    let metric_input = serde_json::json!({"name":"Revenue","unitId":null});
+    let metric_wire = serde_json::json!({"id":id,"name":"Revenue","unitId":null});
+    let value = serde_json::json!({"id":id,"startDate":"2026-01-01","endDate":"2026-12-31","showAsRange":true,"dateGranularity":"YEAR","businessMetricId":id,"reportingPeriodId":id,"organizationalUnitId":id,"value":42.0,"description":"Total"});
+    let mut value_input = value.clone();
+    value_input.as_object_mut().unwrap().remove("id");
+    for (group, root, item, input, update_body, commands) in [
+        (
+            "business-metric",
+            "/api/business-metrics/v1/business-metrics",
+            metric.clone(),
+            metric_input,
+            metric_wire,
+            vec!["list", "get", "create", "update", "delete"],
+        ),
+        (
+            "business-metric-value",
+            "/api/business-metrics/v1/business-metric-values",
+            value.clone(),
+            value_input,
+            value.clone(),
+            vec![
+                "list",
+                "get",
+                "create",
+                "update",
+                "delete",
+                "duplicate",
+                "set-status",
+            ],
+        ),
+    ] {
+        for command in commands {
+            let server = mock_server().await;
+            let endpoint = match command {
+                "list" | "create" => root.to_owned(),
+                "duplicate" => format!("{root}/{id}/duplicate"),
+                "set-status" => format!("{root}/{id}/status"),
+                _ => format!("{root}/{id}"),
+            };
+            let http_method = match command {
+                "list" | "get" => "GET",
+                "create" | "duplicate" => "POST",
+                "update" | "set-status" => "PUT",
+                _ => "DELETE",
+            };
+            let payload = match command {
+                "list" if group == "business-metric-value" => {
+                    serde_json::json!({"total":1,"items":[item.clone()],"page":2,"limit":100})
+                }
+                "list" => serde_json::json!([item.clone()]),
+                "delete" => serde_json::json!({"id":id,"msg":"deleted"}),
+                _ => item.clone(),
+            };
+            let expected = match command {
+                "create" => Some(input.clone()),
+                "update" => Some(update_body.clone()),
+                "set-status" => Some(serde_json::json!({"status":"ACTIVE"})),
+                _ => None,
+            };
+            let mut mock = Mock::given(method(http_method)).and(path(&endpoint)).and(
+                wiremock::matchers::header("x-cad-company-id", COMPANY_ID.to_string()),
+            );
+            if command == "list" && group == "business-metric-value" {
+                mock = mock
+                    .and(wiremock::matchers::query_param("page", "2"))
+                    .and(wiremock::matchers::query_param("limit", "100"))
+                    .and(wiremock::matchers::query_param("order", "name"));
+            }
+            if let Some(expected) = expected {
+                mock = mock.and(body_json(expected));
+            }
+            mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+                .expect(1)
+                .mount(&server)
+                .await;
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("input.json");
+            std::fs::write(&file, serde_json::to_vec(&input).unwrap()).unwrap();
+            let uri = server.uri();
+            let mut args = vec![
+                "cad-cli",
+                "--server-url",
+                &uri,
+                "--allow-insecure-http",
+                "--output",
+                "json",
+                "--yes",
+                group,
+                command,
+            ];
+            if !["list", "create"].contains(&command) {
+                args.push(&id_text);
+            }
+            if ["create", "update"].contains(&command) {
+                args.extend(["--input", file.to_str().unwrap()]);
+            }
+            if command == "list" && group == "business-metric-value" {
+                args.extend(["--page", "2", "--limit", "100", "--order", "name"]);
+            }
+            if command == "set-status" {
+                args.push("active");
+            }
+            let terminal = FakeTerminal::default();
+            run_cli(&args, &credentials(), &terminal).await.unwrap();
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+                payload,
+                "{group} {command}"
+            );
+            assert_eq!(
+                request_paths(&server).await,
+                [
+                    format!("GET {IDENTITY_PATH}"),
+                    format!("{http_method} {endpoint}")
+                ]
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn business_metric_value_deleted_status_requires_confirmation() {
+    let server = mock_server().await;
+    let terminal = FakeTerminal::default();
+    let result = run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "business-metric-value",
+            "set-status",
+            &Uuid::nil().to_string(),
+            "deleted",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await;
+    assert!(matches!(result, Err(CliError::Input(_))));
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}")]
+    );
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Verifies the report request and response contracts.
+async fn report_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(121);
+    let id_text = id.to_string();
+    let root = "/api/reports/v1/reports";
+    let report = serde_json::json!({"id":id,"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id,"jsonVersion":1,"createdOn":"2026-01-01T00:00:00Z","creatorFirstName":null,"creatorLastName":null,"reportStatus":"DONE","snapshotId":null,"language":"EN_GB"});
+    let mut progress = report.clone();
+    progress["reportFileStatus"] = serde_json::json!("DONE");
+    progress["doneReportFiles"] = serde_json::json!(1);
+    progress["failedReportFiles"] = serde_json::json!(0);
+    progress["countReportFiles"] = serde_json::json!(1);
+    let create = serde_json::json!({"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id,"reportType":"GHG_PROTOCOL"});
+    let create_wire = serde_json::json!({"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id,"reportType":"GHG_PROTOCOL","language":"EN_GB"});
+    let update = serde_json::json!({"name":"Report","organizationalUnitId":id,"reportingPeriodId":id,"baseReportingPeriodId":id});
+    let mut update_wire = update.clone();
+    update_wire["id"] = serde_json::json!(id);
+    for (command, http_method, endpoint, body, payload) in [
+        (
+            "list",
+            "GET",
+            root.to_owned(),
+            None,
+            serde_json::json!([progress.clone()]),
+        ),
+        ("get", "GET", format!("{root}/{id}"), None, progress.clone()),
+        (
+            "create",
+            "POST",
+            root.to_owned(),
+            Some(create_wire),
+            report.clone(),
+        ),
+        (
+            "update",
+            "PUT",
+            format!("{root}/{id}"),
+            Some(update_wire),
+            report.clone(),
+        ),
+        (
+            "delete",
+            "DELETE",
+            format!("{root}/{id}"),
+            None,
+            serde_json::json!({"id":id,"msg":"deleted"}),
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if let Some(body) = &body {
+            mock = mock.and(body_json(body.clone()));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("report.json");
+        let input = if command == "create" {
+            &create
+        } else {
+            &update
+        };
+        std::fs::write(&file, serde_json::to_vec(input).unwrap()).unwrap();
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "--yes",
+            "report",
+            command,
+        ];
+        if !["list", "create"].contains(&command) {
+            args.push(&id_text);
+        }
+        if body.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(clippy::too_many_lines)] // Covers the report catalogue and cursor export contracts.
+async fn report_catalog_commands_follow_the_wire_contract() {
+    let id = Uuid::from_u128(122);
+    let id_text = id.to_string();
+    let disclosure = serde_json::json!({"id":id,"slug":"REPORTING_CONTEXT","question":"Question","tooltip":"Help","defaultResponse":"Default","position":0.0});
+    let response = serde_json::json!({"id":id,"response":"Answer","disclosureId":id,"isDefaultResponse":false});
+    let file = serde_json::json!({"id":id,"reportId":id,"reportStatus":"DONE","reportType":"GHG_PROTOCOL","fileType":"PDF"});
+    let template = serde_json::json!({"id":id,"name":"Template","reportType":"GHG_PROTOCOL","reportFileType":"PDF","companyId":null});
+    let theme = serde_json::json!({"id":id,"backgroundColor":"#ffffff","hasFrontCover":true,"hasBackCover":false,"title":"Report","image":null});
+    let theme_input = serde_json::json!({"backgroundColor":"#ffffff","hasFrontCover":true,"hasBackCover":false,"title":"Report","image":null});
+    let url = serde_json::json!({"id":id,"url":"https://storage.example/file?sig=secret"});
+    let export_input = serde_json::json!({"limit":50});
+    let export_wire = serde_json::json!({"organizationalUnitId":null,"reportingPeriodId":null,"activityCategoryId":null,"measurementIds":[],"cursor":null,"limit":50});
+    let export = serde_json::json!({"total":1,"items":[{"id":id,"description":"Fuel","startDate":"2026-01-01","endDate":"2026-12-31","volume":3.0,"someAdditionalColumn":"preserved"}],"nextCursor":"next"});
+    for (group, command, http_method, endpoint, input, wire, payload) in [
+        (
+            "disclosure",
+            "list",
+            "GET",
+            "/api/reports/v1/disclosures".to_owned(),
+            None,
+            None,
+            serde_json::json!([disclosure]),
+        ),
+        (
+            "disclosure-response",
+            "list",
+            "GET",
+            "/api/reports/v1/disclosure-responses".to_owned(),
+            None,
+            None,
+            serde_json::json!([response.clone()]),
+        ),
+        (
+            "disclosure-response",
+            "get",
+            "GET",
+            format!("/api/reports/v1/disclosure-responses/{id}"),
+            None,
+            None,
+            response.clone(),
+        ),
+        (
+            "disclosure-response",
+            "update",
+            "PUT",
+            format!("/api/reports/v1/disclosure-responses/{id}"),
+            Some(serde_json::json!({"response":"Answer"})),
+            Some(serde_json::json!({"id":id,"response":"Answer"})),
+            response.clone(),
+        ),
+        (
+            "report-file",
+            "list",
+            "GET",
+            "/api/reports/v1/report-files".to_owned(),
+            None,
+            None,
+            serde_json::json!([file]),
+        ),
+        (
+            "report-file",
+            "presigned-url",
+            "GET",
+            format!("/api/reports/v1/report-files/{id}/presigned-url"),
+            None,
+            None,
+            url.clone(),
+        ),
+        (
+            "report",
+            "presigned-url",
+            "GET",
+            format!("/api/reports/v1/reports/{id}/presigned-url"),
+            None,
+            None,
+            url.clone(),
+        ),
+        (
+            "report-template",
+            "list",
+            "GET",
+            "/api/reports/v1/report-templates".to_owned(),
+            None,
+            None,
+            serde_json::json!([template]),
+        ),
+        (
+            "report-theme",
+            "list",
+            "GET",
+            "/api/reports/v1/themes".to_owned(),
+            None,
+            None,
+            serde_json::json!([theme.clone()]),
+        ),
+        (
+            "report-theme",
+            "update",
+            "PUT",
+            format!("/api/reports/v1/themes/{id}"),
+            Some(theme_input.clone()),
+            Some(theme_input),
+            theme.clone(),
+        ),
+        (
+            "inventory-export",
+            "list",
+            "POST",
+            "/api/reports/v2/inventory-export".to_owned(),
+            Some(export_input),
+            Some(export_wire),
+            export,
+        ),
+    ] {
+        let server = mock_server().await;
+        let mut mock =
+            Mock::given(method(http_method))
+                .and(path(&endpoint))
+                .and(wiremock::matchers::header(
+                    "x-cad-company-id",
+                    COMPANY_ID.to_string(),
+                ));
+        if group == "report-file" && command == "list" {
+            mock = mock.and(wiremock::matchers::query_param(
+                "reportId",
+                id_text.as_str(),
+            ));
+        }
+        if group == "report" {
+            mock = mock
+                .and(wiremock::matchers::query_param(
+                    "reportType",
+                    "GHG_PROTOCOL",
+                ))
+                .and(wiremock::matchers::query_param("fileType", "PDF"));
+        }
+        if let Some(wire) = wire {
+            mock = mock.and(body_json(wire));
+        }
+        mock.respond_with(ResponseTemplate::new(200).set_body_json(payload.clone()))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("input.json");
+        if let Some(input) = &input {
+            std::fs::write(&file, serde_json::to_vec(input).unwrap()).unwrap();
+        }
+        let uri = server.uri();
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            group,
+            command,
+        ];
+        if command == "get"
+            || command == "update"
+            || command == "presigned-url"
+            || group == "report-file"
+        {
+            args.push(&id_text);
+        }
+        if input.is_some() {
+            args.extend(["--input", file.to_str().unwrap()]);
+        }
+        if group == "report" {
+            args.extend(["--report-type", "GHG_PROTOCOL", "--file-type", "PDF"]);
+        }
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&terminal.stdout()).unwrap(),
+            payload,
+            "{group} {command}"
+        );
+        assert_eq!(
+            request_paths(&server).await,
+            [
+                format!("GET {IDENTITY_PATH}"),
+                format!("{http_method} {endpoint}")
+            ]
+        );
+    }
 }

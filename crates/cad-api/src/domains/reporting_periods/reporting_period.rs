@@ -41,6 +41,7 @@ pub struct ReportingPeriodDetails {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ReportingPeriodInput {
     description: String,
+    #[schemars(length(max = 6))]
     short_name: String,
     #[schemars(schema_with = "crate::temporal_schema::date")]
     start_date: Date,

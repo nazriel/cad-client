@@ -2,6 +2,8 @@
 
 <!-- Generated from the command definitions by `mise run docs:cli`. Do not edit. -->
 
+See the [OpenAPI coverage overview](../openapi-overview.md) for endpoint sync status.
+
 ```console
 cad-cli [OPTIONS] <COMMAND>
 ```
@@ -14,16 +16,35 @@ cad-cli [OPTIONS] <COMMAND>
 | [`activity-category`](activity-category.md) | Manage the company's activity categories |
 | [`activity-group`](activity-group.md) | Manage the company's activity groups |
 | [`benchmark`](benchmark.md) | Read and update the company benchmark |
+| [`business-metric`](business-metric.md) | Manage business metrics |
+| [`business-metric-value`](business-metric-value.md) | Manage business metric values |
 | [`company`](company.md) | Inspect and create companies available to the current API key |
 | [`company-template`](company-template.md) | Inspect reusable company templates available to the current API key |
 | [`reporting-period`](reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](inventory-line.md) | Read and mutate inventory lines |
+| [`inventory-export`](inventory-export.md) | Fetch cursor-paginated inventory exports |
 | [`organizational-unit`](organizational-unit.md) | Manage the company's organizational units |
 | [`document`](document.md) | Upload and download supporting documents |
 | [`custom-field`](custom-field.md) | Manage custom fields |
 | [`custom-option`](custom-option.md) | Manage options belonging to custom fields |
 | [`report`](report.md) | Create and inspect generated reports |
-| [`status`](status.md) | List company statuses, status groups and status sets |
+| [`disclosure`](disclosure.md) | List report disclosures |
+| [`disclosure-response`](disclosure-response.md) | Manage disclosure responses |
+| [`report-file`](report-file.md) | List report files and obtain download URLs |
+| [`report-template`](report-template.md) | List report templates |
+| [`report-theme`](report-theme.md) | Manage report themes |
+| [`status`](status.md) | List company statuses and view their hierarchy |
+| [`simulation`](simulation.md) | Manage simulations and inspect their results |
+| [`simulation-action`](simulation-action.md) | Manage simulation actions and templates |
+| [`simulation-group`](simulation-group.md) | Manage simulation groups |
+| [`simulation-manipulation`](simulation-manipulation.md) | Manage simulation manipulations |
+| [`status-group`](status-group.md) | List company status groups |
+| [`status-set`](status-set.md) | List company status sets |
+| [`target`](target.md) | Manage individual company targets |
+| [`target-set`](target-set.md) | Manage the company's target set |
+| [`unit`](unit.md) | Manage measurement units |
+| [`unit-class`](unit-class.md) | List unit classes |
+| [`uncertainty`](uncertainty.md) | List uncertainty classifications |
 | [`schema`](schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](man.md) | Print the manual page in roff format |
