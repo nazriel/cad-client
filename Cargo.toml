@@ -34,15 +34,16 @@ indicatif = "0.18.6"
 # type (fuzzy-matcher, about 11 KB of release binary).
 inquire = { version = "0.9.4", default-features = false, features = ["console", "fuzzy"] }
 # UTC timestamps and civil dates only: no time-zone database, which would cost
-# binary size. `jiff` 0.2 is the line `schemars`' `jiff02` feature supports.
-jiff = { version = "0.2.46", default-features = false, features = ["std", "serde"] }
+# binary size. Temporal JSON schemas are defined in cad-api until schemars
+# supports jiff 1.x.
+jiff = { version = "1.0.2", default-features = false, features = ["std", "serde"] }
 keyring-core = "1"
 predicates = "3.1.4"
 reqwest = { version = "0.12.23", default-features = false, features = ["json", "rustls-tls", "stream"] }
 # Already in the graph as rustls' crypto provider; the updater borrows its
 # SHA-256 rather than compiling a second implementation.
 ring = "0.17.14"
-schemars = { version = "1.2.1", features = ["jiff02"] }
+schemars = "1.2.1"
 secrecy = { version = "0.10.3", features = ["serde"] }
 self-replace = "1.5.0"
 semver = "1.0.28"

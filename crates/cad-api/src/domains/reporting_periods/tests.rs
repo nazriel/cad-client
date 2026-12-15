@@ -156,3 +156,28 @@ fn a_calendar_date_field_is_described_as_a_date() {
     assert_eq!(schema["properties"]["startDate"]["type"], "string");
     assert_eq!(schema["properties"]["startDate"]["format"], "date");
 }
+
+#[test]
+fn reporting_period_inputs_and_duplication_status_keep_temporal_formats() {
+    for schema in [
+        schema_for!(ReportingPeriodCreate),
+        schema_for!(ReportingPeriodReplacement),
+    ] {
+        let schema = serde_json::to_value(schema).expect("serializable schema");
+        let input = &schema["$defs"]["ReportingPeriodInput"];
+        for field in ["startDate", "endDate"] {
+            assert_eq!(input["properties"][field]["type"], "string");
+            assert_eq!(input["properties"][field]["format"], "date");
+        }
+    }
+    let schema =
+        serde_json::to_value(schema_for!(super::DuplicationStatus)).expect("serializable schema");
+    assert_eq!(
+        schema["properties"]["sharedTaskStatusUpdatedOn"]["type"],
+        "string"
+    );
+    assert_eq!(
+        schema["properties"]["sharedTaskStatusUpdatedOn"]["format"],
+        "date-time"
+    );
+}

@@ -43,7 +43,13 @@ fn report(day: u32, snapshot: bool) -> ReportWithProgress {
 fn days(reports: &[ReportWithProgress]) -> Vec<u32> {
     reports
         .iter()
-        .map(|report| report.report.created_on.to_zoned(TimeZone::UTC).day())
+        .map(|report| {
+            report
+                .report
+                .created_on
+                .to_zoned_datetime(TimeZone::UTC)
+                .day()
+        })
         .map(|day| u32::try_from(day).expect("positive day"))
         .collect()
 }

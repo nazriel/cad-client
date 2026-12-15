@@ -17,6 +17,7 @@ pub mod domains;
 mod error;
 pub mod ids;
 mod protocol;
+mod temporal_schema;
 mod transport;
 
 pub use auth::{
