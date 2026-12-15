@@ -18,7 +18,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 use support::header;
 
 const IDENTITY_PATH: &str = "/api/auth/v2/machine/identity";
-const PREPARE_UPLOAD_PATH: &str = "/api/documents/v1/pre-signed-write";
+const PREPARE_UPLOAD_PATH: &str = "/api/documents/v2/pre-signed-write";
 const STORAGE_PATH: &str = "/upload";
 
 async fn connect(server: &MockServer, company_id: CompanyId) -> Client<CompanyScoped> {
@@ -60,12 +60,12 @@ async fn presigned_upload_never_carries_platform_credentials_to_storage() {
         .and(path(PREPARE_UPLOAD_PATH))
         .respond_with(
             ResponseTemplate::new(200)
-                .set_body_json(serde_json::json!({"url": storage_url, "id": document_id})),
+                .set_body_json(serde_json::json!({"url": storage_url, "id": document_id, "fields": {"key": "files/example", "policy": "signed-policy"}, "method": "POST", "expiresAt": "2027-01-01T00:00:00Z"})),
         )
         .expect(1)
         .mount(&server)
         .await;
-    Mock::given(method("PUT"))
+    Mock::given(method("POST"))
         .and(path(STORAGE_PATH))
         .respond_with(ResponseTemplate::new(200))
         .expect(1)
@@ -99,10 +99,25 @@ async fn presigned_upload_never_carries_platform_credentials_to_storage() {
         .iter()
         .find(|request| request.url.path() == STORAGE_PATH)
         .expect("storage received the object");
-    assert_eq!(put.method, wiremock::http::Method::PUT);
+    assert_eq!(put.method, wiremock::http::Method::POST);
     assert_eq!(put.url.query(), Some("signature=secret"));
-    assert_eq!(header(put, "content-length").as_deref(), Some("3"));
-    assert_eq!(put.body, b"abc");
+    let body = String::from_utf8_lossy(&put.body);
+    assert!(body.contains("signed-policy"));
+    assert!(body.contains("files/example"));
+    assert!(body.contains("name=\"file\""));
+    assert!(body.contains("abc"));
+    assert!(
+        header(put, "content-type")
+            .unwrap()
+            .starts_with("multipart/form-data; boundary=")
+    );
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&prepare.body).unwrap(),
+        serde_json::json!({
+            "fileName": "evidence.pdf", "contentType": "application/octet-stream", "contentLength": 3,
+            "recordIds": [], "recordModel": null, "companyId": null
+        })
+    );
     assert!(
         header(put, "authorization").is_none(),
         "the platform bearer must never reach object storage"

@@ -39,7 +39,7 @@ inquire = { version = "0.9.4", default-features = false, features = ["console", 
 jiff = { version = "1.0.2", default-features = false, features = ["std", "serde"] }
 keyring-core = "1"
 predicates = "3.1.4"
-reqwest = { version = "0.12.23", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12.23", default-features = false, features = ["json", "rustls-tls", "stream", "multipart"] }
 # Already in the graph as rustls' crypto provider; the updater borrows its
 # SHA-256 rather than compiling a second implementation.
 ring = "0.17.14"

@@ -2,14 +2,14 @@ use reqwest::Method;
 
 use crate::{ids::DocumentId, protocol::RequestSpec};
 
-use super::{DocumentUploadRequest, PresignedDocument};
+use super::{DocumentUploadRequest, PresignedDocument, PresignedUpload};
 
-const PREPARE_UPLOAD_PATH: &str = "/api/documents/v1/pre-signed-write";
+const PREPARE_UPLOAD_PATH: &str = "/api/documents/v2/pre-signed-write";
 const DOCUMENTS_PATH: &str = "/api/documents/v1/documents";
 
 pub(super) fn prepare_upload(
     input: &DocumentUploadRequest,
-) -> RequestSpec<&DocumentUploadRequest, PresignedDocument> {
+) -> RequestSpec<&DocumentUploadRequest, PresignedUpload> {
     RequestSpec::new(Method::POST, PREPARE_UPLOAD_PATH, None, Some(input))
 }
 
@@ -43,9 +43,11 @@ mod tests {
             serde_json::to_value(upload.body).expect("serializable request"),
             json!({
                 "fileName": "evidence.pdf",
-                "entityIds": [],
-                "companyId": null,
-                "emissionFactorId": null
+                "contentType": "application/octet-stream",
+                "contentLength": 0,
+                "recordIds": [],
+                "recordModel": null,
+                "companyId": null
             })
         );
 

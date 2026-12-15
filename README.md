@@ -352,6 +352,15 @@ same in the terminal.
 | [`reporting-period`](docs/cli/reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](docs/cli/inventory-line.md) | Read and mutate inventory lines |
 | [`inventory-export`](docs/cli/inventory-export.md) | Fetch cursor-paginated inventory exports |
+| [`import`](docs/cli/import.md) | Manage import records and processing status |
+| [`product`](docs/cli/product.md) | Manage product |
+| [`allocation-key`](docs/cli/allocation-key.md) | Manage allocation-key |
+| [`product-allocation`](docs/cli/product-allocation.md) | Manage product-allocation |
+| [`import-ai`](docs/cli/import-ai.md) | Inspect and initialize import AI extraction |
+| [`import-preview`](docs/cli/import-preview.md) | Inspect import previews and validation issues |
+| [`import-column-mapping`](docs/cli/import-column-mapping.md) | Manage import column mappings |
+| [`import-sheet-mapping`](docs/cli/import-sheet-mapping.md) | Manage import sheet mappings |
+| [`import-value-mapping`](docs/cli/import-value-mapping.md) | Manage import value mappings |
 | [`organizational-unit`](docs/cli/organizational-unit.md) | Manage the company's organizational units |
 | [`document`](docs/cli/document.md) | Upload and download supporting documents |
 | [`custom-field`](docs/cli/custom-field.md) | Manage custom fields |
@@ -373,6 +382,7 @@ same in the terminal.
 | [`target-set`](docs/cli/target-set.md) | Manage the company's target set |
 | [`unit`](docs/cli/unit.md) | Manage measurement units |
 | [`unit-class`](docs/cli/unit-class.md) | List unit classes |
+| [`location`](docs/cli/location.md) | Resolve a geographic location |
 | [`uncertainty`](docs/cli/uncertainty.md) | List uncertainty classifications |
 | [`schema`](docs/cli/schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](docs/cli/completions.md) | Print a shell completion script that also completes IDs from the platform |
@@ -602,6 +612,26 @@ a red cross and true as a green check (piped output uses `OK` and `X`);
 `warnings (API value)` shows the raw integer on set and group rows. A dash means
 the field does not apply to that row. Status groups can refer to a status set, and
 status sets can refer to a reporting period. Both references may be null.
+
+## Imports
+
+Inspect the offline schemas and list imports or read their processing status:
+
+```console
+cad-cli schema import
+cad-cli --output json import list --page 1 --limit 25
+cad-cli --output json import status 00000000-0000-0000-0000-000000000001
+```
+
+Create an import with JSON through `import create --input FILE`. Source document
+IDs refer to documents already uploaded to the platform. `import update` accepts
+a partial JSON object: omitted fields stay unchanged and explicit `null` clears
+them. The `import-sheet-mapping`, `import-column-mapping`,
+`import-value-mapping`, `import-preview`, and `import-ai` groups expose the
+corresponding workflow steps; each has its own `cad-cli schema <group>` and
+`--help`. Use `import create-draft`, `import link-measurements`, and
+`import finalize` for the final processing steps. Finalization asks for
+confirmation unless `--yes` is supplied.
 
 ## Reports
 

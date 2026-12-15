@@ -28,9 +28,19 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`report-template`](#cad-cli-schema-report-template) | Print the CLI schema for report templates |
 | [`report-theme`](#cad-cli-schema-report-theme) | Print the CLI schema for report themes |
 | [`inventory-export`](#cad-cli-schema-inventory-export) | Print the CLI schema for inventory exports |
+| [`import`](#cad-cli-schema-import) | Print the CLI schema for imports |
+| [`import-column-mapping`](#cad-cli-schema-import-column-mapping) | Print the CLI schema for import column mappings |
+| [`import-ai`](#cad-cli-schema-import-ai) | Print the CLI schema for import AI extraction |
+| [`import-preview`](#cad-cli-schema-import-preview) | Print the CLI schema for import previews |
+| [`import-sheet-mapping`](#cad-cli-schema-import-sheet-mapping) | Print the CLI schema for import sheet mappings |
+| [`import-value-mapping`](#cad-cli-schema-import-value-mapping) | Print the CLI schema for import value mappings |
 | [`target`](#cad-cli-schema-target) | Print the CLI schema for company targets |
 | [`target-set`](#cad-cli-schema-target-set) | Print the CLI schema for the company target set |
 | [`unit`](#cad-cli-schema-unit) | Print the CLI schema for units |
+| [`product`](#cad-cli-schema-product) | Print the CLI schema for product |
+| [`allocation-key`](#cad-cli-schema-allocation-key) | Print the CLI schema for allocation-key |
+| [`product-allocation`](#cad-cli-schema-product-allocation) | Print the CLI schema for product-allocation |
+| [`location`](#cad-cli-schema-location) | Print the CLI schema for location lookup |
 | [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
 | [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
 | [`status`](#cad-cli-schema-status) | Print the CLI schema for company statuses |
@@ -332,6 +342,102 @@ Print the inventory-export command contract:
 cad-cli schema inventory-export
 ```
 
+## cad-cli schema import
+
+Print the CLI schema for imports.
+
+```console
+cad-cli schema import [OPTIONS]
+```
+
+### Examples
+
+Print the import command contract:
+
+```console
+cad-cli schema import
+```
+
+## cad-cli schema import-column-mapping
+
+Print the CLI schema for import column mappings.
+
+```console
+cad-cli schema import-column-mapping [OPTIONS]
+```
+
+### Examples
+
+Print the import column-mapping contract:
+
+```console
+cad-cli schema import-column-mapping
+```
+
+## cad-cli schema import-ai
+
+Print the CLI schema for import AI extraction.
+
+```console
+cad-cli schema import-ai [OPTIONS]
+```
+
+### Examples
+
+Print the import AI extraction contract:
+
+```console
+cad-cli schema import-ai
+```
+
+## cad-cli schema import-preview
+
+Print the CLI schema for import previews.
+
+```console
+cad-cli schema import-preview [OPTIONS]
+```
+
+### Examples
+
+Print the import preview contract:
+
+```console
+cad-cli schema import-preview
+```
+
+## cad-cli schema import-sheet-mapping
+
+Print the CLI schema for import sheet mappings.
+
+```console
+cad-cli schema import-sheet-mapping [OPTIONS]
+```
+
+### Examples
+
+Print the import sheet-mapping contract:
+
+```console
+cad-cli schema import-sheet-mapping
+```
+
+## cad-cli schema import-value-mapping
+
+Print the CLI schema for import value mappings.
+
+```console
+cad-cli schema import-value-mapping [OPTIONS]
+```
+
+### Examples
+
+Print the import value-mapping contract:
+
+```console
+cad-cli schema import-value-mapping
+```
+
 ## cad-cli schema target
 
 Print the CLI schema for company targets.
@@ -378,6 +484,70 @@ Print the unit command contract:
 
 ```console
 cad-cli schema unit
+```
+
+## cad-cli schema product
+
+Print the CLI schema for product.
+
+```console
+cad-cli schema product [OPTIONS]
+```
+
+### Examples
+
+Print the product schema:
+
+```console
+cad-cli schema product
+```
+
+## cad-cli schema allocation-key
+
+Print the CLI schema for allocation-key.
+
+```console
+cad-cli schema allocation-key [OPTIONS]
+```
+
+### Examples
+
+Print the allocation-key schema:
+
+```console
+cad-cli schema allocation-key
+```
+
+## cad-cli schema product-allocation
+
+Print the CLI schema for product-allocation.
+
+```console
+cad-cli schema product-allocation [OPTIONS]
+```
+
+### Examples
+
+Print the product-allocation schema:
+
+```console
+cad-cli schema product-allocation
+```
+
+## cad-cli schema location
+
+Print the CLI schema for location lookup.
+
+```console
+cad-cli schema location [OPTIONS]
+```
+
+### Examples
+
+Print the location lookup contract:
+
+```console
+cad-cli schema location
 ```
 
 ## cad-cli schema unit-class

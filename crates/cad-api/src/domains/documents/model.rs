@@ -1,5 +1,6 @@
 use std::fmt;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use url::Url;
 use uuid::Uuid;
@@ -10,20 +11,33 @@ use crate::{
 };
 
 /// Request used to create a document record and obtain its upload URL.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DocumentUploadRequest {
     /// Original file name stored with the document.
-    pub file_name: String,
-    /// Entities to which the document should be attached.
     #[serde(default)]
-    pub entity_ids: Vec<Uuid>,
+    pub file_name: String,
+    /// Content type of the file.
+    #[serde(default = "default_content_type")]
+    pub content_type: String,
+    /// File size in bytes.
+    #[serde(default)]
+    pub content_length: u64,
+    /// IDs of records to attach the document to.
+    #[serde(default)]
+    #[schemars(with = "Vec<String>")]
+    pub record_ids: Vec<Uuid>,
+    /// Type of the attached records, if any.
+    #[serde(default)]
+    pub record_model: Option<DocumentRecordModel>,
     /// Explicit document-owning company, when applicable.
     #[serde(default)]
+    #[schemars(with = "Option<String>")]
     pub company_id: Option<CompanyId>,
-    /// Emission factor to which the document should be attached.
-    #[serde(default)]
-    pub emission_factor_id: Option<Uuid>,
+}
+
+fn default_content_type() -> String {
+    "application/octet-stream".to_owned()
 }
 
 impl DocumentUploadRequest {
@@ -32,10 +46,84 @@ impl DocumentUploadRequest {
     pub fn new(file_name: impl Into<String>) -> Self {
         Self {
             file_name: file_name.into(),
-            entity_ids: Vec::new(),
+            content_type: "application/octet-stream".to_owned(),
+            content_length: 0,
+            record_ids: Vec::new(),
+            record_model: None,
             company_id: None,
-            emission_factor_id: None,
         }
+    }
+}
+
+/// Type of record associated with a document.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum DocumentRecordModel {
+    /// AI extraction record.
+    AiExtraction,
+    /// Allocation key.
+    AllocationKey,
+    /// Business metric value.
+    BusinessMetricValue,
+    /// Emission factor.
+    EmissionFactor,
+    /// Inventory import.
+    InventoryLinesImport,
+    /// Manipulation.
+    Manipulation,
+    /// Matching request.
+    MatchingRequest,
+    /// Measurement.
+    Measurement,
+    /// Product.
+    Product,
+    /// Report theme.
+    ReportTheme,
+    /// Request item.
+    RequestItem,
+    /// Risk unit.
+    RiskUnit,
+    /// Simulation.
+    Simulation,
+    /// System theme.
+    SystemTheme,
+    /// Target set.
+    TargetSet,
+}
+
+/// Presigned multipart upload descriptor. Fields and URL are credentials.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PresignedUpload {
+    /// Document identifier.
+    pub id: DocumentId,
+    /// Storage destination.
+    pub url: Url,
+    /// Signed form fields.
+    pub fields: std::collections::BTreeMap<String, String>,
+    /// HTTP method supplied by the platform.
+    #[serde(default = "post_method")]
+    pub method: PresignedUploadMethod,
+    /// Expiration timestamp.
+    pub expires_at: String,
+}
+fn post_method() -> PresignedUploadMethod {
+    PresignedUploadMethod::Post
+}
+/// HTTP method allowed for a presigned upload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PresignedUploadMethod {
+    /// A multipart POST to object storage.
+    #[serde(rename = "POST")]
+    Post,
+}
+impl fmt::Debug for PresignedUpload {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PresignedUpload")
+            .field("id", &self.id)
+            .field("url", &"<redacted>")
+            .field("fields", &"<redacted>")
+            .finish_non_exhaustive()
     }
 }
 

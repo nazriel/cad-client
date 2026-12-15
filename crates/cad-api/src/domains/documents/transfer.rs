@@ -1,7 +1,6 @@
 use std::{fmt, path::Path};
 
 use futures_util::{StreamExt, stream};
-use reqwest::header::CONTENT_LENGTH;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use url::Url;
 
@@ -9,7 +8,7 @@ use crate::{error::transport_message, ids::DocumentId};
 
 use super::{
     DocumentTransferError, DocumentTransferStage, DocumentUploadRequest, PresignedDocument,
-    control_plane::DocumentControlPlane,
+    PresignedUpload, control_plane::DocumentControlPlane,
 };
 
 const TRANSFER_BUFFER_SIZE: usize = 64 * 1024;
@@ -44,9 +43,11 @@ impl std::error::Error for StorageError {}
 pub(super) trait ObjectStorage {
     async fn upload(
         &self,
-        url: &Url,
+        descriptor: &PresignedUpload,
         source: tokio::fs::File,
         content_length: u64,
+        file_name: &str,
+        content_type: &str,
     ) -> Result<(), StorageError>;
 
     async fn download(
@@ -70,9 +71,11 @@ impl<'client> ReqwestStorage<'client> {
 impl ObjectStorage for ReqwestStorage<'_> {
     async fn upload(
         &self,
-        url: &Url,
+        descriptor: &PresignedUpload,
         source: tokio::fs::File,
         content_length: u64,
+        file_name: &str,
+        content_type: &str,
     ) -> Result<(), StorageError> {
         let stream = stream::try_unfold(source, |mut source| async move {
             let mut buffer = vec![0_u8; TRANSFER_BUFFER_SIZE];
@@ -84,10 +87,21 @@ impl ObjectStorage for ReqwestStorage<'_> {
                 Ok::<Option<(Vec<u8>, tokio::fs::File)>, std::io::Error>(Some((buffer, source)))
             }
         });
+        let part = reqwest::multipart::Part::stream_with_length(
+            reqwest::Body::wrap_stream(stream),
+            content_length,
+        )
+        .file_name(file_name.to_owned())
+        .mime_str(content_type)
+        .map_err(|error| StorageError::request(&error))?;
+        let mut form = reqwest::multipart::Form::new();
+        for (name, value) in &descriptor.fields {
+            form = form.text(name.clone(), value.clone());
+        }
+        form = form.part("file", part);
         self.client
-            .put(url.clone())
-            .header(CONTENT_LENGTH, content_length)
-            .body(reqwest::Body::wrap_stream(stream))
+            .post(descriptor.url.clone())
+            .multipart(form)
             .send()
             .await
             .map_err(|error| StorageError::request(&error))?
@@ -144,16 +158,30 @@ where
             DocumentTransferError::io(DocumentTransferStage::OpenUploadSource, None, &error)
         })?
         .len();
-    let descriptor = control_plane.prepare_upload(input).await.map_err(|error| {
-        DocumentTransferError::api(DocumentTransferStage::PrepareUpload, None, &error)
-    })?;
+    let mut request = input.clone();
+    request.content_length = content_length;
+    let descriptor = control_plane
+        .prepare_upload(&request)
+        .await
+        .map_err(|error| {
+            DocumentTransferError::api(DocumentTransferStage::PrepareUpload, None, &error)
+        })?;
     storage
-        .upload(&descriptor.url, file, content_length)
+        .upload(
+            &descriptor,
+            file,
+            content_length,
+            &request.file_name,
+            &request.content_type,
+        )
         .await
         .map_err(|error| {
             DocumentTransferError::transfer(DocumentTransferStage::Upload, descriptor.id, &error)
         })?;
-    Ok(descriptor)
+    Ok(PresignedDocument {
+        id: descriptor.id,
+        url: descriptor.url,
+    })
 }
 
 pub(super) async fn download_file<C, S>(
@@ -196,7 +224,7 @@ mod tests {
 
     use super::{
         DocumentControlPlane, DocumentTransferStage, DocumentUploadRequest, ObjectStorage,
-        PresignedDocument, StorageError, upload_file,
+        PresignedDocument, PresignedUpload, StorageError, upload_file,
     };
 
     struct NeverControlPlane;
@@ -205,7 +233,7 @@ mod tests {
         async fn prepare_upload(
             &self,
             _input: &DocumentUploadRequest,
-        ) -> ApiResult<PresignedDocument> {
+        ) -> ApiResult<PresignedUpload> {
             panic!("control plane must not run before opening the source")
         }
 
@@ -219,9 +247,11 @@ mod tests {
     impl ObjectStorage for NeverStorage {
         async fn upload(
             &self,
-            _url: &Url,
+            _descriptor: &PresignedUpload,
             _source: tokio::fs::File,
             _content_length: u64,
+            _file_name: &str,
+            _content_type: &str,
         ) -> Result<(), StorageError> {
             panic!("storage must not run before opening the source")
         }
@@ -237,7 +267,7 @@ mod tests {
 
     /// Ordering guarantee expressed through the private seams: the fakes panic
     /// if the transfer reaches them, which no black-box test could observe.
-    /// The headers a presigned PUT may carry are covered end to end in
+    /// The headers a presigned POST may carry are covered end to end in
     /// `tests/documents.rs`.
     #[tokio::test]
     async fn upload_opens_source_before_creating_a_remote_document() {
