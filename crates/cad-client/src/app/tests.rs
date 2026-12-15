@@ -4867,3 +4867,140 @@ async fn product_allocation_patch_preserves_null_and_uses_measurement_id() {
     let body: serde_json::Value = serde_json::from_slice(&request.body).unwrap();
     assert_eq!(body, serde_json::json!({"allocationKeyId":null}));
 }
+
+#[tokio::test]
+async fn risk_unit_update_uses_path_id_in_wire_body() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(101);
+    let org = Uuid::from_u128(102);
+    let currency = Uuid::from_u128(103);
+    let route = format!("/api/risks/v1/risk-units/{id}");
+    let data = serde_json::json!({"id":id,"label":"Site","description":"","organizationalUnitId":org,"locationSource":"Brussels","revenueCurrencyId":currency,"revenueValue":12.0});
+    Mock::given(method("PUT"))
+        .and(path(route.clone()))
+        .respond_with(ResponseTemplate::new(200).set_body_json(data.clone()))
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("risk.json");
+    let mut body = data;
+    body.as_object_mut().unwrap().remove("id");
+    std::fs::write(&input, serde_json::to_vec(&body).unwrap()).unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "risk-unit",
+            "update",
+            &id.to_string(),
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("risk update succeeds");
+    let requests = server.received_requests().await.unwrap();
+    let request = requests.iter().find(|r| r.url.path() == route).unwrap();
+    let sent: serde_json::Value = serde_json::from_slice(&request.body).unwrap();
+    assert_eq!(sent["id"], id.to_string());
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output["id"], id.to_string());
+}
+
+#[tokio::test]
+async fn risk_results_uses_both_required_filters() {
+    let server = mock_server().await;
+    let period = Uuid::from_u128(104);
+    let unit = Uuid::from_u128(105);
+    Mock::given(method("GET"))
+        .and(path("/api/risks/v1/risk-results"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([])))
+        .mount(&server)
+        .await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "risk-result",
+            "list",
+            "--reporting-period-id",
+            &period.to_string(),
+            "--risk-unit-id",
+            &unit.to_string(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("risk results succeeds");
+    let requests = server.received_requests().await.unwrap();
+    let request = requests
+        .iter()
+        .find(|r| r.url.path() == "/api/risks/v1/risk-results")
+        .unwrap();
+    let pairs: std::collections::BTreeMap<_, _> = request
+        .url
+        .query_pairs()
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect();
+    assert_eq!(pairs["reportingPeriodId_equals"], period.to_string());
+    assert_eq!(pairs["riskUnitId_equals"], unit.to_string());
+}
+
+#[tokio::test]
+async fn system_theme_update_uses_path_id_in_wire_body() {
+    let server = mock_server().await;
+    let id = Uuid::from_u128(106);
+    let route = format!("/api/settings/v1/system-themes/{id}");
+    let data = serde_json::json!({"id":id,"primaryColor":"#000000","textColor":"#ffffff","isLogoOnly":false,"contactEmail":"","supportUrl":"","faviconUrl":"","logo":null,"invertLogoColors":false});
+    Mock::given(method("PUT"))
+        .and(path(route.clone()))
+        .respond_with(ResponseTemplate::new(200).set_body_json(data))
+        .mount(&server)
+        .await;
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("theme.json");
+    std::fs::write(
+        &input,
+        r##"{"primaryColor":"#000000","textColor":"#ffffff","isLogoOnly":false,"logo":null}"##,
+    )
+    .unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "system-theme",
+            "update",
+            &id.to_string(),
+            "--input",
+            input.to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .expect("theme update succeeds");
+    let requests = server.received_requests().await.unwrap();
+    let request = requests.iter().find(|r| r.url.path() == route).unwrap();
+    let sent: serde_json::Value = serde_json::from_slice(&request.body).unwrap();
+    assert_eq!(sent["id"], id.to_string());
+    assert!(sent["logo"].is_null());
+    assert!(sent.get("invertLogoColors").is_none());
+}

@@ -40,6 +40,10 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`product`](#cad-cli-schema-product) | Print the CLI schema for product |
 | [`allocation-key`](#cad-cli-schema-allocation-key) | Print the CLI schema for allocation-key |
 | [`product-allocation`](#cad-cli-schema-product-allocation) | Print the CLI schema for product-allocation |
+| [`risk-unit`](#cad-cli-schema-risk-unit) | Print the CLI schema for risk-unit |
+| [`risk-result`](#cad-cli-schema-risk-result) | Print the CLI schema for risk-result |
+| [`system-theme`](#cad-cli-schema-system-theme) | Print the CLI schema for system-theme |
+| [`theme`](#cad-cli-schema-theme) | Print the CLI schema for theme |
 | [`location`](#cad-cli-schema-location) | Print the CLI schema for location lookup |
 | [`unit-class`](#cad-cli-schema-unit-class) | Print the CLI schema for unit classes |
 | [`uncertainty`](#cad-cli-schema-uncertainty) | Print the CLI schema for uncertainties |
@@ -532,6 +536,70 @@ Print the product-allocation schema:
 
 ```console
 cad-cli schema product-allocation
+```
+
+## cad-cli schema risk-unit
+
+Print the CLI schema for risk-unit.
+
+```console
+cad-cli schema risk-unit [OPTIONS]
+```
+
+### Examples
+
+Print the risk-unit schema:
+
+```console
+cad-cli schema risk-unit
+```
+
+## cad-cli schema risk-result
+
+Print the CLI schema for risk-result.
+
+```console
+cad-cli schema risk-result [OPTIONS]
+```
+
+### Examples
+
+Print the risk-result schema:
+
+```console
+cad-cli schema risk-result
+```
+
+## cad-cli schema system-theme
+
+Print the CLI schema for system-theme.
+
+```console
+cad-cli schema system-theme [OPTIONS]
+```
+
+### Examples
+
+Print the system-theme schema:
+
+```console
+cad-cli schema system-theme
+```
+
+## cad-cli schema theme
+
+Print the CLI schema for theme.
+
+```console
+cad-cli schema theme [OPTIONS]
+```
+
+### Examples
+
+Print the theme schema:
+
+```console
+cad-cli schema theme
 ```
 
 ## cad-cli schema location

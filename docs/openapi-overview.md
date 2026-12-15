@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.3** contract: **147 of 324**
+This snapshot summarizes the pinned **v2026.11.3** contract: **156 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(45.4%). Counts are operations (HTTP method and path), not distinct paths.
+(48.1%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -80,11 +80,11 @@ current operation-level status and drift.
 | `/api/results/` | inventory-pivot | 2 | 0/2 (0.0%) | — |
 | `/api/results/` | pivot-query | 1 | 0/1 (0.0%) | — |
 | `/api/results/` | pivot-views | 4 | 0/4 (0.0%) | — |
-| `/api/risks/` | risk-results | 1 | 0/1 (0.0%) | — |
-| `/api/risks/` | risk-units | 5 | 0/5 (0.0%) | — |
+| `/api/risks/` | risk-results | 1 | 1/1 (100.0%) | v2026.11.3 |
+| `/api/risks/` | risk-units | 5 | 5/5 (100.0%) | v2026.11.3 |
 | `/api/selections/` | selections | 6 | 0/6 (0.0%) | — |
-| `/api/settings/` | system-themes | 2 | 0/2 (0.0%) | — |
-| `/api/settings/` | theme | 1 | 0/1 (0.0%) | — |
+| `/api/settings/` | system-themes | 2 | 2/2 (100.0%) | v2026.11.3 |
+| `/api/settings/` | theme | 1 | 1/1 (100.0%) | v2026.11.3 |
 | `/api/simulations/` | actions | 7 | 7/7 (100.0%) | v2026.11.3 |
 | `/api/simulations/` | groups | 6 | 6/6 (100.0%) | v2026.11.3 |
 | `/api/simulations/` | manipulations | 6 | 6/6 (100.0%) | v2026.11.3 |
