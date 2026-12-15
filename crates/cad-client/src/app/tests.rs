@@ -5210,3 +5210,73 @@ async fn inventory_create_serializes_typed_fields_and_returns_measurement() {
     let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
     assert_eq!(output["measurement"]["id"], id.to_string());
 }
+
+#[tokio::test]
+async fn emission_keyword_and_attribute_queries_use_category_and_filters() {
+    let server = mock_server().await;
+    let category = "7428a57b-ec02-4cf4-90fe-b8d4df7a234e";
+    let version = "f99df8c2-81e5-4d6b-8f24-e0d557ebf4d2";
+    Mock::given(method("GET"))
+        .and(path("/api/emission-factors/v2/keywords"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([{"activityTraitType":"TRANSPORT_NO_OPS","datasetVersionId":version,"keyword":"Flights - long-haul"}])))
+        .mount(&server).await;
+    Mock::given(method("GET"))
+        .and(path("/api/emission-factors/v2/attributes"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(serde_json::json!([{"value":"Economy class","group":null}])),
+        )
+        .mount(&server)
+        .await;
+    let server_uri = server.uri();
+    for (command, extra) in [
+        ("emission-keyword", vec![]),
+        (
+            "emission-attribute",
+            vec![
+                "--keyword",
+                "Flights - long-haul",
+                "--dataset-version-id",
+                version,
+            ],
+        ),
+    ] {
+        let mut args = vec![
+            "cad-cli",
+            "--server-url",
+            &server_uri,
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            command,
+            "list",
+            "--activity-category-id",
+            category,
+        ];
+        args.extend(extra);
+        let terminal = FakeTerminal::default();
+        run_cli(&args, &credentials(), &terminal).await.unwrap();
+        let result: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+        assert_eq!(
+            result[0][if command == "emission-keyword" {
+                "keyword"
+            } else {
+                "value"
+            }],
+            if command == "emission-keyword" {
+                "Flights - long-haul"
+            } else {
+                "Economy class"
+            }
+        );
+    }
+    let requests = server.received_requests().await.unwrap();
+    let request = requests
+        .iter()
+        .find(|r| r.url.path().ends_with("/attributes"))
+        .unwrap();
+    let query: std::collections::HashMap<_, _> = request.url.query_pairs().collect();
+    assert_eq!(query.get("activityCategoryId_equals").unwrap(), category);
+    assert_eq!(query.get("keyword_equals").unwrap(), "Flights - long-haul");
+    assert_eq!(query.get("datasetVersionId_equals").unwrap(), version);
+}

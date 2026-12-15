@@ -268,6 +268,20 @@
       "syncedVersion": "v2026.11.3",
       "contractSha256": "e78b5d0d6ef644ac791e16484766e4bc401ef6d8acaa3885d829f4b15f574d68"
     },
+    "GET /api/emission-factors/v2/attributes": {
+      "status": "supported",
+      "sdk": "EmissionFactors::attributes",
+      "cli": "emission-attribute list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "9fcc90903e8edda022a0cecfdf6ca85ec9002fe177a74458d8a02ded46bbf8ad"
+    },
+    "GET /api/emission-factors/v2/keywords": {
+      "status": "supported",
+      "sdk": "EmissionFactors::keywords",
+      "cli": "emission-keyword list",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "d57ed54f6ce7e27f671518a3e134240783fd50fd6bf1887b9eb0b46b6c5a71dd"
+    },
     "GET /api/imports/v1/imports/{import_id}/ai-entry-measurements": {
       "status": "supported",
       "sdk": "ImportPreview::ai_entry_measurements",

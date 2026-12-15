@@ -389,6 +389,9 @@ same in the terminal.
 | [`unit`](docs/cli/unit.md) | Manage measurement units |
 | [`unit-class`](docs/cli/unit-class.md) | List unit classes |
 | [`location`](docs/cli/location.md) | Resolve a geographic location |
+| [`emission-keyword`](docs/cli/emission-keyword.md) | List emission factor keywords |
+| [`emission-factor`](docs/cli/emission-factor.md) | List emission factor summaries |
+| [`emission-attribute`](docs/cli/emission-attribute.md) | List emission factor attributes |
 | [`uncertainty`](docs/cli/uncertainty.md) | List uncertainty classifications |
 | [`schema`](docs/cli/schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](docs/cli/completions.md) | Print a shell completion script that also completes IDs from the platform |

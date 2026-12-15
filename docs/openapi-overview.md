@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.3** contract: **182 of 324**
+This snapshot summarizes the pinned **v2026.11.3** contract: **184 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(56.2%). Counts are operations (HTTP method and path), not distinct paths.
+(56.8%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -42,14 +42,14 @@ current operation-level status and drift.
 | `/api/documents/` | documents | 5 | 5/5 (100.0%) | v2026.11.3 |
 | `/api/documents/` | pre-signed-write | 1 | 1/1 (100.0%) | v2026.11.3 |
 | `/api/emission-factors/` | (parameterized paths) | 1 | 0/1 (0.0%) | — |
-| `/api/emission-factors/` | attributes | 2 | 0/2 (0.0%) | — |
+| `/api/emission-factors/` | attributes | 2 | 1/2 (50.0%) | v2026.11.3 |
 | `/api/emission-factors/` | dataset-version-preferences-by-activity | 3 | 0/3 (0.0%) | — |
 | `/api/emission-factors/` | dataset-version-publication-associations | 1 | 0/1 (0.0%) | — |
 | `/api/emission-factors/` | dataset-versions | 5 | 0/5 (0.0%) | — |
 | `/api/emission-factors/` | datasets | 2 | 0/2 (0.0%) | — |
 | `/api/emission-factors/` | emission-factor-values | 1 | 0/1 (0.0%) | — |
 | `/api/emission-factors/` | emission-factors | 13 | 0/13 (0.0%) | — |
-| `/api/emission-factors/` | keywords | 2 | 0/2 (0.0%) | — |
+| `/api/emission-factors/` | keywords | 2 | 1/2 (50.0%) | v2026.11.3 |
 | `/api/emission-factors/` | publications | 1 | 0/1 (0.0%) | — |
 | `/api/emission-factors/` | publishers | 1 | 0/1 (0.0%) | — |
 | `/api/emission-factors/` | units | 2 | 0/2 (0.0%) | — |

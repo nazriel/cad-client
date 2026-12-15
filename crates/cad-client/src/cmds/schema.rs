@@ -214,6 +214,18 @@ const INVENTORY_LINE_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema inventory-line",
     "Print the inventory-line schema",
 )];
+const EMISSION_FACTOR_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema emission-factor",
+    "Print the factor contract",
+)];
+const EMISSION_KEYWORD_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema emission-keyword",
+    "Print the keyword contract",
+)];
+const EMISSION_ATTRIBUTE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema emission-attribute",
+    "Print the attribute contract",
+)];
 const LOCATION_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema location",
     "Print the location lookup contract",
@@ -346,6 +358,15 @@ enum Command {
     /// Print the CLI schema for location lookup.
     #[command(after_help = help::examples(LOCATION_EXAMPLES))]
     Location,
+    /// Print the emission keyword schema.
+    #[command(after_help = help::examples(EMISSION_KEYWORD_EXAMPLES))]
+    EmissionKeyword,
+    /// Print the emission factor schema.
+    #[command(after_help = help::examples(EMISSION_FACTOR_EXAMPLES))]
+    EmissionFactor,
+    /// Print the emission attribute schema.
+    #[command(after_help = help::examples(EMISSION_ATTRIBUTE_EXAMPLES))]
+    EmissionAttribute,
     /// Print the CLI schema for unit classes.
     #[command(after_help = help::examples(UNIT_CLASS_EXAMPLES))]
     UnitClass,
@@ -387,6 +408,9 @@ impl Group {
             Command::Unit => super::unit::schema(),
             Command::UnitClass => super::unit_class::schema(),
             Command::Location => super::location::schema(),
+            Command::EmissionKeyword => super::emission_keyword::schema(),
+            Command::EmissionFactor => super::emission_factor::schema(),
+            Command::EmissionAttribute => super::emission_attribute::schema(),
             Command::Formula => super::formula::schema(),
             Command::InventoryLine => super::inventory_line::schema(),
             Command::Comment => super::comment::schema(),
@@ -563,6 +587,12 @@ fn list_schema() -> Value {
             "name": "inventory-line",
             "cardinality": "collection",
             "commands": ["list", "get", "create", "patch", "delete", "reactivate", "duplicate", "remove-status", "patch-batch", "set-status", "emission-details", "lifecycle-cache", "counts"]
+        }, {
+            "name": "emission-factor", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "emission-keyword", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "emission-attribute", "cardinality": "collection", "commands": ["list"]
         }, {
             "name": "location",
             "cardinality": "lookup",
