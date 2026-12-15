@@ -91,3 +91,6 @@ identifier!(
     OrganizationalUnitId,
     "An organizational-unit identifier used when creating reports."
 );
+identifier!(StatusId, "A status identifier.");
+identifier!(StatusGroupId, "A status-group identifier.");
+identifier!(StatusSetId, "A status-set identifier.");

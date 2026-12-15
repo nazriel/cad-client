@@ -61,6 +61,11 @@ const ORGANIZATIONAL_UNIT_EXAMPLES: &[Example] = &[Example::new(
     "Print the organizational-unit command contract",
 )];
 
+const STATUS_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema status",
+    "Print the status command contract",
+)];
+
 #[derive(Debug, Subcommand)]
 enum Command {
     /// List resources with schemas available from this CLI.
@@ -84,6 +89,9 @@ enum Command {
     /// Print the CLI schema for company reporting periods.
     #[command(after_help = help::examples(REPORTING_PERIOD_EXAMPLES))]
     ReportingPeriod,
+    /// Print the CLI schema for company statuses.
+    #[command(after_help = help::examples(STATUS_EXAMPLES))]
+    Status,
     /// Print the CLI schema for company organizational units.
     #[command(after_help = help::examples(ORGANIZATIONAL_UNIT_EXAMPLES))]
     OrganizationalUnit,
@@ -93,6 +101,7 @@ impl Group {
     pub(crate) fn run(self, terminal: &dyn Terminal) -> Result<(), CliError> {
         let document = match self.command {
             Command::List => list_schema(),
+            Command::Status => super::status::schema(),
             Command::ActivityCategory => super::activity_category::schema(),
             Command::ActivityGroup => super::activity_group::schema(),
             Command::Company => super::company::schema(),
@@ -135,6 +144,10 @@ fn list_schema() -> Value {
             "name": "reporting-period",
             "cardinality": "collection",
             "commands": ["list", "get", "details", "create", "update", "delete", "duplicate", "duplication-status"]
+        }, {
+            "name": "status",
+            "cardinality": "collection",
+            "commands": ["tree", "list", "list-groups", "list-sets"]
         }, {
             "name": "organizational-unit",
             "cardinality": "collection",

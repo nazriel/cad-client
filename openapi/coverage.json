@@ -1,0 +1,114 @@
+{
+  "operations": {
+    "GET /api/accounts/v1/companies": {
+      "status": "review",
+      "note": "Existing coverage document: List companies; verify SDK and CLI mapping against the pinned contract."
+    },
+    "GET /api/auth/v2/machine/identity": {
+      "status": "review",
+      "note": "Existing coverage document: Machine identity; verify SDK and CLI mapping against the pinned contract."
+    },
+    "GET /api/benchmarks/v1/benchmarks": {
+      "status": "review",
+      "note": "Deprecated in v2026.11.3; migrated reads to v2."
+    },
+    "GET /api/benchmarks/v2/benchmarks": {
+      "status": "supported",
+      "sdk": "Benchmarks::read and Benchmarks::update",
+      "cli": "benchmark read, benchmark update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "a37e47ff9c8ad1329685a8f364bf0fafcc869b400ac0e472c0073eb4acf06ce3"
+    },
+    "GET /api/measurements/v1/inventory-lines": {
+      "status": "review",
+      "note": "Existing coverage document: List inventory lines; verify SDK and CLI mapping against the pinned contract."
+    },
+    "GET /api/reporting-periods/v1/reporting-periods": {
+      "status": "review",
+      "note": "Existing coverage document: List reporting periods; verify SDK and CLI mapping against the pinned contract."
+    },
+    "GET /api/reports/v1/reports": {
+      "status": "review",
+      "note": "Existing coverage document: List reports; verify SDK and CLI mapping against the pinned contract."
+    },
+    "GET /api/statuses/v1/status-groups": {
+      "status": "supported",
+      "sdk": "Statuses::list_groups",
+      "cli": "status list-groups, status tree",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "6d4ee98dd2096f72ab38d85087b942120b099cc8e8ba7a8f2ec9e49c910a30aa"
+    },
+    "GET /api/statuses/v1/status-sets": {
+      "status": "supported",
+      "sdk": "Statuses::list_sets",
+      "cli": "status list-sets, status tree",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "eaeeaeb829fd4878f7858f009a07150e63f68798d0960dbb30cb31e7677257b7"
+    },
+    "GET /api/statuses/v1/statuses": {
+      "status": "supported",
+      "sdk": "Statuses::list",
+      "cli": "status list, status tree",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "b8fe8ca63da85838000aa4b7944c3553262f97521b89eb7f24bd7d4c84503444"
+    },
+    "GET /api/tags/v1/fields": {
+      "status": "review",
+      "note": "Existing coverage document: List custom fields; verify SDK and CLI mapping against the pinned contract."
+    },
+    "GET /api/tags/v1/options": {
+      "status": "review",
+      "note": "Existing coverage document: List custom options; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/benchmarks/v2/benchmarks": {
+      "status": "supported",
+      "sdk": "Benchmarks::create",
+      "cli": "benchmark create",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "57cdb59ebd6241c6fc8e7c509949523ec17d885fd9e318529e126973dbf6ba2d"
+    },
+    "POST /api/documents/v1/pre-signed-write": {
+      "status": "review",
+      "note": "Existing coverage document: Prepare document upload; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/measurements/v1/inventory-lines": {
+      "status": "review",
+      "note": "Existing coverage document: Create inventory line; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/reporting-periods/v1/reporting-periods": {
+      "status": "review",
+      "note": "Existing coverage document: Create reporting period; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/reporting-periods/v1/reporting-periods/duplicate": {
+      "status": "review",
+      "note": "Existing coverage document: Duplicate reporting period; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/reports/v1/reports": {
+      "status": "review",
+      "note": "Existing coverage document: Create report; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/tags/v1/fields": {
+      "status": "review",
+      "note": "Existing coverage document: Create custom field; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/tags/v1/options": {
+      "status": "review",
+      "note": "Existing coverage document: Create custom option; verify SDK and CLI mapping against the pinned contract."
+    },
+    "POST /api/tags/v1/options/batch": {
+      "status": "review",
+      "note": "Existing coverage document: Batch-create custom options; verify SDK and CLI mapping against the pinned contract."
+    },
+    "PUT /api/benchmarks/v1/benchmarks/{benchmark_id}": {
+      "status": "supported",
+      "sdk": "Benchmarks::create and Benchmarks::update",
+      "cli": "benchmark create, benchmark update",
+      "syncedVersion": "v2026.11.3",
+      "contractSha256": "f29f9425c043a40cc57b6faaa583172d84bbf8e7237006c8c7c8cc8316e4cfb8"
+    },
+    "QUERY /api/benchmarks/v2/benchmark-results": {
+      "status": "blocked",
+      "note": "The published QUERY operation specifies no request body or parameters; determine its filter contract and method support before implementing."
+    }
+  }
+}

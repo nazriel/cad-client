@@ -1440,3 +1440,17 @@ async fn a_rejected_request_reports_its_status_and_body_as_json() {
         "{error}"
     );
 }
+
+#[test]
+fn status_schema_needs_no_credentials_or_server() {
+    let output = cad_cli()
+        .args(["schema", "status"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let schema: serde_json::Value = serde_json::from_slice(&output).expect("schema output is JSON");
+    assert_eq!(schema["resource"], "status");
+    assert_eq!(schema["commands"]["list-groups"]["mutates"], false);
+}

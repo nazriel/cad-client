@@ -9,6 +9,8 @@ The workspace contains exactly two packages:
 
 ## Development
 
+For the API contract inventory and update workflow, see [OpenAPI synchronization](docs/openapi-sync.md).
+
 [mise](https://mise.jdx.dev/) pins every tool in `mise.toml`: Rust 1.99.1,
 [mr boxington](https://mr-boxington.jdx.dev/) (`mbx`), which caches Cargo
 builds across worktrees and CI, and the linters. Install them and the Git
@@ -351,6 +353,7 @@ same in the terminal.
 | [`custom-field`](docs/cli/custom-field.md) | Manage custom fields |
 | [`custom-option`](docs/cli/custom-option.md) | Manage options belonging to custom fields |
 | [`report`](docs/cli/report.md) | Create and inspect generated reports |
+| [`status`](docs/cli/status.md) | List company statuses, status groups and status sets |
 | [`schema`](docs/cli/schema.md) | Print a machine-readable schema for a CLI resource |
 | [`completions`](docs/cli/completions.md) | Print a shell completion script that also completes IDs from the platform |
 | [`man`](docs/cli/man.md) | Print the manual page in roff format |
@@ -431,6 +434,11 @@ available. The optional `companyTemplateId` is a template UUID returned by
 A company has one benchmark. Although the platform endpoint returns a
 one-item collection, `benchmark read`, `create`, and `update` return one JSON
 object; callers never need to discover or supply the benchmark ID.
+
+`benchmark create` first initializes the benchmark using the v2 API, then applies
+the supplied values with an update. Initialization may succeed even if that
+update fails; retry the update if needed. If a benchmark already exists, create
+updates it.
 
 Inspect the command contract before use. `schema` is an offline,
 credential-free JSON interface designed for automation and LLM clients:
@@ -518,6 +526,28 @@ measurement/emissions data. `duplicate --input request.json [--wait]` starts a
 copy job; its input extends the create object with `duplicatedReportingPeriodId`
 and the required booleans `duplicateEntries`, `duplicateNotes`, and
 `duplicateAttachments`. Poll an existing job with `duplication-status <id>`.
+
+## Statuses
+
+List the selected company's statuses, status groups, or status sets:
+
+```console
+cad-cli status tree
+cad-cli --output json status tree
+cad-cli --output json status list
+cad-cli --output json status list-groups
+cad-cli --output json status list-sets
+cad-cli schema status
+```
+
+These are read-only collections. `status tree` resolves sets, groups and statuses
+into a table, or a structured JSON object with `sets`, `unassignedGroups` and
+`unassignedStatuses`. It retains entries whose parent is missing and fails if
+any of the three requests fails. In the table, `OK?` applies to status rows: a false `isAchieved` is shown as
+a red cross and true as a green check (piped output uses `OK` and `X`);
+`warnings (API value)` shows the raw integer on set and group rows. A dash means
+the field does not apply to that row. Status groups can refer to a status set, and
+status sets can refer to a reporting period. Both references may be null.
 
 ## Activity categories
 

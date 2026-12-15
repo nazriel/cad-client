@@ -170,11 +170,44 @@ async fn execute(
         Platform::connect(config).await?
     };
 
+    let status_tree = online.is_status_tree();
     let result = online.run(&command_context, &platform).await?;
 
     // Data first, confirmation second: stdout stays pure, and the reader sees
     // that the command finished rather than guessing from an empty result.
-    terminal.write_output(&result, output)?;
+    if status_tree && output == OutputFormat::Table {
+        let mut rows = crate::cmds::status::tree_table_rows(&result)?;
+        let company_id = platform.scoped()?.company_id();
+        let company_name = platform
+            .connected()
+            .companies()
+            .list()
+            .await
+            .ok()
+            .and_then(|companies| {
+                companies
+                    .into_iter()
+                    .find(|company| company.id == company_id)
+            })
+            .and_then(|company| crate::support::profiles::company_label(&company))
+            .unwrap_or_else(|| company_id.to_string());
+        let heading = format!("Status {company_name}");
+        if let Some(items) = rows.as_array_mut() {
+            for row in items {
+                if let Some(object) = row.as_object_mut()
+                    && let Some(value) = object.remove("hierarchy")
+                {
+                    object.insert(heading.clone(), value);
+                }
+            }
+        }
+        terminal.write_ordered_table(
+            &rows,
+            &[&heading, "description", "OK?", "warnings (API value)"],
+        )?;
+    } else {
+        terminal.write_output(&result, output)?;
+    }
     let (kind, summary) = completion_summary(&result);
     terminal.status(kind, &summary)?;
     Ok(0)

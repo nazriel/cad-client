@@ -3,7 +3,8 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::{
-    BENCHMARKS_PATH, BenchmarkId, BenchmarkInput, HighLevelSectorCode, Location, requests,
+    BENCHMARKS_PATH, BENCHMARKS_UPDATE_PATH, BenchmarkId, BenchmarkInput, HighLevelSectorCode,
+    Location, requests,
 };
 use crate::ids::ReportingPeriodId;
 
@@ -13,6 +14,11 @@ fn request_recipes_hide_the_collection_response_for_writes() {
     assert_eq!(get.method, Method::GET);
     assert_eq!(get.path, BENCHMARKS_PATH);
     assert!(get.body.is_none());
+
+    let post = requests::create();
+    assert_eq!(post.method, Method::POST);
+    assert_eq!(post.path, BENCHMARKS_PATH);
+    assert!(post.body.is_none());
 
     let id = BenchmarkId::from(Uuid::nil());
     let input = BenchmarkInput {
@@ -27,7 +33,7 @@ fn request_recipes_hide_the_collection_response_for_writes() {
     let put = requests::put(id, &input);
 
     assert_eq!(put.method, Method::PUT);
-    assert_eq!(put.path, format!("{BENCHMARKS_PATH}/{id}"));
+    assert_eq!(put.path, format!("{BENCHMARKS_UPDATE_PATH}/{id}"));
     assert_eq!(
         serde_json::to_value(put.body.expect("update body")).expect("serializable"),
         json!({
