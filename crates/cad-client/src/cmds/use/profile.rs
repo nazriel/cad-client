@@ -218,8 +218,7 @@ fn now_using(
     );
     let was = previous
         .filter(|previous| *previous != name)
-        .map(|previous| format!(" (was {previous})"))
-        .unwrap_or_default();
+        .map_or_default(|previous| format!(" (was {previous})"));
     let mut messages = vec![(
         StatusKind::Success,
         format!("now using {name} ({origin}) {who}{was}"),

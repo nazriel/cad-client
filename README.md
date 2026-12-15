@@ -391,6 +391,9 @@ same in the terminal.
 | [`location`](docs/cli/location.md) | Resolve a geographic location |
 | [`emission-keyword`](docs/cli/emission-keyword.md) | List emission factor keywords |
 | [`emission-factor`](docs/cli/emission-factor.md) | List emission factor summaries |
+| [`dataset`](docs/cli/dataset.md) | List emission factor datasets |
+| [`dataset-version`](docs/cli/dataset-version.md) | List emission factor dataset versions |
+| [`emission-unit`](docs/cli/emission-unit.md) | List emission factor units |
 | [`matching-request`](docs/cli/matching-request.md) | Manage bulk-matching requests |
 | [`matching-result`](docs/cli/matching-result.md) | Manage bulk-matching results |
 | [`matching-document`](docs/cli/matching-document.md) | Preview bulk-matching documents |

@@ -249,16 +249,14 @@ fn summary(command: &Command) -> String {
     command
         .get_about()
         .or_else(|| command.get_long_about())
-        .map(ToString::to_string)
-        .unwrap_or_default()
+        .map_or_default(ToString::to_string)
 }
 
 fn about(command: &Command) -> String {
     command
         .get_long_about()
         .or_else(|| command.get_about())
-        .map(ToString::to_string)
-        .unwrap_or_default()
+        .map_or_default(ToString::to_string)
 }
 
 /// The full invocation, e.g. `cad-cli reporting-period list`.
@@ -295,8 +293,7 @@ fn after_help_sections(command: &Command) -> Vec<help::Section> {
     command
         .get_after_long_help()
         .or_else(|| command.get_after_help())
-        .map(|help| help::parse(&help.to_string()))
-        .unwrap_or_default()
+        .map_or_default(|help| help::parse(&help.to_string()))
 }
 
 fn section<'a>(sections: &'a [help::Section], heading: &str) -> Option<&'a [(String, String)]> {

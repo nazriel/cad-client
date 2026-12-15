@@ -51,6 +51,9 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`location`](#cad-cli-schema-location) | Print the CLI schema for location lookup |
 | [`emission-keyword`](#cad-cli-schema-emission-keyword) | Print the emission keyword schema |
 | [`emission-factor`](#cad-cli-schema-emission-factor) | Print the emission factor schema |
+| [`dataset`](#cad-cli-schema-dataset) | Print the dataset schema |
+| [`dataset-version`](#cad-cli-schema-dataset-version) | Print the dataset version schema |
+| [`emission-unit`](#cad-cli-schema-emission-unit) | Print the emission unit schema |
 | [`matching-request`](#cad-cli-schema-matching-request) | Print matching request schema |
 | [`matching-result`](#cad-cli-schema-matching-result) | Print matching result schema |
 | [`matching-document`](#cad-cli-schema-matching-document) | Print matching document schema |
@@ -722,6 +725,54 @@ Print the factor contract:
 
 ```console
 cad-cli schema emission-factor
+```
+
+## cad-cli schema dataset
+
+Print the dataset schema.
+
+```console
+cad-cli schema dataset [OPTIONS]
+```
+
+### Examples
+
+Print the dataset contract:
+
+```console
+cad-cli schema dataset
+```
+
+## cad-cli schema dataset-version
+
+Print the dataset version schema.
+
+```console
+cad-cli schema dataset-version [OPTIONS]
+```
+
+### Examples
+
+Print the dataset version contract:
+
+```console
+cad-cli schema dataset-version
+```
+
+## cad-cli schema emission-unit
+
+Print the emission unit schema.
+
+```console
+cad-cli schema emission-unit [OPTIONS]
+```
+
+### Examples
+
+Print the emission unit contract:
+
+```console
+cad-cli schema emission-unit
 ```
 
 ## cad-cli schema matching-request

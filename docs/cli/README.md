@@ -62,6 +62,9 @@ cad-cli [OPTIONS] <COMMAND>
 | [`location`](location.md) | Resolve a geographic location |
 | [`emission-keyword`](emission-keyword.md) | List emission factor keywords |
 | [`emission-factor`](emission-factor.md) | List emission factor summaries |
+| [`dataset`](dataset.md) | List emission factor datasets |
+| [`dataset-version`](dataset-version.md) | List emission factor dataset versions |
+| [`emission-unit`](emission-unit.md) | List emission factor units |
 | [`matching-request`](matching-request.md) | Manage bulk-matching requests |
 | [`matching-result`](matching-result.md) | Manage bulk-matching results |
 | [`matching-document`](matching-document.md) | Preview bulk-matching documents |

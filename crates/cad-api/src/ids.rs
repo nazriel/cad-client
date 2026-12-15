@@ -141,3 +141,8 @@ identifier!(SelectionId, "A selection identifier.");
 
 identifier!(MatchingRequestId, "A bulk matching request identifier.");
 identifier!(MatchingResultId, "A bulk matching result identifier.");
+
+identifier!(
+    EmissionFactorValueId,
+    "An emission factor value identifier."
+);

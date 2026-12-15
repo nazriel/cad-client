@@ -205,8 +205,7 @@ mod tests {
         // `--help` falls back to it when a command sets no long variant.
         let examples = command
             .get_after_help()
-            .map(|help| super::parse(&help.to_string()))
-            .unwrap_or_default()
+            .map_or_default(|help| super::parse(&help.to_string()))
             .into_iter()
             .filter(|section| section.heading == super::EXAMPLES_HEADING)
             .flat_map(|section| section.entries)
