@@ -29,7 +29,7 @@ pub(crate) struct ReleaseNotes {
 /// release in between, a link comparing `previous` with the new release.
 pub(crate) fn after_update(release: &Release, previous: &Version) -> ReleaseNotes {
     let latest = &release.version;
-    let mut lines = release.notes.as_deref().map(changes).unwrap_or_default();
+    let mut lines = release.notes.as_deref().map_or_default(changes);
     if lines.len() > MAX_NOTE_LINES {
         let hidden = lines.len() - MAX_NOTE_LINES;
         lines.truncate(MAX_NOTE_LINES);

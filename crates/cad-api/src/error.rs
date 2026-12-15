@@ -8,7 +8,7 @@ pub enum Error {
     #[error("invalid configuration: {message}")]
     Configuration { message: String },
 
-    #[error("authentication failed{status_suffix}: {message}", status_suffix = status.map(|value| format!(" (HTTP {value})")).unwrap_or_default())]
+    #[error("authentication failed{status_suffix}: {message}", status_suffix = status.map_or_else(String::new, |value| format!(" (HTTP {value})")))]
     Authentication {
         status: Option<u16>,
         message: String,

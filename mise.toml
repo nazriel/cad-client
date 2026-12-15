@@ -6,12 +6,12 @@ min_version = "2026.9.2"
 lockfile_platforms = ["linux-x64", "linux-arm64", "linux-x64-musl", "linux-arm64-musl", "macos-arm64", "macos-x64", "windows-x64", "windows-arm64"]
 
 [tools]
-rust = { version = "1.99.1", profile = "minimal", components = "clippy,rustfmt,rust-src", mr_boxington = true }
-mr-boxington = "1.25.0"
-hk = "2.7.1"
+rust = { version = "1.100.1", profile = "minimal", components = "clippy,rustfmt,rust-src", mr_boxington = true }
+mr-boxington = "2.0.1"
+hk = "2.16.0"
 actionlint = "1.7.12"
-shellcheck = "0.11.0"
-zizmor = "1.31.1"
+shellcheck = "0.12.0"
+zizmor = "1.33.1"
 cargo-deny = "0.20.2"
-gh = "2.102.0"
+gh = "2.107.0"
 jq = "1.8.2"

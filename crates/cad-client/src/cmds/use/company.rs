@@ -215,8 +215,7 @@ pub(super) async fn run(
     let was = previous
         .as_ref()
         .filter(|previous| previous.id != company.id)
-        .map(|previous| format!(" (was {})", previous.label()))
-        .unwrap_or_default();
+        .map_or_default(|previous| format!(" (was {})", previous.label()));
     let mut messages = vec![(
         StatusKind::Success,
         format!(

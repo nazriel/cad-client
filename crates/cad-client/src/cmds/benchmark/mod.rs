@@ -137,15 +137,12 @@ fn take_definitions(schema: &mut Value) -> Map<String, Value> {
         .as_object_mut()
         .expect("generated root schema is an object");
     object.remove("$schema");
-    object
-        .remove("$defs")
-        .map(|definitions| {
-            definitions
-                .as_object()
-                .expect("generated schema definitions are an object")
-                .clone()
-        })
-        .unwrap_or_default()
+    object.remove("$defs").map_or_default(|definitions| {
+        definitions
+            .as_object()
+            .expect("generated schema definitions are an object")
+            .clone()
+    })
 }
 
 impl Group {

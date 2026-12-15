@@ -190,7 +190,7 @@ pub(crate) fn lookup(
             }
             candidates
         }
-        None => cached.map(|entry| entry.candidates).unwrap_or_default(),
+        None => cached.map_or_default(|entry| entry.candidates),
     }
 }
 

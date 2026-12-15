@@ -198,7 +198,6 @@ impl CliError {
         }
     }
 
-    #[must_use]
     pub fn exit_code(&self) -> ExitCode {
         ExitCode::from(self.exit_status())
     }
