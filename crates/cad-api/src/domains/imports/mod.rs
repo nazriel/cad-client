@@ -179,6 +179,7 @@ pub struct Import {
     /// Processing stage.
     pub stage: ImportStage,
     /// Creation timestamp.
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub created_at: Timestamp,
     /// Creator ID, if available.
     #[schemars(with = "Option<String>")]
@@ -226,6 +227,7 @@ pub struct ImportSummary {
     #[schemars(with = "Option<String>")]
     pub document_id: Option<DocumentId>,
     /// Creation timestamp.
+    #[schemars(schema_with = "crate::temporal_schema::timestamp")]
     pub created_at: Timestamp,
     /// Creator ID, if available.
     #[schemars(with = "Option<String>")]
