@@ -1,68 +1,102 @@
 {
   "operations": {
     "GET /api/accounts/v1/companies": {
-      "status": "review",
-      "note": "Existing coverage document: List companies; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "Companies::list",
+      "cli": "company list, use company, status tree",
+      "syncedVersion": "v2026.11.4",
+      "contractSha256": "46eff3763e65c6c9983ea0bbd3c4171f00984fa966ced68986db8dfd5d9715d7"
+    },
+    "POST /api/accounts/v1/companies": {
+      "status": "supported",
+      "sdk": "Companies::create",
+      "cli": "company create",
+      "syncedVersion": "v2026.11.4",
+      "contractSha256": "1162b4f76d65c98568a21f5a7ba1352d3cedebf0a26100706229143779b66d77"
+    },
+    "GET /api/accounts/v1/template-companies": {
+      "status": "supported",
+      "sdk": "CompanyTemplates::list",
+      "cli": "company-template list",
+      "syncedVersion": "v2026.11.4",
+      "contractSha256": "7d5446ed8c1fb2e92094156752414c2a7d32215d0e5c74b23518f26eedc3755f"
+    },
+    "GET /api/accounts/v1/user-roles": {
+      "status": "supported",
+      "sdk": "UserRoles::for_user",
+      "cli": "use company (user-filtered company selection)",
+      "syncedVersion": "v2026.11.4",
+      "contractSha256": "51eb9adf34cd2f5f0e5cd1b6c7cdd9d86aed79b891ac2cd7257502b0ca69fcde"
+    },
+    "GET /api/accounts/v1/users/{user_id}": {
+      "status": "supported",
+      "sdk": "Users::get",
+      "cli": "use --check, use profile login",
+      "syncedVersion": "v2026.11.4",
+      "contractSha256": "c6cffd94453038ee83a1d9cdfe3fca6e450579341ffc54546ada55192e579c7d"
     },
     "GET /api/activities/v1/activity-categories": {
       "status": "supported",
       "sdk": "ActivityCategories::list",
       "cli": "activity-category list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d4bb104223f7b48369039d47fc9b2415c94d47f210538c704aac2b13dddcff92"
     },
     "DELETE /api/activities/v1/activity-categories/{activity_category_id}": {
       "status": "supported",
       "sdk": "ActivityCategories::delete",
       "cli": "activity-category delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e5b0716af2e2bfe4b2ed66a0eabfde275638cef809c566533063648298b1b395"
     },
     "PUT /api/activities/v1/activity-categories/{activity_category_id}": {
       "status": "supported",
       "sdk": "ActivityCategories::update",
       "cli": "activity-category update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "bdb840392505290e9ebe1467d976fc84f99c0aaf42363badf85e6e0d66d1f668"
     },
     "POST /api/activities/v1/activity-categories/{activity_category_id}/duplicate": {
       "status": "supported",
       "sdk": "ActivityCategories::duplicate",
       "cli": "activity-category duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "796812ec0e73c5422a6896232ae3e69b281e592062a00cd1dfc3a8f01036f9be"
     },
     "GET /api/activities/v1/activity-groups": {
       "status": "supported",
       "sdk": "ActivityGroups::list",
       "cli": "activity-group list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "f09ff2fd94158c0401c3c5c0b32f303436fcad8d929e6234cc324c41e1b9bbcf"
     },
     "POST /api/activities/v1/activity-groups": {
       "status": "supported",
       "sdk": "ActivityGroups::create",
       "cli": "activity-group create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "19bd5158f437384b2ac3df1ddd599c4369e26599ebc31345841745f830647e5a"
     },
     "DELETE /api/activities/v1/activity-groups/{activity_group_id}": {
       "status": "supported",
       "sdk": "ActivityGroups::delete",
       "cli": "activity-group delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6037ceb6b10e7b3539bf47c0297eaf3b4414539996c559a1bc015583913e6c84"
     },
     "PUT /api/activities/v1/activity-groups/{activity_group_id}": {
       "status": "supported",
       "sdk": "ActivityGroups::update",
       "cli": "activity-group update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "7dd3d97c508a33d227fc412cb5a416ad00a2268ce4cffebc99e1f68149eacb3a"
     },
     "GET /api/auth/v2/machine/identity": {
-      "status": "review",
-      "note": "Existing coverage document: Machine identity; verify SDK and CLI mapping against the pinned contract."
+      "status": "supported",
+      "sdk": "Client::connect and Client::connect_for_company",
+      "cli": "online commands and use --check",
+      "syncedVersion": "v2026.11.4",
+      "contractSha256": "a78975e964cf79477e4ba709a511af3b5e8497855f8331c83a0430116516ba09"
     },
     "GET /api/benchmarks/v1/benchmarks": {
       "status": "review",
@@ -72,354 +106,354 @@
       "status": "supported",
       "sdk": "Benchmarks::create and Benchmarks::update",
       "cli": "benchmark create, benchmark update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "f29f9425c043a40cc57b6faaa583172d84bbf8e7237006c8c7c8cc8316e4cfb8"
     },
     "QUERY /api/benchmarks/v2/benchmark-results": {
       "status": "blocked",
-      "note": "The published QUERY operation specifies no request body or parameters; determine its filter contract and method support before implementing."
+      "note": "The published QUERY operation now defines a request body; verify HTTP QUERY method support and service behavior before implementing."
     },
     "GET /api/benchmarks/v2/benchmarks": {
       "status": "supported",
       "sdk": "Benchmarks::read and Benchmarks::update",
       "cli": "benchmark read, benchmark update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a37e47ff9c8ad1329685a8f364bf0fafcc869b400ac0e472c0073eb4acf06ce3"
     },
     "POST /api/benchmarks/v2/benchmarks": {
       "status": "supported",
       "sdk": "Benchmarks::create",
       "cli": "benchmark create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "57cdb59ebd6241c6fc8e7c509949523ec17d885fd9e318529e126973dbf6ba2d"
     },
     "GET /api/bulk-matching/v1/documents/{document_id}/preview": {
       "status": "supported",
       "sdk": "BulkMatching::preview",
       "cli": "matching-document preview",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "18284347cc80bb16bff885ccb9cc4c3e925cca7ef6c3f5cba57b512d35404d9b"
     },
     "GET /api/bulk-matching/v1/matching-requests": {
       "status": "supported",
       "sdk": "BulkMatching::list_requests",
       "cli": "matching-request list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9fd85829919309464a6b882a5a35fd33094432864acd6c0400b7e7f4f186dfbe"
     },
     "POST /api/bulk-matching/v1/matching-requests": {
       "status": "supported",
       "sdk": "BulkMatching::create_request",
       "cli": "matching-request create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "967ffcc51068492a1d407d1f89929bb22e560c53405fc1ac9300863b6adb308d"
     },
     "GET /api/bulk-matching/v1/matching-requests/{request_id}": {
       "status": "supported",
       "sdk": "BulkMatching::get_request",
       "cli": "matching-request get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c7cf91c00ab14804113b89de2c32f3ae5589cbd00b83d3416065163792d0d6b1"
     },
     "PATCH /api/bulk-matching/v1/matching-requests/{request_id}": {
       "status": "supported",
       "sdk": "BulkMatching::update_request",
       "cli": "matching-request patch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a0361a9c81afece375909bc327fc3979c03bd2d0e97cfce5e5ed8a206f961e11"
     },
     "GET /api/bulk-matching/v1/matching-requests/{request_id}/export": {
       "status": "supported",
       "sdk": "BulkMatching::export",
       "cli": "matching-request export",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "805769a69cf659932b677b3e6cbaeb27561f04430735af44e32602da9deb4b24"
     },
     "POST /api/bulk-matching/v1/matching-requests/{request_id}/inspect": {
       "status": "supported",
       "sdk": "BulkMatching::inspect",
       "cli": "matching-request inspect",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a7ba5c1b155ab42e73aeb55fad11da9530b09b960657b2f09a69ddb740dc7b86"
     },
     "POST /api/bulk-matching/v1/matching-requests/{request_id}/start": {
       "status": "supported",
       "sdk": "BulkMatching::start",
       "cli": "matching-request start",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "2e9a6ef6dde20fbdee3c68d3b03f9d6ab2ef5d6c3b50adf3081d472b1aff4451"
     },
     "GET /api/bulk-matching/v1/matching-requests/{request_id}/tracking": {
       "status": "supported",
       "sdk": "BulkMatching::tracking",
       "cli": "matching-request tracking",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "92b83032cbfa2b4932c5aed5073947c4c2cb8a07281942f108f5e218d76ed721"
     },
     "GET /api/bulk-matching/v1/matching-results": {
       "status": "supported",
       "sdk": "BulkMatching::list_results",
       "cli": "matching-result list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "acd6c3c66a6c83aa975bc839e34b3e4acd8fb2c001e362eb3c7d59f1f2cf34c5"
     },
     "PATCH /api/bulk-matching/v1/matching-results": {
       "status": "supported",
       "sdk": "BulkMatching::update_results",
       "cli": "matching-result patch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "ac18cedd0be7fcda6a06802b31b31a3edeabdd54f6d7acf1f8e09de9cbed959e"
     },
     "PUT /api/bulk-matching/v1/matching-results/status": {
       "status": "supported",
       "sdk": "BulkMatching::set_result_status",
       "cli": "matching-result set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "120f255aa17a346fa3c3d82e1dfe93f6282f4c37a0d7563e6e669e9dcb81ee32"
     },
     "GET /api/bulk-matching/v1/matching-results/{result_id}": {
       "status": "supported",
       "sdk": "BulkMatching::get_result",
       "cli": "matching-result get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4a3548e51503b7bb043e7f60f32bcbb01edd41e5602ece6d55138db9890d489c"
     },
     "GET /api/business-metrics/v1/business-metric-values": {
       "status": "supported",
       "sdk": "BusinessMetricValues::list",
       "cli": "business-metric-value list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "0e30536e7cbf2c74fb006478c43edb7e13a944920162a09b1cdafddc949b319e"
     },
     "POST /api/business-metrics/v1/business-metric-values": {
       "status": "supported",
       "sdk": "BusinessMetricValues::create",
       "cli": "business-metric-value create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "8e990c916f7da44927b4bead3d0bd595c752acaa95d6bc3f6295eb99349caf84"
     },
     "DELETE /api/business-metrics/v1/business-metric-values/{business_metric_value_id}": {
       "status": "supported",
       "sdk": "BusinessMetricValues::delete",
       "cli": "business-metric-value delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "b87dc1c9119ec78ffa422d0e139a08819809efc73dd63a8a80368fcc88902251"
     },
     "GET /api/business-metrics/v1/business-metric-values/{business_metric_value_id}": {
       "status": "supported",
       "sdk": "BusinessMetricValues::get",
       "cli": "business-metric-value get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d747cc41dcf1b731f80053a252dbf8d4cc050fc353761a4e4ffd22f2887f7ab2"
     },
     "PUT /api/business-metrics/v1/business-metric-values/{business_metric_value_id}": {
       "status": "supported",
       "sdk": "BusinessMetricValues::update",
       "cli": "business-metric-value update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d1296764e3119e0d588d711f2b83ddc6d78f4f7032a28afc0347a0f66e08a229"
     },
     "POST /api/business-metrics/v1/business-metric-values/{business_metric_value_id}/duplicate": {
       "status": "supported",
       "sdk": "BusinessMetricValues::duplicate",
       "cli": "business-metric-value duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d0c4264658bf5eb7d7ec11aca74040ee05fc47759d8eea22d3b61f27a0a8d09d"
     },
     "PUT /api/business-metrics/v1/business-metric-values/{business_metric_value_id}/status": {
       "status": "supported",
       "sdk": "BusinessMetricValues::set_status",
       "cli": "business-metric-value set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "ec672490c8773538aa7be397f594ec93c7e557a353e03f88b6fc8a1b103d6cd4"
     },
     "GET /api/business-metrics/v1/business-metrics": {
       "status": "supported",
       "sdk": "BusinessMetrics::list",
       "cli": "business-metric list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d9142d84da2a0a901932d06a3a09a8786d87f8cbec4afc4a5b31a92c2f65dc4d"
     },
     "POST /api/business-metrics/v1/business-metrics": {
       "status": "supported",
       "sdk": "BusinessMetrics::create",
       "cli": "business-metric create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "14ba7c562369eb6a33425f18f373905cfa199e96a8b49f3f377bf9b987226175"
     },
     "DELETE /api/business-metrics/v1/business-metrics/{business_metric_id}": {
       "status": "supported",
       "sdk": "BusinessMetrics::delete",
       "cli": "business-metric delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6e2e9851ca9ac2b8554c19f44cbc24c905add9e7ed50310843ce5fba112f35d1"
     },
     "GET /api/business-metrics/v1/business-metrics/{business_metric_id}": {
       "status": "supported",
       "sdk": "BusinessMetrics::get",
       "cli": "business-metric get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "75b30b9c0f56cd325e8c55768047055b098232a9c3974c797dfee9aa52b52d2a"
     },
     "PUT /api/business-metrics/v1/business-metrics/{business_metric_id}": {
       "status": "supported",
       "sdk": "BusinessMetrics::update",
       "cli": "business-metric update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "172aa64aeba8b48283efad1bb951288bccac13410e4509a6b8bf6b9bab5567d7"
     },
     "DELETE /api/comments/v2/comments": {
       "status": "supported",
       "sdk": "Comments::delete_record",
       "cli": "comment delete-record",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "93c590b107a58995752ba0dba8e342d0b12105bbd482813aff357490bc25d523"
     },
     "GET /api/comments/v2/comments": {
       "status": "supported",
       "sdk": "Comments::read_record",
       "cli": "comment read-record",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "946aae00f28241d20b36c0bb05de860fd1fb9150845bc59d17c60b3a15a29257"
     },
     "POST /api/comments/v2/comments": {
       "status": "supported",
       "sdk": "Comments::create",
       "cli": "comment create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "3997b83efe882b2f1f9a6497a36477884cf66a1e8b0b994f8e591f25279ff72c"
     },
     "POST /api/comments/v2/comments/batch": {
       "status": "supported",
       "sdk": "Comments::create_batch",
       "cli": "comment create-batch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "15c7b62a5bf0c6d8b6f6349dafc12882d0f84eee8b58f06ce36ba2a8a9447e4b"
     },
     "DELETE /api/comments/v2/comments/{comment_id}": {
       "status": "supported",
       "sdk": "Comments::delete",
       "cli": "comment delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5b9fbfe75f7fcd396ff326d198f4d5820411f531df0ae88d44cc3bfbb193436a"
     },
     "GET /api/comments/v2/comments/{comment_id}": {
       "status": "supported",
       "sdk": "Comments::get",
       "cli": "comment get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9e6418adf50c2dea5e0066aeb04d865a2d70491cf3d690ad263c3063800a7603"
     },
     "PATCH /api/comments/v2/comments/{comment_id}": {
       "status": "supported",
       "sdk": "Comments::update",
       "cli": "comment update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e2203e23c013edb714a7f87475617f823502a64505daf4310d148ac8cd878490"
     },
     "GET /api/documents/v1/documents/{document_id}": {
       "status": "supported",
       "sdk": "Documents::get",
       "cli": "document get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "7d43df4300a17b6b0fa7f1af5d0905df8cf039ed52c0a69c7be6959e601aad65"
     },
     "GET /api/documents/v1/documents/{document_id}/pre-signed-read": {
       "status": "supported",
       "sdk": "Documents::prepare_download and Documents::download_file",
       "cli": "document download",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "2baf262ac9a3cda6607dd952e1c56211cdf10e05d830e42c19fc50921f64f183"
     },
     "POST /api/documents/v1/documents/{document_id}/unlink-records": {
       "status": "supported",
       "sdk": "Documents::unlink",
       "cli": "document unlink",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "dd7350aa5f2b87d106dc64a251e2326f6755204c392bdbdb79bef6c5009d0d80"
     },
     "GET /api/documents/v2/documents": {
       "status": "supported",
       "sdk": "Documents::list",
       "cli": "document list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c75c642e7ddfaee902a5101027d2a7104f2a9043e4fa45c925d954527e66b909"
     },
     "POST /api/documents/v2/documents/{document_id}/link-records": {
       "status": "supported",
       "sdk": "Documents::link",
       "cli": "document link",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "96422798419577eef803a97f111931582a60f05afe6d49430e461088e9d9f65b"
     },
     "POST /api/documents/v2/pre-signed-write": {
       "status": "supported",
       "sdk": "Documents::prepare_upload and Documents::upload_file",
       "cli": "document upload",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e78b5d0d6ef644ac791e16484766e4bc401ef6d8acaa3885d829f4b15f574d68"
     },
     "GET /api/emission-factors/v1/dataset-versions": {
       "status": "supported",
       "sdk": "EmissionFactors::dataset_versions",
       "cli": "dataset-version list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "791d5b56de90d205ab6ea95b5dfa7b18c8acb794578df1430553fa17ed9e1109"
     },
     "GET /api/emission-factors/v2/attributes": {
       "status": "supported",
       "sdk": "EmissionFactors::attributes",
       "cli": "emission-attribute list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9fcc90903e8edda022a0cecfdf6ca85ec9002fe177a74458d8a02ded46bbf8ad"
     },
     "GET /api/emission-factors/v2/dataset-versions/{dataset_version_id}/emission-factors/{emission_factor_id}/emission-factor-values": {
       "status": "supported",
       "sdk": "EmissionFactors::values",
       "cli": "emission-factor values --dataset-version-id",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "2b96d339043ec4ff224c9aca85dace627f5833e72c098f50de4e54dd0999657b"
     },
     "GET /api/emission-factors/v2/datasets": {
       "status": "supported",
       "sdk": "EmissionFactors::datasets",
       "cli": "dataset list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "ae509286f2a8966af70e7e9470a60f40c4bc377a77fe70eb7f4b9f1af9312bc5"
     },
     "GET /api/emission-factors/v2/emission-factors": {
       "status": "supported",
       "sdk": "EmissionFactors::connected_factors",
       "cli": "emission-factor list-connected",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "1bc56e5045e753b505fe2f0fb243182357773ae568a4063491d75ebc243b8981"
     },
     "GET /api/emission-factors/v2/emission-factors/{emission_factor_id}": {
       "status": "supported",
       "sdk": "EmissionFactors::get",
       "cli": "emission-factor get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "496f02fa276e19c22564d1ed95fd50a4d0d16ace617ab5564c9de9e0bf23d590"
     },
     "GET /api/emission-factors/v2/emission-factors/{emission_factor_id}/emission-factor-values": {
       "status": "supported",
       "sdk": "EmissionFactors::values",
       "cli": "emission-factor values",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "b5aa63d861caab40682f5b5515e59429e9f32ff48936f3e5b32dd1afb995558e"
     },
     "GET /api/emission-factors/v2/keywords": {
       "status": "supported",
       "sdk": "EmissionFactors::keywords",
       "cli": "emission-keyword list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d57ed54f6ce7e27f671518a3e134240783fd50fd6bf1887b9eb0b46b6c5a71dd"
     },
     "GET /api/emission-factors/v2/units": {
       "status": "supported",
       "sdk": "EmissionFactors::units",
       "cli": "emission-unit list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "02d80cd6d515e352821430eb71bb1133252ef1b7111ddc7b93a0a8f8c118385c"
     },
     "QUERY /api/emission-factors/v3/attributes": {
@@ -438,1022 +472,1022 @@
       "status": "supported",
       "sdk": "ImportPreview::ai_entry_measurements",
       "cli": "import-ai entry-measurements",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "cd32865b9f1901c4e6a11d8aba6f5816ccac2ceb6b32b68eca74bfeb358875f9"
     },
     "GET /api/imports/v1/imports/{import_id}/ai-extraction": {
       "status": "supported",
       "sdk": "ImportPreview::ai_extraction",
       "cli": "import-ai extraction",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "59cbe5019ce1e5172e83043a1526eff5dd08472abb929a2b4cb5c9aabd84eacc"
     },
     "POST /api/imports/v1/imports/{import_id}/ai-extraction/init": {
       "status": "supported",
       "sdk": "ImportPreview::initialize_ai",
       "cli": "import-ai initialize",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "96e073f61613d32a34025c86c692848c4f0ca31b3b1447fc5710d291f4220059"
     },
     "GET /api/imports/v1/imports/{import_id}/column-mappings": {
       "status": "supported",
       "sdk": "ImportColumns::list",
       "cli": "import-column-mapping list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "083f5bba0e6fc3981a56b6d8469c4a6c44d28de9266f4b0c134357494192add6"
     },
     "POST /api/imports/v1/imports/{import_id}/column-mappings": {
       "status": "supported",
       "sdk": "ImportColumns::update",
       "cli": "import-column-mapping update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5ac6a5eefcb4eb05b9ee1629e83af1ea08638437ff0db3950018233a4934b01d"
     },
     "GET /api/imports/v1/imports/{import_id}/column-mappings/available-columns": {
       "status": "supported",
       "sdk": "ImportColumns::available",
       "cli": "import-column-mapping available",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "dc715dcea83f9233d770f705a5a52c67de842f2511eda533c43cbf2558b221f7"
     },
     "POST /api/imports/v1/imports/{import_id}/column-mappings/init": {
       "status": "supported",
       "sdk": "ImportColumns::initialize",
       "cli": "import-column-mapping initialize",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c7080773d336767f4bf61a6ccad82621fa5e75a78bcd5627924c871fe2d9aa4a"
     },
     "POST /api/imports/v1/imports/{import_id}/create-draft": {
       "status": "supported",
       "sdk": "Imports::create_draft",
       "cli": "import create-draft",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "354254470c4a56d9d547a3ff014e041655323744e6e550e3143d497382bb04ab"
     },
     "POST /api/imports/v1/imports/{import_id}/finalize": {
       "status": "supported",
       "sdk": "Imports::finalize",
       "cli": "import finalize",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "df2c52e548aee7ad122dc8fcc34ba2314efa166110aa985d3e67cb4124e204f4"
     },
     "POST /api/imports/v1/imports/{import_id}/link-measurements": {
       "status": "supported",
       "sdk": "Imports::link_measurements",
       "cli": "import link-measurements",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "033e76ffe69d2b18af2e0c9e21278a74acf66bf0c6cc064c5fd61055bafc9f62"
     },
     "GET /api/imports/v1/imports/{import_id}/mapped-preview": {
       "status": "supported",
       "sdk": "ImportPreview::mapped",
       "cli": "import-preview mapped",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "1592821a1740597ae940a060c829d7f85fbee070f9355a285cbe07b9574314bc"
     },
     "GET /api/imports/v1/imports/{import_id}/original-preview": {
       "status": "supported",
       "sdk": "ImportPreview::original",
       "cli": "import-preview original",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "841cb4ca456c7fc30bd2736134b6eee531d1bd9913f1ce3fced70393bdcc2a08"
     },
     "PATCH /api/imports/v1/imports/{import_id}/sheet-mapping/{sheet_mapping_id}": {
       "status": "supported",
       "sdk": "ImportSheets::update_range",
       "cli": "import-sheet-mapping update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "2751d999a0a201c31449ef8e599d1280fafbd1b008f1c8261d53f12bbee65721"
     },
     "GET /api/imports/v1/imports/{import_id}/sheet-mappings": {
       "status": "supported",
       "sdk": "ImportSheets::list",
       "cli": "import-sheet-mapping list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "27dd5e4476c6d926ea94d36ab499564261bf22f884f8b0a647897e194a3d4e8d"
     },
     "POST /api/imports/v1/imports/{import_id}/sheet-mappings/activate": {
       "status": "supported",
       "sdk": "ImportSheets::activate",
       "cli": "import-sheet-mapping activate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d0c5034798fe11466bfe9cf7dfcfa4f4200c145c2b0b949f46bc19ccbc42f61d"
     },
     "GET /api/imports/v1/imports/{import_id}/validation-issues": {
       "status": "supported",
       "sdk": "ImportPreview::validation_issues",
       "cli": "import-preview validation-issues",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "48e92740983768fb3dee9d11a70fa90d3d39b4e54d7480175aee2313a397d804"
     },
     "GET /api/imports/v1/imports/{import_id}/value-mappings": {
       "status": "supported",
       "sdk": "ImportValues::list",
       "cli": "import-value-mapping list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "b62c733f5c781990e2ee74159a92e014b956b3b5346f9eba8c63e380f5350e73"
     },
     "PUT /api/imports/v1/imports/{import_id}/value-mappings": {
       "status": "supported",
       "sdk": "ImportValues::update",
       "cli": "import-value-mapping update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c56f3c91835c652a13153b6a832e59ef78af763beca771cbe8dcc02eef235e00"
     },
     "POST /api/imports/v1/imports/{import_id}/value-mappings/init": {
       "status": "supported",
       "sdk": "ImportValues::initialize",
       "cli": "import-value-mapping initialize",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "10a7812c41fe05eb57add6835e06f964ac642f35f48f2a5d03ded70a147d1568"
     },
     "POST /api/imports/v1/imports/{import_id}/value-mappings/{value_mapping_id}/ai-suggest": {
       "status": "supported",
       "sdk": "ImportValues::suggest",
       "cli": "import-value-mapping suggest",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "10c6c980ae8afed40199ca2db5971247336484f0d93dc13b2c211eb44af06a56"
     },
     "GET /api/imports/v2/imports": {
       "status": "supported",
       "sdk": "Imports::list",
       "cli": "import list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "986cb5edafaeaf7420b54a85f07d93115b3947d196cec63e332690aa6855330b"
     },
     "POST /api/imports/v2/imports": {
       "status": "supported",
       "sdk": "Imports::create",
       "cli": "import create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "472434ef1b2bfef4083e326a9d739722d3a156924d3b2c153ff054513546ee1b"
     },
     "GET /api/imports/v2/imports/{import_id}": {
       "status": "supported",
       "sdk": "Imports::get",
       "cli": "import get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "836be5b17e85ae65aef2738d6b1b82d25647a8e1af08614040c5e344610786c1"
     },
     "PATCH /api/imports/v2/imports/{import_id}": {
       "status": "supported",
       "sdk": "Imports::update",
       "cli": "import update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9fc93f26da66701e575a773092a86ac40421ed773a64a0ba5e7001ce64ee1d32"
     },
     "GET /api/imports/v2/imports/{import_id}/status": {
       "status": "supported",
       "sdk": "Imports::status",
       "cli": "import status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c314b65d2be8f251ee5b40d0a85ca6e56c8fa1a698e082aeab21ee08c93211cc"
     },
     "GET /api/locations/v1/location-details": {
       "status": "supported",
       "sdk": "Locations::lookup",
       "cli": "location lookup",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "fb80e04b4a675f6f27d0a66bb8152810216aa3f8289806b1cf543b33e12e41cf"
     },
     "GET /api/measurements/v1/formulas": {
       "status": "supported",
       "sdk": "InventoryLines::formulas",
       "cli": "formula list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "182dd69c031509a74fc49db4ddcb1e65d13df21b5d5e9fe4ba2ff91dd58ce9c7"
     },
     "GET /api/measurements/v1/inventory-lines": {
       "status": "supported",
       "sdk": "InventoryLines::list",
       "cli": "inventory-line list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "dc5cb0672e975687e81177cf63d9d99a6b485952b74bfdf508d62685b8f8fc6a"
     },
     "PATCH /api/measurements/v1/inventory-lines": {
       "status": "supported",
       "sdk": "InventoryLines::patch_batch",
       "cli": "inventory-line patch-batch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "ff8466e3206431858b5b84dbbfd4fcce9ea7929c0caa0984351d1bf3b3f29246"
     },
     "POST /api/measurements/v1/inventory-lines": {
       "status": "supported",
       "sdk": "InventoryLines::create",
       "cli": "inventory-line create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "db42ca62cd15733b1c75dd0a68c9386f7cde1c6dbba8c6e0649dd13ff70b7152"
     },
     "POST /api/measurements/v1/inventory-lines/count-attachments-comments": {
       "status": "supported",
       "sdk": "InventoryLines::counts",
       "cli": "inventory-line counts",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "b05f3db1869b3bc015479145d1101e5a663bd613ef0c37c444578408520e3e25"
     },
     "DELETE /api/measurements/v1/inventory-lines/{measurement_id}": {
       "status": "supported",
       "sdk": "InventoryLines::delete",
       "cli": "inventory-line delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9efd6e4aa163b4ab9415c4b385cdb0baadf4b8b3de4b3c9d67d45231e5bb9397"
     },
     "GET /api/measurements/v1/inventory-lines/{measurement_id}": {
       "status": "supported",
       "sdk": "InventoryLines::get",
       "cli": "inventory-line get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "60d2e022550ea0f073c2205d15cd97c0f899c052bb06baf6fd8594d0d84e0d82"
     },
     "PATCH /api/measurements/v1/inventory-lines/{measurement_id}": {
       "status": "supported",
       "sdk": "InventoryLines::patch",
       "cli": "inventory-line patch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "902a20f99d4f4a4a12300d0f8683b23fec254f02471b02a732343342a5baf093"
     },
     "POST /api/measurements/v1/inventory-lines/{measurement_id}/duplicate": {
       "status": "supported",
       "sdk": "InventoryLines::duplicate",
       "cli": "inventory-line duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4014b1170d2e8188ce2b2719249417500942de497023953fad9d06cce747b5b2"
     },
     "GET /api/measurements/v1/inventory-lines/{measurement_id}/emission-details": {
       "status": "supported",
       "sdk": "InventoryLines::emission_details",
       "cli": "inventory-line emission-details",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "1a3145b385d8630670bbf50f1e5e150bed4b1236d01401199c898398b04f230f"
     },
     "GET /api/measurements/v1/inventory-lines/{measurement_id}/lifecycle-cache": {
       "status": "supported",
       "sdk": "InventoryLines::lifecycle_cache",
       "cli": "inventory-line lifecycle-cache",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "91d656edccf1abb4b038a3d905787fd7068181b1a8f65282fa28b6bbd4849cfe"
     },
     "PATCH /api/measurements/v1/inventory-lines/{measurement_id}/reactivate": {
       "status": "supported",
       "sdk": "InventoryLines::reactivate",
       "cli": "inventory-line reactivate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "187fb7c3c1f7c98310f545b39b12f1933a9652781c18b70bea2ba9f1fa1d2cfe"
     },
     "PUT /api/measurements/v1/inventory-lines/{measurement_id}/remove-status": {
       "status": "supported",
       "sdk": "InventoryLines::remove_status",
       "cli": "inventory-line remove-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "ca355d2e5c72611773980ba0e59feb304816ae2dd1bfa4987c1328884502745d"
     },
     "POST /api/measurements/v2/inventory-lines/update-status": {
       "status": "supported",
       "sdk": "InventoryLines::update_status",
       "cli": "inventory-line set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "52dbe75941e4202c7d5f3a47ad93d9b9054b38d7385147b65d2e0b20d5e1ab89"
     },
     "GET /api/organizational-units/v1/organizational-units": {
       "status": "supported",
       "sdk": "OrganizationalUnits::list",
       "cli": "organizational-unit list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9b36f9d25ac0208ac9ae4996f4264733d3ac0a066c1f3cbc994c4c1530916f90"
     },
     "POST /api/organizational-units/v1/organizational-units": {
       "status": "supported",
       "sdk": "OrganizationalUnits::create",
       "cli": "organizational-unit create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "07278d65a3d83f52bbf04b14ba2a6f63bc036f1ff93ea1f33d36b76f6563e94d"
     },
     "DELETE /api/organizational-units/v1/organizational-units/{organizational_unit_id}": {
       "status": "supported",
       "sdk": "OrganizationalUnits::delete",
       "cli": "organizational-unit delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "eec50145926b6f25f0d018db83307b6157a9ae7df3d4718ba0e492f584856ba4"
     },
     "GET /api/organizational-units/v1/organizational-units/{organizational_unit_id}": {
       "status": "supported",
       "sdk": "OrganizationalUnits::get",
       "cli": "organizational-unit get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "47204072493d3810ef4053ffc92c5e630b0a53938a603a787cba087c4a8128a7"
     },
     "PUT /api/organizational-units/v1/organizational-units/{organizational_unit_id}": {
       "status": "supported",
       "sdk": "OrganizationalUnits::update",
       "cli": "organizational-unit update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5eacc579a525c23f8ba4bd2290e1ea696c378377a001d51bc138eab6f8ee9ae0"
     },
     "GET /api/organizational-units/v1/organizational-units/{organizational_unit_id}/count-entries": {
       "status": "supported",
       "sdk": "OrganizationalUnits::count_entries",
       "cli": "organizational-unit count-entries",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "fe832e79078b90a87b6d258d3d9f1dc5b38957ced51a2c6c5423d2da6ccf0190"
     },
     "POST /api/organizational-units/v1/organizational-units/{organizational_unit_id}/duplicate": {
       "status": "supported",
       "sdk": "OrganizationalUnits::duplicate",
       "cli": "organizational-unit duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "3d19e842e2ff025d9fc6610fc7105ccffef2c166423475c2947f0e86a74876be"
     },
     "GET /api/product-footprints/v1/allocation-keys": {
       "status": "supported",
       "sdk": "ProductFootprints::allocation_keys",
       "cli": "allocation-key list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "da413eea976bd2c1bbcddd2f234e3ff34df0e8f6e3c69ac14c9abc3e39b06960"
     },
     "POST /api/product-footprints/v1/allocation-keys": {
       "status": "supported",
       "sdk": "ProductFootprints::create_allocation_key",
       "cli": "allocation-key create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "3b2ed0e60c9664279614f3b121422fbecf227521b18b7c4d55d9a57dc32b78a9"
     },
     "GET /api/product-footprints/v1/allocation-keys/stats": {
       "status": "supported",
       "sdk": "ProductFootprints::allocation_key_stats",
       "cli": "allocation-key stats",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "648e2c0ce869b80510b6ec5600ca864c5612963ced39142642fdd7000643a581"
     },
     "PUT /api/product-footprints/v1/allocation-keys/{allocation_key_id}": {
       "status": "supported",
       "sdk": "ProductFootprints::update_allocation_key",
       "cli": "allocation-key update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "30cf6bc8f664adcadcfc40975042269076d21271a758c71084b74bd0c979b572"
     },
     "POST /api/product-footprints/v1/allocation-keys/{allocation_key_id}/duplicate": {
       "status": "supported",
       "sdk": "ProductFootprints::duplicate_allocation_key",
       "cli": "allocation-key duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "aaf72a8343e169a9d5017ff85500fbd96bf24d32ba4b0ab9e6165315b474162d"
     },
     "PUT /api/product-footprints/v1/allocation-keys/{allocation_key_id}/status": {
       "status": "supported",
       "sdk": "ProductFootprints::allocation_key_status",
       "cli": "allocation-key set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4f29887646182dd4e84c31b1e7f0ba898abca521c73195563bb66c86a7048c21"
     },
     "GET /api/product-footprints/v1/inventory-lines": {
       "status": "supported",
       "sdk": "ProductFootprints::inventory_allocations",
       "cli": "product-allocation list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "042dc3befbfcbd0f7cfabc3ddd90a830cc79096b4576b35e0145dfbe812569b7"
     },
     "PATCH /api/product-footprints/v1/inventory-lines/{measurement_id}": {
       "status": "supported",
       "sdk": "ProductFootprints::patch_inventory_allocation",
       "cli": "product-allocation patch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "bcdfb5da4f8286ec187721e638d9dc5a299da7a6b28683c9ec930ef377621720"
     },
     "PUT /api/product-footprints/v1/inventory-lines/{measurement_id}": {
       "status": "supported",
       "sdk": "ProductFootprints::replace_inventory_allocation",
       "cli": "product-allocation replace",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "64d77dd8321317afd6e0ee99791e371fadc197e3608bbd4247a6e548f7b90419"
     },
     "GET /api/product-footprints/v1/products": {
       "status": "supported",
       "sdk": "ProductFootprints::products",
       "cli": "product list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6e27b60a3816a4ed62c29d96daa9d42eb0dccc238e91c24b0c4f14851e20e12f"
     },
     "POST /api/product-footprints/v1/products": {
       "status": "supported",
       "sdk": "ProductFootprints::create_product",
       "cli": "product create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "dda9324a44173b4e69a07f1b3a74c6dba8f6bac72f0d58c8ede826189a1f5071"
     },
     "GET /api/product-footprints/v1/products/stats": {
       "status": "supported",
       "sdk": "ProductFootprints::product_stats",
       "cli": "product stats",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a9c7313464568ccbfe529c8deba8304e2ae68fe499b505b2b2b84e94f145c885"
     },
     "PUT /api/product-footprints/v1/products/{product_id}": {
       "status": "supported",
       "sdk": "ProductFootprints::update_product",
       "cli": "product update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "254e038195ce0f08af64e84dba6aacc29ff6aa5ab5e60005778e5d5f2a4bd2a1"
     },
     "POST /api/product-footprints/v1/products/{product_id}/duplicate": {
       "status": "supported",
       "sdk": "ProductFootprints::duplicate_product",
       "cli": "product duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "1f7e26d521cddf22061056474d1570bba51dacbb5a0a8d74979670b83797ea73"
     },
     "PUT /api/product-footprints/v1/products/{product_id}/status": {
       "status": "supported",
       "sdk": "ProductFootprints::product_status",
       "cli": "product set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "2a190a54b9635ce20e1f2febda875d71f4bd84cb0930b9193447cb70102855d0"
     },
     "GET /api/reporting-periods/v1/duplication-status/{duplication_status_id}": {
       "status": "supported",
       "sdk": "ReportingPeriods::duplication_status",
       "cli": "reporting-period duplication-status, reporting-period duplicate --wait",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5ea9f0c6538c5683550d967c7febf07ae391ed19d52d4ccd10eb20b3ca4efc7d"
     },
     "GET /api/reporting-periods/v1/reporting-periods": {
       "status": "supported",
       "sdk": "ReportingPeriods::list",
       "cli": "reporting-period list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "460e7d1767d3e529852b3833cc2f9b417f9b7eb80eeff2b43dc792eeafed6e6d"
     },
     "POST /api/reporting-periods/v1/reporting-periods": {
       "status": "supported",
       "sdk": "ReportingPeriods::create",
       "cli": "reporting-period create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e2d73bdbbd3669073ba8ef45b738f086f3fbcdedf93ca309fe7dee85543237d8"
     },
     "POST /api/reporting-periods/v1/reporting-periods/duplicate": {
       "status": "supported",
       "sdk": "ReportingPeriods::duplicate",
       "cli": "reporting-period duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "f312ecf416375b635129ae78ef2971170406bb1dd824b1128b63484d81d0b98a"
     },
     "DELETE /api/reporting-periods/v1/reporting-periods/{reporting_period_id}": {
       "status": "supported",
       "sdk": "ReportingPeriods::delete",
       "cli": "reporting-period delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "22c429e3251fbed65a8e2d6923ebd716aae87f41075f1dc6998ee71968e5e663"
     },
     "GET /api/reporting-periods/v1/reporting-periods/{reporting_period_id}": {
       "status": "supported",
       "sdk": "ReportingPeriods::get",
       "cli": "reporting-period get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "1996ad170192554a98a468322bd99612d5cfa97607ce021fcf70808ddd9ff2e7"
     },
     "PUT /api/reporting-periods/v1/reporting-periods/{reporting_period_id}": {
       "status": "supported",
       "sdk": "ReportingPeriods::replace",
       "cli": "reporting-period update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "599ff5b5b8b50cce1f5d809cc50a2de81ef7d1dd3916bf6cb1c28a398a2f2444"
     },
     "GET /api/reporting-periods/v1/reporting-periods/{reporting_period_id}/details": {
       "status": "supported",
       "sdk": "ReportingPeriods::details",
       "cli": "reporting-period details",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c4ff2a04fa0c626042dfa931f8e01e98987389fceaed49cfae1cc4d510eac1f7"
     },
     "GET /api/reports/v1/disclosure-responses": {
       "status": "supported",
       "sdk": "ReportCatalog::responses",
       "cli": "disclosure-response list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a935db75469d2e0305710019c3fc53d91cd504ddc81bd5dcc0142b9584a3a24c"
     },
     "GET /api/reports/v1/disclosure-responses/{disclosure_response_id}": {
       "status": "supported",
       "sdk": "ReportCatalog::response",
       "cli": "disclosure-response get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5b809600bfdfeb5a47c5c70af391c7ea8c8a4038154c01ae8f48fb4b81993281"
     },
     "PUT /api/reports/v1/disclosure-responses/{disclosure_response_id}": {
       "status": "supported",
       "sdk": "ReportCatalog::update_response",
       "cli": "disclosure-response update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c2bfe141fbd112e0cc22e128386ad640b8c3637a2987f9dd7cac544128335dd4"
     },
     "GET /api/reports/v1/disclosures": {
       "status": "supported",
       "sdk": "ReportCatalog::disclosures",
       "cli": "disclosure list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5b55546a7bfbd85102d704965de471a9f47d21977b1d7b0615a3880a9b9e6610"
     },
     "GET /api/reports/v1/report-files": {
       "status": "supported",
       "sdk": "ReportCatalog::files",
       "cli": "report-file list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "04e7365fdeeed4f4c71096deac150a9278001e520d157f3b56ceb1cf00dc7c5a"
     },
     "GET /api/reports/v1/report-files/{report_file_id}/presigned-url": {
       "status": "supported",
       "sdk": "ReportCatalog::file_url",
       "cli": "report-file presigned-url",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "306bdd346b4b7599371c931b65f8ec2fb5156ba2fbfa0746c55845d8903c39f3"
     },
     "GET /api/reports/v1/report-templates": {
       "status": "supported",
       "sdk": "ReportCatalog::templates",
       "cli": "report-template list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "73fdfa5ffe78e725a8117a8e3403e6fb693d2c90fabb5adb1dae1e5451271c97"
     },
     "GET /api/reports/v1/reports": {
       "status": "supported",
       "sdk": "Reports::list",
       "cli": "report list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "23a025e1e370d1cd58b3d9bcc5bb8e43ae39edcc69b0a4a6f4e204614e866092"
     },
     "POST /api/reports/v1/reports": {
       "status": "supported",
       "sdk": "Reports::create",
       "cli": "report create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "7a2f2cdf5d191435bf822229f4c3c5f8899d513d024eec0669c89cc6e60247de"
     },
     "DELETE /api/reports/v1/reports/{report_id}": {
       "status": "supported",
       "sdk": "Reports::delete",
       "cli": "report delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "30d4a7df3b6c22c2b55cc6c2e8accfe1a6b7ec772fe18dab51dc6ee2920b1b14"
     },
     "GET /api/reports/v1/reports/{report_id}": {
       "status": "supported",
       "sdk": "Reports::get",
       "cli": "report get, report create --wait",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "f4fec0dbcadefd1774d68f2b226551a9d363bcaf210dbf3a93211a86107e9fd3"
     },
     "PUT /api/reports/v1/reports/{report_id}": {
       "status": "supported",
       "sdk": "Reports::update",
       "cli": "report update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "492ab153114de0f4fd85eb0285d29a502695c37a72afcd453c035c0d72e29c5f"
     },
     "GET /api/reports/v1/reports/{report_id}/presigned-url": {
       "status": "supported",
       "sdk": "ReportCatalog::report_url",
       "cli": "report presigned-url",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4f4a9e4e7e7b5170369bed3d9cd1b166370988880dfd65e4c8ea1c176bbce97d"
     },
     "GET /api/reports/v1/themes": {
       "status": "supported",
       "sdk": "ReportCatalog::themes",
       "cli": "report-theme list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6605eb9d1a668e9535035a3c5e9a7d65be3f8b3976cb02594a0dd5b986a55210"
     },
     "PUT /api/reports/v1/themes/{report_theme_id}": {
       "status": "supported",
       "sdk": "ReportCatalog::update_theme",
       "cli": "report-theme update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6a44ca67f417c20c1314edba95a9fd29346d60df36e8303f4978c4294a0d5d28"
     },
     "POST /api/reports/v2/inventory-export": {
       "status": "supported",
       "sdk": "InventoryExports::list",
       "cli": "inventory-export list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "2d44cff5d540ceaa8864f14a24cfacda871748fd2d020aa2fac0a0887f7b1a0f"
     },
     "GET /api/risks/v1/risk-results": {
       "status": "supported",
       "sdk": "Risks::results",
       "cli": "risk-result list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "08f1ae6b4984ab2f541bf182310fa34cb166e5a52d45d398ac219e75c1dc62b4"
     },
     "GET /api/risks/v1/risk-units": {
       "status": "supported",
       "sdk": "Risks::list",
       "cli": "risk-unit list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "8dda499cd0b68b5b1b86462471309af5585799a3887e01a9a709de4c3b9b778f"
     },
     "POST /api/risks/v1/risk-units": {
       "status": "supported",
       "sdk": "Risks::create",
       "cli": "risk-unit create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "752550a404a5275d098fbe20e68e78077edf9443e4bb28c62b10653f45ca3ac9"
     },
     "GET /api/risks/v1/risk-units/stats": {
       "status": "supported",
       "sdk": "Risks::stats",
       "cli": "risk-unit stats",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "51b8c28dad7391239c367c7c9c6681c035df4d351bfe0ac52fe45670dd75df28"
     },
     "PUT /api/risks/v1/risk-units/{risk_unit_id}": {
       "status": "supported",
       "sdk": "Risks::update",
       "cli": "risk-unit update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "dee6ae753ae04f97474dd8272045a9eb41c16d413362c7f1d6d736120468ab81"
     },
     "POST /api/risks/v1/risk-units/{risk_unit_id}/duplicate": {
       "status": "supported",
       "sdk": "Risks::duplicate",
       "cli": "risk-unit duplicate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "9535a3ff61a84ca2a07a1893c4792877bde8d8ed3106471f10985eb27c8f9fdf"
     },
     "GET /api/settings/v1/system-themes": {
       "status": "supported",
       "sdk": "Settings::list_system_themes",
       "cli": "system-theme list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4238a86be2d1a83851af788ef353ee67807a2e3cb61604bc4eac17d3ea60153e"
     },
     "PUT /api/settings/v1/system-themes/{system_theme_id}": {
       "status": "supported",
       "sdk": "Settings::update_system_theme",
       "cli": "system-theme update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "1c261314cf7034e27723960fe608fa00efe8cc106aa30a6f2ec2c2ffbf8fae80"
     },
     "GET /api/settings/v1/theme": {
       "status": "supported",
       "sdk": "Settings::read_theme",
       "cli": "theme read",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "94ad5bae6cf43c9720a7e2377ea75fc6cd386e0103e636f82c8dbd58f828ed7e"
     },
     "GET /api/simulations/v1/actions": {
       "status": "supported",
       "sdk": "SimulationActions::list",
       "cli": "simulation-action list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6778707ef7a57eac2b614aabb1f68ed8f5e8bde37cc39bd1d7972f409e7c4d1b"
     },
     "POST /api/simulations/v1/actions": {
       "status": "supported",
       "sdk": "SimulationActions::create",
       "cli": "simulation-action create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "bd68e640e4478fd77b29ab5efdb2da50868b7eed8bdab97dffc0ac7c585140ed"
     },
     "GET /api/simulations/v1/actions/templates": {
       "status": "supported",
       "sdk": "SimulationActions::templates",
       "cli": "simulation-action templates",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "af5d610a69c08467edb5d9c9219f71a3d65ea7639d73280747a71f265ed3862b"
     },
     "DELETE /api/simulations/v1/actions/{action_id}": {
       "status": "supported",
       "sdk": "SimulationActions::delete",
       "cli": "simulation-action delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "fd6c3e9809393d8fec554c23661595688789c5be90e436a60a5cf32ba0191638"
     },
     "GET /api/simulations/v1/actions/{action_id}": {
       "status": "supported",
       "sdk": "SimulationActions::get",
       "cli": "simulation-action get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "48330e3c3aac0162417f2bea4e36268265c40c6ad83c0d7da73952842079a136"
     },
     "PUT /api/simulations/v1/actions/{action_id}": {
       "status": "supported",
       "sdk": "SimulationActions::update",
       "cli": "simulation-action update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "25bcab602d1d565d3ddcca0710705b4016f108148f408210553b55fdd0c7bafa"
     },
     "PATCH /api/simulations/v1/actions/{action_id}/status": {
       "status": "supported",
       "sdk": "SimulationActions::set_status",
       "cli": "simulation-action set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d6f39a0e7aeb3095787bfc95447138c914c70e46002d3a6a5d58957b8a03046c"
     },
     "GET /api/simulations/v1/groups": {
       "status": "supported",
       "sdk": "SimulationGroups::list",
       "cli": "simulation-group list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "15a74f8b775ee8afaf0135a0153a6307532df1cca2a4b06ff28e8957cf1cadd1"
     },
     "POST /api/simulations/v1/groups": {
       "status": "supported",
       "sdk": "SimulationGroups::create",
       "cli": "simulation-group create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a8d4aef89f6110b65875b9f56aa911850ae0b236327050f9ed5b246de74aa7c2"
     },
     "DELETE /api/simulations/v1/groups/{group_id}": {
       "status": "supported",
       "sdk": "SimulationGroups::delete",
       "cli": "simulation-group delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "86ae692982929caaf407c0244191609842c04dda0624d9aee2a6a6d9607e4035"
     },
     "GET /api/simulations/v1/groups/{group_id}": {
       "status": "supported",
       "sdk": "SimulationGroups::get",
       "cli": "simulation-group get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "0cb1d71e80b58691dd76840058e649d07b7859ece4a9f4a7bed817751a4c31aa"
     },
     "PUT /api/simulations/v1/groups/{group_id}": {
       "status": "supported",
       "sdk": "SimulationGroups::update",
       "cli": "simulation-group update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "844e50b39b1be873bb5f09b246866a5b050e62ebf718d8b0eed8e4da024649c8"
     },
     "PATCH /api/simulations/v1/groups/{group_id}/status": {
       "status": "supported",
       "sdk": "SimulationGroups::set_status",
       "cli": "simulation-group set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "683f73b0ad750dca3f2fb7cc735e1a847eb9912216af1f8a4a512a628fe1ff10"
     },
     "GET /api/simulations/v1/manipulations": {
       "status": "supported",
       "sdk": "SimulationManipulations::list",
       "cli": "simulation-manipulation list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "67b15715a0f7e6ad71a40ef147fcfd917371f80c482b919d51de520d783c5813"
     },
     "POST /api/simulations/v1/manipulations": {
       "status": "supported",
       "sdk": "SimulationManipulations::create",
       "cli": "simulation-manipulation create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "12af7eda029ceb5da03d78d5ca6f255df99f6582b6a6cfb76a2b02c1704b5248"
     },
     "DELETE /api/simulations/v1/manipulations/{manipulation_id}": {
       "status": "supported",
       "sdk": "SimulationManipulations::delete",
       "cli": "simulation-manipulation delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "826f536acddcaf15e2423ee8180d2e357c78e4983405336b79b5dedd4cdf2c0b"
     },
     "GET /api/simulations/v1/manipulations/{manipulation_id}": {
       "status": "supported",
       "sdk": "SimulationManipulations::get",
       "cli": "simulation-manipulation get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d11adfc5431a34c50e3460160141b4379ee79f6252686e74c6c32a7d184950e9"
     },
     "PUT /api/simulations/v1/manipulations/{manipulation_id}": {
       "status": "supported",
       "sdk": "SimulationManipulations::update",
       "cli": "simulation-manipulation update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "fe3323e5fe4fb8b2843b291a4d938b207ca395a2d19ca581897edf01becc74ab"
     },
     "PATCH /api/simulations/v1/manipulations/{manipulation_id}/status": {
       "status": "supported",
       "sdk": "SimulationManipulations::set_status",
       "cli": "simulation-manipulation set-status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "80105c4d3f86180720aead8f12efafb61e9c74e083ff80ca9936e6a7801a3e0d"
     },
     "GET /api/simulations/v1/simulations": {
       "status": "supported",
       "sdk": "Simulations::list",
       "cli": "simulation list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "fc3fba649749e1b7aa1e99b1bc2beba6d2240e6fe919e6be1ea300038b634c56"
     },
     "DELETE /api/simulations/v1/simulations/{simulation_id}": {
       "status": "supported",
       "sdk": "Simulations::delete",
       "cli": "simulation delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e2f02e5413389e9d6474d287800547168857d6786ee38f1f21c6e6884bd009b1"
     },
     "GET /api/simulations/v1/simulations/{simulation_id}": {
       "status": "supported",
       "sdk": "Simulations::get",
       "cli": "simulation get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4c2ebd09c771d328a7474224a311f6203fbb696d4fa0d7702a8542615b56b480"
     },
     "PUT /api/simulations/v1/simulations/{simulation_id}": {
       "status": "supported",
       "sdk": "Simulations::update",
       "cli": "simulation update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6c1d0df9f8e77408ea2b919556bfbd1298c4e19f0bfca503120f5c45a9c96816"
     },
     "PUT /api/simulations/v1/simulations/{simulation_id}/calculate": {
       "status": "supported",
       "sdk": "Simulations::calculate",
       "cli": "simulation calculate",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "984ea5fbc8fec98eb5870ff1e9ba9beab9213ea6dc312f8b248f4f528f0f7215"
     },
     "GET /api/simulations/v1/simulations/{simulation_id}/results": {
       "status": "supported",
       "sdk": "Simulations::results",
       "cli": "simulation results",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "3ee92223b638306a19969122f28d0a000e8de8d70a748688ddffdbe9929dba07"
     },
     "GET /api/simulations/v1/simulations/{simulation_id}/status": {
       "status": "supported",
       "sdk": "Simulations::status",
       "cli": "simulation status",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "52772f7102a7c79d05812c8bbc5a751304a3fc94992cd155c965ac97932d0f0c"
     },
     "GET /api/statuses/v1/status-groups": {
       "status": "supported",
       "sdk": "Statuses::list_groups",
       "cli": "status-group list, status tree",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6d4ee98dd2096f72ab38d85087b942120b099cc8e8ba7a8f2ec9e49c910a30aa"
     },
     "GET /api/statuses/v1/status-sets": {
       "status": "supported",
       "sdk": "Statuses::list_sets",
       "cli": "status-set list, status tree",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "eaeeaeb829fd4878f7858f009a07150e63f68798d0960dbb30cb31e7677257b7"
     },
     "GET /api/statuses/v1/statuses": {
       "status": "supported",
       "sdk": "Statuses::list",
       "cli": "status list, status tree",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "b8fe8ca63da85838000aa4b7944c3553262f97521b89eb7f24bd7d4c84503444"
     },
     "GET /api/tags/v1/fields": {
       "status": "supported",
       "sdk": "CustomFields::list",
       "cli": "custom-field list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e12c237b9fdc4ca9493c89b3cb321afd3b911ddb518d7123a48b04c1387b0c6d"
     },
     "POST /api/tags/v1/fields": {
       "status": "supported",
       "sdk": "CustomFields::create",
       "cli": "custom-field create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "96338393349ca866413e807f6f8210853361571c9cbf42f6787995aff8b1e452"
     },
     "DELETE /api/tags/v1/fields/{field_id}": {
       "status": "supported",
       "sdk": "CustomFields::delete",
       "cli": "custom-field delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "c8911241e620adde0b41ad41fcabc3f9cad79319ea1d81b7e18475235f2a3ceb"
     },
     "PUT /api/tags/v1/fields/{field_id}": {
       "status": "supported",
       "sdk": "CustomFields::replace",
       "cli": "custom-field replace",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "901e1b25e29715dea934cb446897459819c1d999691bba679a7784605aa14f00"
     },
     "GET /api/tags/v1/options": {
       "status": "supported",
       "sdk": "CustomOptions::list",
       "cli": "custom-option list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "86ec53cbac9644f5c254ba194d7818b8f53761b9b918ce70181581b38443d0c8"
     },
     "POST /api/tags/v1/options": {
       "status": "supported",
       "sdk": "CustomOptions::create",
       "cli": "custom-option create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "52a3c7ca6c1256d73806d8c569a83002281291cc45b2f156e501054175db0eee"
     },
     "POST /api/tags/v1/options/batch": {
       "status": "supported",
       "sdk": "CustomOptions::create_batch",
       "cli": "custom-option create-batch",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "0871eb73d57340f83e4873c8064bd45e2f0f3d1f730410a89eca7490d16afbf6"
     },
     "DELETE /api/tags/v1/options/{option_id}": {
       "status": "supported",
       "sdk": "CustomOptions::delete",
       "cli": "custom-option delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "f4ab80f0fda36149ad7632ae0c17dbba5062578792a2140d6fde078ff9e1e51c"
     },
     "PUT /api/tags/v1/options/{option_id}": {
       "status": "supported",
       "sdk": "CustomOptions::replace",
       "cli": "custom-option replace",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "647026a8c2f0f3fef013ea65f2142455c85e0609d9bc0e67ff9ec1032bb8156a"
     },
     "POST /api/targets/v1/target-sets": {
       "status": "supported",
       "sdk": "Targets::create_set",
       "cli": "target-set create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "0dde4fcd863f8dd7beedb070dd7c15b1fc5ff952bca477cb53db012dedc9880a"
     },
     "PUT /api/targets/v1/target-sets/{target_set_id}": {
       "status": "supported",
       "sdk": "Targets::update_set",
       "cli": "target-set update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "b01096c6c3e63a86947c8b06f4040b6d7bf2f3c2a671a9ec2cd7254885b010ab"
     },
     "GET /api/targets/v1/target-sets/{target_set_id}/target-year-range": {
       "status": "supported",
       "sdk": "Targets::year_range",
       "cli": "target-set year-range",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "d65a64ebeebe70ff182886bebe11065b22aa62a9122f1941428de43d1b576933"
     },
     "GET /api/targets/v1/target-sets/{target_set_id}/targets": {
       "status": "supported",
       "sdk": "Targets::list",
       "cli": "target list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "5f68ed9e5afa05289815cf4d47e4c5fbb5424b18a746bfaeb985f9c0eab64973"
     },
     "PUT /api/targets/v1/target/{target_id}": {
       "status": "supported",
       "sdk": "Targets::update",
       "cli": "target update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e38d695435abafeab013ae8c9597fbc5ce0618b70588bf52740307db2daf135f"
     },
     "GET /api/targets/v2/target-sets": {
       "status": "supported",
       "sdk": "Targets::read_set, Targets::list, Targets::year_range, Targets::update_set",
       "cli": "target-set read, target list, target-set year-range, target-set update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4686028fa346fc948da1d95558c711f17e1538eee6ab26f38276527aa3353bea"
     },
     "GET /api/uncertainties/v1/uncertainties": {
       "status": "supported",
       "sdk": "Uncertainties::list",
       "cli": "uncertainty list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "0375d330151e313777bd77e29ef6cfec41081d8dc6cb2d74e58ab54e53f4b7bd"
     },
     "GET /api/units/v1/unit-classes": {
       "status": "supported",
       "sdk": "Units::list_classes",
       "cli": "unit-class list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "114150472a4e09096d6d47fdd3501e9cbd9cf806d924d134c0dc4b240b5b244c"
     },
     "GET /api/units/v1/units": {
       "status": "supported",
       "sdk": "Units::list",
       "cli": "unit list",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "e288e263d129988e8b98f26cd85b00ad4dc0b096d41fd6c0f46f26bca941cacb"
     },
     "POST /api/units/v1/units": {
       "status": "supported",
       "sdk": "Units::create",
       "cli": "unit create",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "4baef23f6922ef3c5993115a7d59dcfc1342e22580cbfa545b7545df880509fd"
     },
     "DELETE /api/units/v1/units/{unit_id}": {
       "status": "supported",
       "sdk": "Units::delete",
       "cli": "unit delete",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "a946a1f8feaeb200954a220c211204c980e58fe4a418d06c4e6eac5d0a181393"
     },
     "GET /api/units/v1/units/{unit_id}": {
       "status": "supported",
       "sdk": "Units::get",
       "cli": "unit get",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "6fa832c12ac57c7cf3664223d640f0e7bd240531f73c9f2cb0231627f0223543"
     },
     "PUT /api/units/v1/units/{unit_id}": {
       "status": "supported",
       "sdk": "Units::update",
       "cli": "unit update",
-      "syncedVersion": "v2026.11.3",
+      "syncedVersion": "v2026.11.4",
       "contractSha256": "bbf0140ffbf046bd1923687975330d5d644f9bbc2f63a86478860d7d853fec96"
     }
   }
