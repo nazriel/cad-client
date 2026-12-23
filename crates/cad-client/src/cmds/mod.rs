@@ -21,6 +21,7 @@ pub mod risk_result;
 pub mod risk_unit;
 pub mod system_theme;
 pub mod theme;
+pub mod user;
 
 pub mod product;
 pub mod product_allocation;
@@ -43,11 +44,14 @@ pub mod matching_document;
 pub mod matching_request;
 pub mod matching_result;
 pub mod organizational_unit;
+pub mod publication;
+pub mod publisher;
 pub mod report;
 pub mod report_file;
 pub mod report_template;
 pub mod report_theme;
 pub mod reporting_period;
+pub mod request_item;
 pub mod schema;
 pub mod simulation;
 pub mod simulation_action;
@@ -132,6 +136,10 @@ pub enum Command {
     Company(company::Group),
     /// Inspect reusable company templates available to the current API key.
     CompanyTemplate(company_template::Group),
+    /// Create users in the selected company.
+    User(user::Group),
+    /// Manage company data requests.
+    RequestItem(request_item::Group),
     /// Manage reporting periods and duplication jobs.
     ReportingPeriod(reporting_period::Group),
     /// Read and mutate inventory lines.
@@ -220,6 +228,10 @@ pub enum Command {
     Dataset(dataset::Group),
     /// List emission factor dataset versions.
     DatasetVersion(dataset_version::Group),
+    /// List emission factor publishers.
+    Publisher(publisher::Group),
+    /// List emission factor publications.
+    Publication(publication::Group),
     /// List emission factor units.
     EmissionUnit(emission_unit::Group),
     /// Manage bulk-matching requests.
@@ -268,6 +280,7 @@ impl Command {
         )
     }
 
+    #[allow(clippy::too_many_lines)] // Central dispatch enumerates every command.
     pub(crate) fn into_invocation(self) -> Invocation {
         match self {
             Self::ActivityCategory(group) => {
@@ -280,9 +293,11 @@ impl Command {
                 Invocation::Online(OnlineCommand::BusinessMetricValue(group))
             }
             Self::Company(group) => Invocation::Online(OnlineCommand::Company(group)),
+            Self::User(group) => Invocation::Online(OnlineCommand::User(group)),
             Self::CompanyTemplate(group) => {
                 Invocation::Online(OnlineCommand::CompanyTemplate(group))
             }
+            Self::RequestItem(group) => Invocation::Online(OnlineCommand::RequestItem(group)),
             Self::ReportingPeriod(group) => {
                 Invocation::Online(OnlineCommand::ReportingPeriod(group))
             }
@@ -351,6 +366,8 @@ impl Command {
             Self::EmissionFactor(group) => Invocation::Online(OnlineCommand::EmissionFactor(group)),
             Self::Dataset(group) => Invocation::Online(OnlineCommand::Dataset(group)),
             Self::DatasetVersion(group) => Invocation::Online(OnlineCommand::DatasetVersion(group)),
+            Self::Publisher(group) => Invocation::Online(OnlineCommand::Publisher(group)),
+            Self::Publication(group) => Invocation::Online(OnlineCommand::Publication(group)),
             Self::EmissionUnit(group) => Invocation::Online(OnlineCommand::EmissionUnit(group)),
             Self::MatchingRequest(group) => {
                 Invocation::Online(OnlineCommand::MatchingRequest(group))
@@ -439,7 +456,9 @@ pub(crate) enum OnlineCommand {
     BusinessMetricValue(business_metric_value::Group),
     Company(company::Group),
     CompanyTemplate(company_template::Group),
+    User(user::Group),
     ReportingPeriod(reporting_period::Group),
+    RequestItem(request_item::Group),
     InventoryLine(inventory_line::Group),
     InventoryExport(inventory_export::Group),
     Import(import::Group),
@@ -483,6 +502,8 @@ pub(crate) enum OnlineCommand {
     EmissionFactor(emission_factor::Group),
     Dataset(dataset::Group),
     DatasetVersion(dataset_version::Group),
+    Publisher(publisher::Group),
+    Publication(publication::Group),
     EmissionUnit(emission_unit::Group),
     MatchingRequest(matching_request::Group),
     MatchingResult(matching_result::Group),
@@ -524,7 +545,9 @@ impl OnlineCommand {
             // they ignore the [`CommandContext`].
             Self::Company(group) => group.run(context, platform.connected()).await,
             Self::CompanyTemplate(group) => group.run(platform.connected()).await,
+            Self::User(group) => group.run(context, platform.scoped()?.client()).await,
             Self::ReportingPeriod(group) => group.run(context, &platform.scoped()?).await,
+            Self::RequestItem(group) => group.run(context, platform.scoped()?.client()).await,
             Self::InventoryLine(group) => group.run(context, platform.scoped()?.client()).await,
             Self::InventoryExport(group) => group.run(context, platform.scoped()?.client()).await,
             Self::Import(group) => group.run(context, platform.scoped()?.client()).await,
@@ -584,6 +607,8 @@ impl OnlineCommand {
             Self::EmissionFactor(group) => group.run(platform.scoped()?.client()).await,
             Self::Dataset(group) => group.run(platform.scoped()?.client()).await,
             Self::DatasetVersion(group) => group.run(platform.scoped()?.client()).await,
+            Self::Publisher(group) => group.run(platform.scoped()?.client()).await,
+            Self::Publication(group) => group.run(platform.scoped()?.client()).await,
             Self::EmissionUnit(group) => group.run(platform.scoped()?.client()).await,
             Self::MatchingRequest(group) => group.run(context, platform.scoped()?.client()).await,
             Self::MatchingResult(group) => group.run(context, platform.scoped()?.client()).await,

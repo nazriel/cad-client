@@ -12,6 +12,7 @@ cad-cli company [OPTIONS] <COMMAND>
 |---|---|
 | [`list`](#cad-cli-company-list) | List companies accessible to the authenticated user |
 | [`create`](#cad-cli-company-create) | Create a company from JSON --input <file\|-> after confirmation; this may affect the next invoice |
+| [`update`](#cad-cli-company-update) | Replace a company's name and display name from JSON --input <file\|-> |
 
 Every command also accepts the [global options](README.md#global-options).
 
@@ -63,4 +64,32 @@ Create a company without prompting, e.g. from a script:
 
 ```console
 cad-cli company create --input company.json --yes
+```
+
+## cad-cli company update
+
+Replace a company's name and display name from JSON --input <file|->.
+
+```console
+cad-cli company update [OPTIONS] --input <INPUT> <ID>
+```
+
+### Arguments
+
+| Argument | Description |
+|---|---|
+| `<ID>` | Identifier of the resource. |
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--input <INPUT>` | Required. Camel-case JSON input file, or `-` for stdin. |
+
+### Examples
+
+Replace a company's name and display name:
+
+```console
+cad-cli company update 00000000-0000-0000-0000-000000000001 --input company-update.json
 ```

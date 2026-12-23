@@ -349,6 +349,8 @@ same in the terminal.
 | [`business-metric-value`](docs/cli/business-metric-value.md) | Manage business metric values |
 | [`company`](docs/cli/company.md) | Inspect and create companies available to the current API key |
 | [`company-template`](docs/cli/company-template.md) | Inspect reusable company templates available to the current API key |
+| [`user`](docs/cli/user.md) | Create users in the selected company |
+| [`request-item`](docs/cli/request-item.md) | Manage company data requests |
 | [`reporting-period`](docs/cli/reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](docs/cli/inventory-line.md) | Read and mutate inventory lines |
 | [`inventory-export`](docs/cli/inventory-export.md) | Fetch cursor-paginated inventory exports |
@@ -393,6 +395,8 @@ same in the terminal.
 | [`emission-factor`](docs/cli/emission-factor.md) | List emission factor summaries |
 | [`dataset`](docs/cli/dataset.md) | List emission factor datasets |
 | [`dataset-version`](docs/cli/dataset-version.md) | List emission factor dataset versions |
+| [`publisher`](docs/cli/publisher.md) | List emission factor publishers |
+| [`publication`](docs/cli/publication.md) | List emission factor publications |
 | [`emission-unit`](docs/cli/emission-unit.md) | List emission factor units |
 | [`matching-request`](docs/cli/matching-request.md) | Manage bulk-matching requests |
 | [`matching-result`](docs/cli/matching-result.md) | Manage bulk-matching results |
@@ -473,6 +477,37 @@ the request. `name` is required by the API but may be explicitly `null`;
 `TEMPLATE_COMPANY`; internal demonstration templates are intentionally not
 available. The optional `companyTemplateId` is a template UUID returned by
 `company-template list`.
+
+Update a company by ID using a full replacement of its editable fields. Both
+`name` and `displayName` are required and may be `null`:
+
+```sh
+printf '%s' '{"name":"Acme GmbH","displayName":"Acme"}' | cad-cli --output json company update 00000000-0000-0000-0000-000000000001 --input -
+```
+
+## Users
+
+Create a user in the selected company. Choose a company with `cad-cli use company`
+or pass `--company-id`; the command supplies that company to the API. The API
+determines whether the caller has permission to create users.
+
+```sh
+cad-cli schema user
+printf '%s' '{"firstName":"Ada","lastName":"Lovelace","email":"ada@example.com","isAdmin":false,"isReadonly":false,"isReadonlyLimited":false,"language":"EN"}' | cad-cli --output json user create --input -
+```
+
+The names, nullable email, and three permission flags are required. `language`
+defaults to `EN`; its supported values are listed by `cad-cli schema user`.
+The command returns the created user, including its company and account status.
+
+Update a user by ID with the same full set of fields as `user create`:
+
+```sh
+printf '%s' '{"firstName":"Ada","lastName":"Lovelace","email":"ada@example.com","isAdmin":false,"isReadonly":true,"isReadonlyLimited":false,"language":"FR"}' | cad-cli --output json user update 00000000-0000-0000-0000-000000000001 --input -
+```
+
+These updates replace all editable fields. If `language` is omitted, it defaults
+to `EN`. The resource ID is supplied as the command argument, not in the JSON.
 
 ## Benchmarks
 
@@ -878,6 +913,40 @@ operators are comma-delimited, so a literal comma inside a value is written as
 ```console
 cad-cli inventory-line list --filter 'country_inList=PL,,DE' --sort date_desc
 ```
+
+## Data requests
+
+Use `request-item` to list, create, update and track requests for data. Inspect
+the complete JSON input and output contracts with `cad-cli schema request-item`.
+
+```sh
+cad-cli --output json request-item list --page 1 --limit 25
+cad-cli --output json request-item get 00000000-0000-0000-0000-000000000001
+cad-cli --output json request-item create --input request.json
+cad-cli --output json request-item status-counts --reporting-period-id 00000000-0000-0000-0000-000000000001
+```
+
+The schema includes an example create input. Updates replace the editable fields.
+Use `email-preview` to inspect rendered HTML and `send-emails` to send it;
+sending asks for confirmation unless `--yes` is given. `autogenerate` also asks
+for confirmation and can replace existing items when `keepOldItems` is false.
+`set-status` and `set-status-batch` change the entity status; `requestItemStatus`
+is the separate data-collection workflow status.
+
+## Publishers and publications
+
+List emission-factor publishers and publications, optionally filtering
+publications by dataset version:
+
+```sh
+cad-cli --output json publisher list
+cad-cli --output json publication list
+cad-cli --output json publication list --dataset-version-id 00000000-0000-0000-0000-000000000001
+cad-cli schema publisher
+cad-cli schema publication
+```
+
+Publication dates use the `YYYY-MM-DD` format when present.
 
 ## Shell completions and manual page
 

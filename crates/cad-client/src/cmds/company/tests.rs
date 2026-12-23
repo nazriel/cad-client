@@ -39,3 +39,19 @@ fn create_input_rejects_internal_demo_templates() {
 
     assert!(error.to_string().contains("unknown variant"));
 }
+
+#[test]
+fn update_schema_has_required_nullable_fields_without_id() {
+    let schema = super::schema();
+    let input = &schema["commands"]["update"]["input"];
+    assert!(input["properties"].get("id").is_none());
+    for field in ["name", "displayName"] {
+        assert!(
+            input["required"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|value| value == field)
+        );
+    }
+}

@@ -1,8 +1,8 @@
 # OpenAPI coverage overview
 
-This snapshot summarizes the pinned **v2026.11.4** contract: **210 of 324**
+This snapshot summarizes the pinned **v2026.11.4** contract: **228 of 324**
 non-deprecated operations that accept an API key alone are marked supported
-(64.8%). Counts are operations (HTTP method and path), not distinct paths.
+(70.4%). Counts are operations (HTTP method and path), not distinct paths.
 
 The URL module is the first segment after `/api/`; the domain is the first
 resource segment after the version. Domains are URL groupings, which may differ
@@ -20,14 +20,14 @@ current operation-level status and drift.
 
 | URL module | Domain | # endpoints | Coverage | Synced version |
 | --- | --- | ---: | --- | --- |
-| `/api/accounts/` | companies | 14 | 2/14 (14.3%) | v2026.11.4 |
+| `/api/accounts/` | companies | 14 | 3/14 (21.4%) | v2026.11.4 |
 | `/api/accounts/` | mfa | 4 | 0/4 (0.0%) | — |
 | `/api/accounts/` | security | 1 | 0/1 (0.0%) | — |
 | `/api/accounts/` | sso-setup | 2 | 0/2 (0.0%) | — |
 | `/api/accounts/` | template-companies | 6 | 1/6 (16.7%) | v2026.11.4 |
 | `/api/accounts/` | terms-and-conditions | 5 | 0/5 (0.0%) | — |
 | `/api/accounts/` | user-roles | 3 | 1/3 (33.3%) | v2026.11.4 |
-| `/api/accounts/` | users | 14 | 1/14 (7.1%) | v2026.11.4 |
+| `/api/accounts/` | users | 14 | 3/14 (21.4%) | v2026.11.4 |
 | `/api/activities/` | activity-categories | 4 | 4/4 (100.0%) | v2026.11.4 |
 | `/api/activities/` | activity-groups | 4 | 4/4 (100.0%) | v2026.11.4 |
 | `/api/auth/` | machine | 1 | 1/1 (100.0%) | v2026.11.4 |
@@ -50,8 +50,8 @@ current operation-level status and drift.
 | `/api/emission-factors/` | emission-factor-values | 1 | 0/1 (0.0%) | — |
 | `/api/emission-factors/` | emission-factors | 13 | 3/13 (23.1%) | v2026.11.4 |
 | `/api/emission-factors/` | keywords | 2 | 1/2 (50.0%); 1 blocked | v2026.11.4 |
-| `/api/emission-factors/` | publications | 1 | 0/1 (0.0%) | — |
-| `/api/emission-factors/` | publishers | 1 | 0/1 (0.0%) | — |
+| `/api/emission-factors/` | publications | 1 | 1/1 (100.0%) | v2026.11.4 |
+| `/api/emission-factors/` | publishers | 1 | 1/1 (100.0%) | v2026.11.4 |
 | `/api/emission-factors/` | units | 2 | 1/2 (50.0%); 1 blocked | v2026.11.4 |
 | `/api/entities/` | (parameterized paths) | 1 | 0/1 (0.0%) | — |
 | `/api/entities/` | entities | 1 | 0/1 (0.0%) | — |
@@ -72,8 +72,8 @@ current operation-level status and drift.
 | `/api/reports/` | report-templates | 1 | 1/1 (100.0%) | v2026.11.4 |
 | `/api/reports/` | reports | 6 | 6/6 (100.0%) | v2026.11.4 |
 | `/api/reports/` | themes | 2 | 2/2 (100.0%) | v2026.11.4 |
-| `/api/requests/` | request-item-status-count | 1 | 0/1 (0.0%) | — |
-| `/api/requests/` | request-items | 12 | 0/12 (0.0%) | — |
+| `/api/requests/` | request-item-status-count | 1 | 1/1 (100.0%) | v2026.11.4 |
+| `/api/requests/` | request-items | 12 | 12/12 (100.0%) | v2026.11.4 |
 | `/api/results/` | business-metric | 2 | 0/2 (0.0%) | — |
 | `/api/results/` | dashboard-query | 1 | 0/1 (0.0%) | — |
 | `/api/results/` | dashboard-uncertainties | 1 | 0/1 (0.0%) | — |

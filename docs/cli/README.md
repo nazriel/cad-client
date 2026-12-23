@@ -20,6 +20,8 @@ cad-cli [OPTIONS] <COMMAND>
 | [`business-metric-value`](business-metric-value.md) | Manage business metric values |
 | [`company`](company.md) | Inspect and create companies available to the current API key |
 | [`company-template`](company-template.md) | Inspect reusable company templates available to the current API key |
+| [`user`](user.md) | Create users in the selected company |
+| [`request-item`](request-item.md) | Manage company data requests |
 | [`reporting-period`](reporting-period.md) | Manage reporting periods and duplication jobs |
 | [`inventory-line`](inventory-line.md) | Read and mutate inventory lines |
 | [`inventory-export`](inventory-export.md) | Fetch cursor-paginated inventory exports |
@@ -64,6 +66,8 @@ cad-cli [OPTIONS] <COMMAND>
 | [`emission-factor`](emission-factor.md) | List emission factor summaries |
 | [`dataset`](dataset.md) | List emission factor datasets |
 | [`dataset-version`](dataset-version.md) | List emission factor dataset versions |
+| [`publisher`](publisher.md) | List emission factor publishers |
+| [`publication`](publication.md) | List emission factor publications |
 | [`emission-unit`](emission-unit.md) | List emission factor units |
 | [`matching-request`](matching-request.md) | Manage bulk-matching requests |
 | [`matching-result`](matching-result.md) | Manage bulk-matching results |
