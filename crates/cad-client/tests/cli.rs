@@ -1755,3 +1755,46 @@ fn dataset_catalog_schemas_work_offline() {
         assert_eq!(schema["resource"], resource);
     }
 }
+
+#[test]
+fn user_schema_works_offline() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_cad-cli"))
+        .args(["schema", "user"])
+        .env_clear()
+        .output()
+        .expect("run schema");
+    assert!(output.status.success());
+    let schema: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(schema["resource"], "user");
+    assert!(
+        schema["commands"]["create"]["input"]["properties"]
+            .get("companyId")
+            .is_none()
+    );
+}
+
+#[test]
+fn publisher_and_publication_schemas_work_offline() {
+    for resource in ["publisher", "publication"] {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_cad-cli"))
+            .args(["schema", resource])
+            .env_clear()
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let schema: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(schema["resource"], resource);
+    }
+}
+
+#[test]
+fn request_item_schema_works_offline() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_cad-cli"))
+        .args(["schema", "request-item"])
+        .env_clear()
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let schema: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(schema["resource"], "request-item");
+}

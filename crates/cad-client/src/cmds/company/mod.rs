@@ -1,7 +1,7 @@
 //! Session-level company commands.
 
-use cad_api::domains::companies::{Company, CompanyCreate, CompanyTemplateType};
-use cad_api::ids::TemplateCompanyId;
+use cad_api::domains::companies::{Company, CompanyCreate, CompanyTemplateType, CompanyUpdate};
+use cad_api::ids::{CompanyId, TemplateCompanyId};
 use cad_api::{Client, Connected};
 use clap::{Args, Subcommand};
 use schemars::{JsonSchema, schema_for};
@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 use crate::app::context::CommandContext;
-use crate::cli::args::InputArgs;
+use crate::cli::args::{IdInputArgs, InputArgs};
 use crate::cli::help::{self, Example};
 use crate::error::CliError;
 use crate::output::to_value;
@@ -94,6 +94,11 @@ const CREATE_EXAMPLES: &[Example] = &[
     ),
 ];
 
+const UPDATE_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli company update 00000000-0000-0000-0000-000000000001 --input company-update.json",
+    "Replace a company's name and display name",
+)];
+
 #[derive(Debug, Subcommand)]
 pub(crate) enum Command {
     /// List companies accessible to the authenticated user.
@@ -102,6 +107,9 @@ pub(crate) enum Command {
     /// Create a company from JSON --input <file|-> after confirmation; this may affect the next invoice.
     #[command(after_help = help::examples(CREATE_EXAMPLES))]
     Create(InputArgs),
+    /// Replace a company's name and display name from JSON --input <file|->.
+    #[command(after_help = help::examples(UPDATE_EXAMPLES))]
+    Update(IdInputArgs<CompanyId>),
 }
 
 /// Returns the CLI contract generated from the exact company input and output
@@ -111,6 +119,7 @@ pub(crate) fn schema() -> Value {
         ("createInput", schema_value(schema_for!(CompanyCreateInput))),
         ("company", schema_value(schema_for!(Company))),
         ("companies", schema_value(schema_for!(Vec<Company>))),
+        ("updateInput", schema_value(schema_for!(CompanyUpdate))),
     ];
     let mut definitions = Map::new();
     for (_, schema) in &mut schemas {
@@ -127,6 +136,10 @@ pub(crate) fn schema() -> Value {
         "cardinality": "collection",
         "commands": {
             "list": { "mutates": false, "output": companies },
+            "update": {
+                "mutates": true, "idArgument": "<id>", "input": &schemas[3].1,
+                "inputTransport": input_transport(), "output": company
+            },
             "create": {
                 "mutates": true,
                 "confirmationRequired": true,
@@ -137,7 +150,7 @@ pub(crate) fn schema() -> Value {
             }
         },
         "$defs": definitions,
-        "serverManagedFields": ["id", "displayName", "createdAt", "isConsultingCompany", "isDemoCompany", "availableClientCompanies", "companyStatus"],
+        "serverManagedFields": ["id", "createdAt", "isConsultingCompany", "isDemoCompany", "availableClientCompanies", "companyStatus"],
         "example": {
             "name": "Acme GmbH",
             "template": "DEFAULT",
@@ -189,6 +202,10 @@ impl Group {
         let companies = client.companies();
         match self.command {
             Command::List => to_value(companies.list().await?),
+            Command::Update(args) => {
+                let input: CompanyUpdate = context.read_json(&args.input.input)?;
+                to_value(companies.update(args.id, &input).await?)
+            }
             Command::Create(args) => {
                 let input: CompanyCreateInput = context.read_json(&args.input)?;
                 context.confirm(COMPANY_CREATION_CONFIRMATION)?;

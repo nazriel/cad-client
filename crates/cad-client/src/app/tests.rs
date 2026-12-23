@@ -5579,3 +5579,257 @@ async fn emission_factor_connected_similarity_uses_v2_search() {
     let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
     assert_eq!(output["count"], 0);
 }
+
+#[tokio::test]
+async fn user_create_posts_selected_company_and_returns_created_user() {
+    let server = mock_server().await;
+    let input_json = serde_json::json!({
+        "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.com",
+        "isAdmin": false, "isReadonly": false, "isReadonlyLimited": false, "language": "FR"
+    });
+    let mut expected = input_json.clone();
+    expected["companyId"] = serde_json::json!(COMPANY_ID);
+    let mut response = expected.clone();
+    response["id"] = serde_json::json!(Uuid::nil());
+    response["isConsultant"] = serde_json::json!(false);
+    response["status"] = serde_json::json!("INVITED");
+    response["loginSecurity"] = serde_json::json!("PASSWORD");
+    Mock::given(method("POST"))
+        .and(path("/api/accounts/v1/users"))
+        .and(body_json(expected))
+        .respond_with(ResponseTemplate::new(200).set_body_json(response))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let mut input = tempfile::NamedTempFile::new().unwrap();
+    write!(input, "{input_json}").unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "user",
+            "create",
+            "--input",
+            input.path().to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let actual: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(actual["companyId"], serde_json::json!(COMPANY_ID));
+    assert_eq!(actual["email"], "ada@example.com");
+    assert_eq!(
+        request_paths(&server).await,
+        [
+            format!("GET {IDENTITY_PATH}"),
+            "POST /api/accounts/v1/users".into()
+        ]
+    );
+}
+
+#[tokio::test]
+async fn company_update_posts_matching_path_and_body_ids() {
+    let server = mock_server().await;
+    let endpoint = format!("{COMPANIES_PATH}/{COMPANY_ID}");
+    Mock::given(method("PUT")).and(path(endpoint.as_str()))
+        .and(body_json(serde_json::json!({"id": COMPANY_ID, "name": "Acme", "displayName": "Acme NV"})))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"id":COMPANY_ID,"name":"Acme","displayName":"Acme NV","createdAt":"2026-01-01T00:00:00Z","isConsultingCompany":false,"isDemoCompany":false,"availableClientCompanies":null,"companyStatus":"ACTIVE"})))
+        .expect(1).mount(&server).await;
+    let mut input = tempfile::NamedTempFile::new().unwrap();
+    write!(input, "{{\"name\":\"Acme\",\"displayName\":\"Acme NV\"}}").unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "company",
+            "update",
+            &COMPANY_ID.to_string(),
+            "--input",
+            input.path().to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let value: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(value["displayName"], "Acme NV");
+}
+
+#[tokio::test]
+async fn user_update_posts_matching_path_and_body_ids() {
+    let server = mock_server().await;
+    let user_id = Uuid::from_u128(43);
+    let endpoint = format!("/api/accounts/v1/users/{user_id}");
+    let input_json = serde_json::json!({"firstName":"Ada", "lastName":"Lovelace", "email":null, "isAdmin":false, "isReadonly":true, "isReadonlyLimited":false, "language":"FR"});
+    let mut expected = input_json.clone();
+    expected["id"] = serde_json::json!(user_id);
+    let mut response = expected.clone();
+    response["companyId"] = serde_json::json!(COMPANY_ID);
+    response["isConsultant"] = serde_json::json!(false);
+    response["status"] = serde_json::json!("ACTIVE");
+    Mock::given(method("PUT"))
+        .and(path(endpoint.as_str()))
+        .and(body_json(expected))
+        .respond_with(ResponseTemplate::new(200).set_body_json(response))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let mut input = tempfile::NamedTempFile::new().unwrap();
+    write!(input, "{input_json}").unwrap();
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "user",
+            "update",
+            &user_id.to_string(),
+            "--input",
+            input.path().to_str().unwrap(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let value: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(value["id"], serde_json::json!(user_id));
+    assert_eq!(value["isReadonly"], true);
+}
+
+#[tokio::test]
+async fn publisher_list_returns_json_records() {
+    let server = mock_server().await;
+    Mock::given(method("GET"))
+        .and(path("/api/emission-factors/v1/publishers"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(serde_json::json!([{
+                "id":Uuid::nil(),"name":"Agency","shortName":"AG","longName":"Agency name"
+            }])),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "publisher",
+            "list",
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output[0]["shortName"], "AG");
+}
+
+#[tokio::test]
+async fn publication_list_passes_dataset_version_filter() {
+    let server = mock_server().await;
+    let version = Uuid::from_u128(42);
+    Mock::given(method("GET")).and(path("/api/emission-factors/v1/publications"))
+        .and(wiremock::matchers::query_param("datasetVersionId_equals", version.to_string()))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([{
+            "id":Uuid::nil(),"name":"Study","url":null,"publishedOn":"2024-01-31","publisherId":Uuid::nil()
+        }]))).expect(1).mount(&server).await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "publication",
+            "list",
+            "--dataset-version-id",
+            &version.to_string(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let output: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(output[0]["publishedOn"], "2024-01-31");
+}
+
+#[tokio::test]
+async fn request_item_get_returns_request_json() {
+    let server = mock_server().await;
+    let id = Uuid::nil();
+    Mock::given(method("GET")).and(path(format!("/api/requests/v1/request-items/{id}")))
+      .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"id":id,"organizationalUnitId":COMPANY_ID,"reportingPeriodId":COMPANY_ID,"itemNumber":1,"description":"Electricity","emailBody":"Please supply data","requestItemStatus":"DRAFT","requestDeadline":"2027-12-31","templateType":"NO_TEMPLATE","templateDocumentId":null,"sourceRequestItemId":null,"emails":["user@example.com"],"activityCategoryId":null,"datasetVersionId":null,"dataLandingPageToken":null,"isDefaultEmailBody":false,"dataDocumentId":null}))).expect(1).mount(&server).await;
+    let terminal = FakeTerminal::default();
+    run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "--output",
+            "json",
+            "request-item",
+            "get",
+            &id.to_string(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap();
+    let value: serde_json::Value = serde_json::from_str(&terminal.stdout()).unwrap();
+    assert_eq!(value["description"], "Electricity");
+}
+
+#[tokio::test]
+async fn request_item_send_emails_requires_confirmation() {
+    let server = mock_server().await;
+    let terminal = FakeTerminal::default();
+    let error = run_cli(
+        &[
+            "cad-cli",
+            "--server-url",
+            &server.uri(),
+            "--allow-insecure-http",
+            "request-item",
+            "send-emails",
+            &Uuid::nil().to_string(),
+        ],
+        &credentials(),
+        &terminal,
+    )
+    .await
+    .unwrap_err();
+    assert!(error.to_string().contains("require confirmation"));
+    assert_eq!(
+        request_paths(&server).await,
+        [format!("GET {IDENTITY_PATH}")]
+    );
+}

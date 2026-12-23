@@ -49,6 +49,11 @@ const ACTIVITY_GROUP_EXAMPLES: &[Example] = &[Example::new(
     "Print the activity-group command contract",
 )];
 
+const USER_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema user",
+    "Print the user command contract",
+)];
+
 const COMPANY_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema company",
     "Print the company command contract",
@@ -67,6 +72,10 @@ const CUSTOM_OPTION_EXAMPLES: &[Example] = &[Example::new(
     "Print the custom-option command contract",
 )];
 
+const REQUEST_ITEM_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema request-item",
+    "Print the request-item command contract",
+)];
 const REPORTING_PERIOD_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema reporting-period",
     "Print the reporting-period command contract",
@@ -226,6 +235,14 @@ const MATCHING_DOCUMENT_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema matching-document",
     "Print the matching document contract",
 )];
+const PUBLISHER_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema publisher",
+    "Print the publisher contract",
+)];
+const PUBLICATION_EXAMPLES: &[Example] = &[Example::new(
+    "cad-cli schema publication",
+    "Print the publication contract",
+)];
 const DATASET_EXAMPLES: &[Example] = &[Example::new(
     "cad-cli schema dataset",
     "Print the dataset contract",
@@ -280,12 +297,18 @@ enum Command {
     /// Print the CLI schema for reusable session-level company templates.
     #[command(after_help = help::examples(COMPANY_TEMPLATE_EXAMPLES))]
     CompanyTemplate,
+    /// Print the CLI schema for users.
+    #[command(after_help = help::examples(USER_EXAMPLES))]
+    User,
     /// Print the CLI schema for custom fields.
     #[command(after_help = help::examples(CUSTOM_FIELD_EXAMPLES))]
     CustomField,
     /// Print the CLI schema for custom options.
     #[command(after_help = help::examples(CUSTOM_OPTION_EXAMPLES))]
     CustomOption,
+    /// Print the CLI schema for data request items.
+    #[command(after_help = help::examples(REQUEST_ITEM_EXAMPLES))]
+    RequestItem,
     /// Print the CLI schema for the singleton company benchmark.
     #[command(after_help = help::examples(BENCHMARK_EXAMPLES))]
     Benchmark,
@@ -394,6 +417,12 @@ enum Command {
     /// Print the dataset version schema.
     #[command(after_help=help::examples(DATASET_VERSION_EXAMPLES))]
     DatasetVersion,
+    /// Print the publisher schema.
+    #[command(after_help = help::examples(PUBLISHER_EXAMPLES))]
+    Publisher,
+    /// Print the publication schema.
+    #[command(after_help = help::examples(PUBLICATION_EXAMPLES))]
+    Publication,
     /// Print the emission unit schema.
     #[command(after_help=help::examples(EMISSION_UNIT_EXAMPLES))]
     EmissionUnit,
@@ -454,6 +483,8 @@ impl Group {
             Command::EmissionFactor => super::emission_factor::schema(),
             Command::Dataset => super::dataset::schema(),
             Command::DatasetVersion => super::dataset_version::schema(),
+            Command::Publisher => super::publisher::schema(),
+            Command::Publication => super::publication::schema(),
             Command::EmissionUnit => super::emission_unit::schema(),
             Command::MatchingRequest => super::matching_request::schema(),
             Command::MatchingResult => super::matching_result::schema(),
@@ -480,8 +511,10 @@ impl Group {
             Command::StatusSet => super::status_set::schema(),
             Command::ActivityCategory => super::activity_category::schema(),
             Command::ActivityGroup => super::activity_group::schema(),
+            Command::RequestItem => super::request_item::schema(),
             Command::Company => super::company::schema(),
             Command::CompanyTemplate => super::company_template::schema(),
+            Command::User => super::user::schema(),
             Command::CustomField => super::custom_field::schema(),
             Command::CustomOption => super::custom_option::schema(),
             Command::Benchmark => super::benchmark::schema(),
@@ -523,13 +556,21 @@ fn list_schema() -> Value {
             "cardinality": "collection",
             "commands": ["list", "create", "update", "delete"]
         }, {
+            "name": "request-item",
+            "cardinality": "collection",
+            "commands": ["list", "get", "create", "update", "delete", "email-preview", "send-emails", "set-status", "set-template", "counts", "autogenerate", "set-status-batch", "status-counts"]
+        }, {
             "name": "company",
             "cardinality": "collection",
-            "commands": ["list", "create"]
+            "commands": ["list", "create", "update"]
         }, {
             "name": "company-template",
             "cardinality": "collection",
             "commands": ["list"]
+        }, {
+            "name": "user",
+            "cardinality": "collection",
+            "commands": ["create", "update"]
         }, {
             "name": "custom-field",
             "cardinality": "collection",
@@ -641,6 +682,10 @@ fn list_schema() -> Value {
             "name": "matching-result", "cardinality": "collection", "commands": ["list","get","patch","set-status"]
         }, {
             "name": "matching-document", "cardinality": "lookup", "commands": ["preview"]
+        }, {
+            "name": "publisher", "cardinality": "collection", "commands": ["list"]
+        }, {
+            "name": "publication", "cardinality": "collection", "commands": ["list"]
         }, {
             "name": "dataset", "cardinality": "collection", "commands": ["list"]
         }, {

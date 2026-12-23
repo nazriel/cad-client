@@ -15,8 +15,10 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`activity-group`](#cad-cli-schema-activity-group) | Print the CLI schema for company activity groups |
 | [`company`](#cad-cli-schema-company) | Print the CLI schema for session-level companies |
 | [`company-template`](#cad-cli-schema-company-template) | Print the CLI schema for reusable session-level company templates |
+| [`user`](#cad-cli-schema-user) | Print the CLI schema for users |
 | [`custom-field`](#cad-cli-schema-custom-field) | Print the CLI schema for custom fields |
 | [`custom-option`](#cad-cli-schema-custom-option) | Print the CLI schema for custom options |
+| [`request-item`](#cad-cli-schema-request-item) | Print the CLI schema for data request items |
 | [`benchmark`](#cad-cli-schema-benchmark) | Print the CLI schema for the singleton company benchmark |
 | [`business-metric`](#cad-cli-schema-business-metric) | Print the CLI schema for business metrics |
 | [`business-metric-value`](#cad-cli-schema-business-metric-value) | Print the CLI schema for business metric values |
@@ -53,6 +55,8 @@ cad-cli schema [OPTIONS] <COMMAND>
 | [`emission-factor`](#cad-cli-schema-emission-factor) | Print the emission factor schema |
 | [`dataset`](#cad-cli-schema-dataset) | Print the dataset schema |
 | [`dataset-version`](#cad-cli-schema-dataset-version) | Print the dataset version schema |
+| [`publisher`](#cad-cli-schema-publisher) | Print the publisher schema |
+| [`publication`](#cad-cli-schema-publication) | Print the publication schema |
 | [`emission-unit`](#cad-cli-schema-emission-unit) | Print the emission unit schema |
 | [`matching-request`](#cad-cli-schema-matching-request) | Print matching request schema |
 | [`matching-result`](#cad-cli-schema-matching-result) | Print matching result schema |
@@ -151,6 +155,22 @@ Print the company-template command contract:
 cad-cli schema company-template
 ```
 
+## cad-cli schema user
+
+Print the CLI schema for users.
+
+```console
+cad-cli schema user [OPTIONS]
+```
+
+### Examples
+
+Print the user command contract:
+
+```console
+cad-cli schema user
+```
+
 ## cad-cli schema custom-field
 
 Print the CLI schema for custom fields.
@@ -181,6 +201,22 @@ Print the custom-option command contract:
 
 ```console
 cad-cli schema custom-option
+```
+
+## cad-cli schema request-item
+
+Print the CLI schema for data request items.
+
+```console
+cad-cli schema request-item [OPTIONS]
+```
+
+### Examples
+
+Print the request-item command contract:
+
+```console
+cad-cli schema request-item
 ```
 
 ## cad-cli schema benchmark
@@ -757,6 +793,38 @@ Print the dataset version contract:
 
 ```console
 cad-cli schema dataset-version
+```
+
+## cad-cli schema publisher
+
+Print the publisher schema.
+
+```console
+cad-cli schema publisher [OPTIONS]
+```
+
+### Examples
+
+Print the publisher contract:
+
+```console
+cad-cli schema publisher
+```
+
+## cad-cli schema publication
+
+Print the publication schema.
+
+```console
+cad-cli schema publication [OPTIONS]
+```
+
+### Examples
+
+Print the publication contract:
+
+```console
+cad-cli schema publication
 ```
 
 ## cad-cli schema emission-unit
