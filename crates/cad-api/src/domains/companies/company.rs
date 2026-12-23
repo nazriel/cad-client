@@ -65,3 +65,24 @@ pub struct CompanyCreate {
     #[schemars(with = "Option<String>")]
     pub company_template_id: Option<TemplateCompanyId>,
 }
+
+/// A required field that may be explicitly null.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(transparent)]
+pub struct NullableCompanyName(pub Option<String>);
+
+fn required_nullable<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<NullableCompanyName, D::Error> {
+    NullableCompanyName::deserialize(d)
+}
+
+/// Full company update without the server-required path identifier.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CompanyUpdate {
+    #[serde(deserialize_with = "required_nullable")]
+    pub name: NullableCompanyName,
+    #[serde(deserialize_with = "required_nullable")]
+    pub display_name: NullableCompanyName,
+}

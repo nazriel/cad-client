@@ -129,6 +129,9 @@ identifier!(ImageId, "An image identifier.");
 identifier!(CommentId, "A comment identifier.");
 identifier!(RecordId, "A record identifier.");
 
+identifier!(RequestItemId, "A data request item identifier.");
+identifier!(PublisherId, "An emission-factor publisher identifier.");
+identifier!(PublicationId, "An emission-factor publication identifier.");
 identifier!(DatasetId, "An emission-factor dataset identifier.");
 identifier!(
     DatasetVersionId,

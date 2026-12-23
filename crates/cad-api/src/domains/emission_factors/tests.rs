@@ -95,3 +95,29 @@ fn connected_similarity_search_uses_v2_wire_parameters() {
         ]
     );
 }
+
+#[test]
+fn publisher_and_publication_requests_preserve_filter_and_paths() {
+    let request = super::publishers_request();
+    assert_eq!(request.method, reqwest::Method::GET);
+    assert_eq!(request.path, "/api/emission-factors/v1/publishers");
+    assert!(request.query.is_none());
+    let version = crate::ids::DatasetVersionId::from(uuid::Uuid::nil());
+    let request = super::publications_request(Some(version));
+    assert_eq!(request.method, reqwest::Method::GET);
+    assert_eq!(request.path, "/api/emission-factors/v1/publications");
+    assert_eq!(
+        request.query.unwrap(),
+        vec![("datasetVersionId_equals".to_owned(), version.to_string())]
+    );
+    assert!(super::publications_request(None).query.is_none());
+}
+
+#[test]
+fn publication_reads_nullable_dates_and_publisher_id() {
+    let value = serde_json::json!({"id": uuid::Uuid::nil(), "name":"Study", "url":null, "publishedOn":"2024-01-31", "publisherId":uuid::Uuid::nil()});
+    let publication: super::Publication = serde_json::from_value(value.clone()).unwrap();
+    assert_eq!(serde_json::to_value(publication).unwrap(), value);
+    let schema = serde_json::to_value(schemars::schema_for!(super::Publication)).unwrap();
+    assert_eq!(schema["properties"]["publishedOn"]["format"], "date");
+}
