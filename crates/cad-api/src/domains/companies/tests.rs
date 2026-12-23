@@ -53,3 +53,24 @@ fn a_timestamp_field_is_described_as_a_date_time() {
     assert_eq!(schema["properties"]["createdAt"]["type"], "string");
     assert_eq!(schema["properties"]["createdAt"]["format"], "date-time");
 }
+
+#[test]
+fn update_uses_the_same_id_in_path_and_body() {
+    let id = crate::ids::CompanyId::from(Uuid::from_u128(42));
+    let input: super::CompanyUpdate =
+        serde_json::from_value(json!({"name": null, "displayName": "Acme"})).unwrap();
+    let request = requests::update(id, &input);
+    assert_eq!(request.method, Method::PUT);
+    assert_eq!(request.path, format!("/api/accounts/v1/companies/{id}"));
+    assert_eq!(
+        serde_json::to_value(request.body.unwrap()).unwrap(),
+        json!({"id":id,"name":null,"displayName":"Acme"})
+    );
+    assert!(serde_json::from_value::<super::CompanyUpdate>(json!({"name":"Acme"})).is_err());
+    assert!(
+        serde_json::from_value::<super::CompanyUpdate>(
+            json!({"name":null,"displayName":null,"id":id})
+        )
+        .is_err()
+    );
+}

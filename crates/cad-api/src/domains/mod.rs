@@ -18,6 +18,7 @@ pub mod locations;
 pub mod organizational_units;
 pub mod reporting_periods;
 pub mod reports;
+pub mod requests;
 pub mod simulations;
 pub mod statuses;
 pub mod tags;

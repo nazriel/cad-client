@@ -11,6 +11,54 @@ use reqwest::Method;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+/// A publisher of emission-factor datasets.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct Publisher {
+    #[schemars(with = "String")]
+    pub id: crate::ids::PublisherId,
+    pub name: String,
+    pub short_name: String,
+    pub long_name: String,
+}
+
+/// A publication associated with an emission-factor dataset.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct Publication {
+    #[schemars(with = "String")]
+    pub id: crate::ids::PublicationId,
+    pub name: String,
+    pub url: Option<String>,
+    #[schemars(schema_with = "nullable_date")]
+    pub published_on: Option<jiff::civil::Date>,
+    #[schemars(with = "String")]
+    pub publisher_id: crate::ids::PublisherId,
+}
+
+fn nullable_date(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({"type": ["string", "null"], "format": "date"})
+}
+
+fn publishers_request() -> RequestSpec<(), Vec<Publisher>> {
+    RequestSpec::new(
+        Method::GET,
+        "/api/emission-factors/v1/publishers",
+        None,
+        None,
+    )
+}
+
+fn publications_request(version: Option<DatasetVersionId>) -> RequestSpec<(), Vec<Publication>> {
+    let query = version.map(|id| vec![("datasetVersionId_equals".into(), id.to_string())]);
+    RequestSpec::new(
+        Method::GET,
+        "/api/emission-factors/v1/publications",
+        query,
+        None,
+    )
+}
+
 /// The activity trait associated with a keyword.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -275,6 +323,25 @@ impl EmissionFactors<'_> {
     pub async fn datasets(&self) -> Result<Vec<Dataset>> {
         self.core.execute(datasets_request()).await
     }
+    /// List emission-factor publishers.
+    ///
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn publishers(&self) -> Result<Vec<Publisher>> {
+        self.core.execute(publishers_request()).await
+    }
+
+    /// List publications, optionally filtered by dataset version.
+    ///
+    /// # Errors
+    /// Returns an error when the request fails.
+    pub async fn publications(
+        &self,
+        version: Option<DatasetVersionId>,
+    ) -> Result<Vec<Publication>> {
+        self.core.execute(publications_request(version)).await
+    }
+
     /// List dataset versions.
     /// # Errors
     /// Returns an error when the request fails.

@@ -47,3 +47,43 @@ fn user_ignores_fields_it_does_not_model() {
     .expect("unknown fields are ignored");
     assert_eq!(user.email.as_deref(), Some("ada@example.com"));
 }
+
+#[test]
+fn create_request_uses_selected_company_and_camel_case() {
+    let input: super::UserCreate = serde_json::from_value(json!({
+        "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.com",
+        "isAdmin": false, "isReadonly": false, "isReadonlyLimited": false
+    }))
+    .unwrap();
+    let request = requests::create(&input, crate::ids::CompanyId::from(Uuid::nil()));
+    assert_eq!(request.method, Method::POST);
+    assert_eq!(request.path, "/api/accounts/v1/users");
+    assert_eq!(
+        serde_json::to_value(request.body.unwrap()).unwrap(),
+        json!({
+            "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.com",
+            "isAdmin": false, "isReadonly": false, "isReadonlyLimited": false,
+            "language": "EN", "companyId": Uuid::nil()
+        })
+    );
+    assert!(
+        serde_json::from_value::<super::UserCreate>(json!({
+            "firstName":"Ada", "lastName":"Lovelace", "isAdmin":false,
+            "isReadonly":false, "isReadonlyLimited":false
+        }))
+        .is_err()
+    );
+}
+
+#[test]
+fn update_uses_the_same_user_id_in_path_and_body() {
+    let id = UserId::from(Uuid::from_u128(42));
+    let input: super::UserCreate = serde_json::from_value(json!({"firstName":"Ada", "lastName":"Lovelace", "email":null, "isAdmin":false, "isReadonly":true, "isReadonlyLimited":false, "language":"FR"})).unwrap();
+    let request = requests::update(id, &input);
+    assert_eq!(request.method, Method::PUT);
+    assert_eq!(request.path, format!("/api/accounts/v1/users/{id}"));
+    assert_eq!(
+        serde_json::to_value(request.body.unwrap()).unwrap(),
+        json!({"id":id, "firstName":"Ada", "lastName":"Lovelace", "email":null, "isAdmin":false, "isReadonly":true, "isReadonlyLimited":false, "language":"FR"})
+    );
+}
